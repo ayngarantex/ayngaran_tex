@@ -5,7 +5,7 @@ export const getSalseDetails = async (
     endDate: string | null,
     billType: string | null
 ) => {
-    let sql = `SELECT SUM(I.InvoiceAmount) AS totalInvoiceAmount, SUM(I.ReceivedAmount) AS totalPaidAmount, SUM(I.InvoiceAmount - I.ReceivedAmount) AS totalPendingAmount FROM invoice I WHERE (IsCancel = 0 OR IsCancel IS NULL)`;
+    let sql = `SELECT SUM(I.InvoiceAmount) AS totalInvoiceAmount, SUM(I.ReceivedAmount) AS totalPaidAmount, SUM(I.InvoiceAmount - I.ReceivedAmount) AS totalPendingAmount FROM invoice I WHERE I.InvoiceType != 'Job Work' AND (IsCancel = 0 OR IsCancel IS NULL)`;
     let params: any[] = [];
 
     if (startDate && endDate) {

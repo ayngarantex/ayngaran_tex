@@ -10,6 +10,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { FoldingItems, Folders } from '@/app/lib/utils';
 import { saveFoldingEntry, modifyFoldingEntry } from '@/app/api/node/folding';
+import SearchDropdown from '@/app/ui/search-dropdown';
 
 export interface FoldingEntry {
     FoldingId?: number;
@@ -269,38 +270,37 @@ export default function FoldingModal({
                             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                                 Folder
                             </label>
-                            <select
-                                id="folder"
-                                name="folder"
-                                onChange={(e) => {
-                                    const selectedVal = e.target.value;
-                                    setFolder(selectedVal);
+                            <SearchDropdown
+                                hideLabel={true}
+                                showUserIcon={false}
+                                placeholder="Search & select folder..."
+                                items={
+                                    looms && looms.length > 0
+                                        ? looms.map((l: any) => ({
+                                            id: l.LoomId,
+                                            label: l.LoomName,
+                                        }))
+                                        : Folders().map((f: any) => ({
+                                            id: f,
+                                            label: String(f),
+                                        }))
+                                }
+                                value={folder || ''}
+                                onSelect={(item) => {
+                                    if (!item) {
+                                        setFolder('');
+                                        return;
+                                    }
+                                    setFolder(item.label);
                                     if (looms && looms.length > 0) {
-                                        const found = looms.find((l: any) => l.LoomName === selectedVal || String(l.LoomId) === selectedVal);
+                                        const found = looms.find((l: any) => String(l.LoomId) === String(item.id));
                                         if (found) {
                                             setLoomId(found.LoomId);
                                             setFolder(found.LoomName);
                                         }
                                     }
                                 }}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none transition-all"
-                                value={folder}
-                            >
-                                <option value="" disabled>Select a Folder</option>
-                                {looms && looms.length > 0 ? (
-                                    looms.map((l: any) => (
-                                        <option key={l.LoomId} value={l.LoomName}>
-                                            {l.LoomName}
-                                        </option>
-                                    ))
-                                ) : (
-                                    Folders().map((folder: any) => (
-                                        <option key={folder} value={folder}>
-                                            {folder}
-                                        </option>
-                                    ))
-                                )}
-                            </select>
+                            />
                         </div>
                         <div>
                             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center justify-between">

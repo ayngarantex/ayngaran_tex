@@ -80,21 +80,21 @@ export default async function Page(props:
                             Back
                         </Link>
                     </div>
-                    <div className="flex w-full mb-2">
-                        <h1 className={`text-2xl self-center`}>Customer&nbsp;Details</h1>
-                        <div className='w-[420px] ml-8'>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full mb-4">
+                        <h1 className="text-xl sm:text-2xl font-bold text-slate-800">Customer Details</h1>
+                        <div className="w-full max-w-[420px]">
                             <Financialyear
                                 hidePage={true}
                             />
                         </div>
                     </div>
-                    <div className="rounded-md bg-blue-50 p-4 md:p-6">
-                        <div className='flex flex-wrap mb-6'>
-                            <div className="mb-4 w-1/4">
-                                <label htmlFor="name" className="mb-2 block text-sm font-bold text-gray-700">
+                    <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm p-4 md:p-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                            <div>
+                                <label htmlFor="name" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">
                                     Customer Name
                                 </label>
-                                <div className="relative mt-2">
+                                <div className="relative mt-1">
                                     <CustomerLedgerSelect
                                         customers={customers}
                                         currentCustomerId={CustomerId}
@@ -102,61 +102,61 @@ export default async function Page(props:
                                     />
                                 </div>
                             </div>
-                            <div className="mb-4 w-1/4 pl-8">
-                                <label htmlFor="name" className="mb-2 text-sm font-bold">
+                            <div>
+                                <label htmlFor="name" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">
                                     GST Number
                                 </label>
-                                <div className="relative mt-2 tex-lg">
-                                    {customer?.GstNumber}
+                                <div className="relative mt-1 text-base sm:text-lg font-medium text-slate-800">
+                                    {customer?.GstNumber || '-'}
                                 </div>
                             </div>
-                            <div className="mb-4 w-1/4 pl-8">
-                                <label htmlFor="customer" className="mb-2 block text-sm font-bold">
+                            <div>
+                                <label htmlFor="customer" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">
                                     State
                                 </label>
-                                <div className="relative mt-2 tex-lg">
-                                    {customer?.State}
+                                <div className="relative mt-1 text-base sm:text-lg font-medium text-slate-800">
+                                    {customer?.State || '-'}
                                 </div>
                             </div>
-                            <div className="mb-4 w-1/4 pl-8">
-                                <label htmlFor="customer" className="mb-2 block text-sm font-bold">
+                            <div>
+                                <label htmlFor="customer" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">
                                     Mobile
                                 </label>
-                                <div className="relative mt-2 tex-lg">
-                                    {customer?.Mobile}
+                                <div className="relative mt-1 text-base sm:text-lg font-medium text-slate-800">
+                                    {customer?.Mobile || '-'}
                                 </div>
                             </div>
                         </div>
-                        <div className='flex flex-wrap mb-6'>
-                            <div className="mb-4 w-1/4">
-                                <label htmlFor="totalPurchased" className="mb-2 block text-sm font-bold">
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-slate-100">
+                            <div>
+                                <label htmlFor="totalPurchased" className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">
                                     Total Purchased
                                 </label>
-                                <div className="relative mt-2 text-2xl text-blue-600 font-semibold">
+                                <div className="text-lg sm:text-2xl text-blue-600 font-bold">
                                     {formatCurrency(totalPurchased)}
                                 </div>
                             </div>
-                            <div className="mb-4 w-1/4">
-                                <label htmlFor="totalTds" className="mb-2 block text-sm font-bold">
+                            <div>
+                                <label htmlFor="totalTds" className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">
                                     Total TDS
                                 </label>
-                                <div className="relative mt-2 text-2xl text-indigo-600 font-semibold">
+                                <div className="text-lg sm:text-2xl text-indigo-600 font-bold">
                                     {formatCurrency(totalTds)}
                                 </div>
                             </div>
-                            <div className="mb-4 w-1/4">
-                                <label htmlFor="totalPaid" className="mb-2 block text-sm font-bold">
+                            <div>
+                                <label htmlFor="totalPaid" className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">
                                     Total Paid
                                 </label>
-                                <div className="relative mt-2 text-2xl text-blue-600 font-semibold">
+                                <div className="text-lg sm:text-2xl text-emerald-600 font-bold">
                                     {formatCurrency(totalPaid)}
                                 </div>
                             </div>
-                            <div className="mb-4 w-1/4">
-                                <label htmlFor="balance" className="mb-2 block text-sm font-bold">
+                            <div>
+                                <label htmlFor="balance" className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">
                                     Balance
                                 </label>
-                                <div className="relative mt-2 text-2xl text-red-600 font-semibold">
+                                <div className="text-lg sm:text-2xl text-red-600 font-bold">
                                     {formatCurrency(balance)}
                                 </div>
                             </div>

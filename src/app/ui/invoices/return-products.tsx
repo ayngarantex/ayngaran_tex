@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ProductRow } from '@/app/lib/types';
 import { productType } from "@/app/lib/utils";
 import { Button } from "../button";
+import SearchDropdown from "../search-dropdown";
 
 interface ProductsProps {
   retProducts: any;
@@ -107,28 +108,34 @@ export default function ReturnProducts({ products, retProducts, setRetProducts }
                 {/* Product Select */}
                 <div className="w-full md:w-[250px] lg:w-[300px] flex flex-col">
                   <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Select Product</span>
-                  <select
-                    value={row.product}
-                    onChange={(e) => {
-                      handleChange(rowIndex, "product", Number(e.target.value))
-                      let productName = e.target.value && products.find((p: any) => Number(p.Id) === Number(e.target.value))?.Name || ""
-                      let quantityType = e.target.value && products.find((p: any) => Number(p.Id) === Number(e.target.value))?.Type || ""
+                  <SearchDropdown
+                    hideLabel={true}
+                    showUserIcon={false}
+                    placeholder="Search & select product..."
+                    items={(products || []).map((product: any) => ({
+                      id: product.Id,
+                      label: product.Name || '',
+                    }))}
+                    value={
+                      (() => {
+                        const found = (products || []).find((p: any) => Number(p.Id) === Number(row.product));
+                        return found ? (found.Name || '') : '';
+                      })()
+                    }
+                    onSelect={(item) => {
+                      const prodId = item ? Number(item.id) : 0;
+                      handleChange(rowIndex, "product", prodId);
+                      const matched = prodId ? products.find((p: any) => Number(p.Id) === prodId) : null;
+                      let productName = matched?.Name || "";
+                      let quantityType = matched?.Type || "";
                       if (productName === "Custom") {
-                        productName = ""
-                        quantityType = ""
+                        productName = "";
+                        quantityType = "";
                       }
-                      handleChange(rowIndex, "productName", productName)
-                      handleChange(rowIndex, "quantityType", quantityType)
+                      handleChange(rowIndex, "productName", productName);
+                      handleChange(rowIndex, "quantityType", quantityType);
                     }}
-                    className="border border-gray-300 p-2 rounded-lg text-sm bg-white w-full"
-                  >
-                    <option value="">Select Product</option>
-                    {products?.map((product: any) => (
-                      <option key={product.Id} value={product.Id}>
-                        {product.Name}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
 
                 {/* Custom Product Name */}

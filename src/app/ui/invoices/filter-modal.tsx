@@ -256,7 +256,7 @@ export default function InvoiceFilterModal({ products = [], customers = [] }: { 
       {/* Modal Popup */}
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs no-print p-4">
-          <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-gray-150 flex flex-col animate-in fade-in zoom-in-95 duration-150">
+          <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col animate-in fade-in zoom-in-95 duration-150">
             {/* Header */}
             <div className="flex justify-between items-center px-6 py-4 border-b border-gray-100 bg-slate-50 rounded-t-2xl">
               <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
@@ -435,7 +435,7 @@ export default function InvoiceFilterModal({ products = [], customers = [] }: { 
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="px-5 py-2 text-sm font-semibold text-gray-700 bg-white hover:bg-gray-150 border border-gray-300 rounded-xl transition-all cursor-pointer"
+                  className="px-5 py-2 text-sm font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-300 rounded-xl transition-all cursor-pointer"
                 >
                   Cancel
                 </button>

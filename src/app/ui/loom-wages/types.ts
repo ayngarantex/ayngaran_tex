@@ -41,6 +41,10 @@ export interface WeeklyConsolidatedRecord {
     TotalCount: number;
     TotalWeight: number;
     TotalCalculatedWages: number;
+    ShortageCount?: number;
+    ShortageDeduction?: number;
+    DamageCount?: number;
+    DamageDeduction?: number;
     TotalPaidAmount: number;
     paidInAmount: number;
     CashPaidAmount: number;

@@ -1,56 +1,36 @@
 "use client";
 import { useState, useEffect } from 'react';
-import { PencilIcon, PlusIcon, TrashIcon, BanknotesIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import Link from 'next/link';
+import { BanknotesIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
 import { deletePurchase, updatePurchasePayments } from '@/app/api/node/purchases';
 import { currentDate, formatDateToLocal, formatCurrency } from '@/app/lib/utils';
 import PaymentForm, { PurchasePaymentRow } from './payment-form';
 import SupplierLumpSumPaymentModal from '@/app/ui/suppliers/supplier-lump-sum-payment-modal';
-
-import { ActionLink, ActionButton } from '@/app/ui/action-button';
+import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
 
 export { SupplierLumpSumPaymentModal };
 
 export function CreatePurchase() {
-  return (
-    <ActionLink
-      href="/admin/purchases/create"
-      className="flex h-10 items-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-    >
-      <span className="hidden md:block">Add Purchase</span>{' '}
-      <PlusIcon className="h-5 md:" />
-    </ActionLink>
-  );
+  return <CreateButton href="/admin/purchases/create" label="Add Purchase" />;
 }
 
 export function UpdatePurchase({ id }: { id: string }) {
-  return (
-    <ActionLink
-      href={`/admin/purchases/${id}/edit`}
-      className="rounded-md border p-2 hover:bg-blue-100 flex items-center justify-center"
-      title="Edit"
-    >
-      <PencilIcon className="w-5" />
-    </ActionLink>
-  );
+  return <EditIconButton href={`/admin/purchases/${id}/edit`} />;
 }
 
 export function DeletePurchase({ id }: { id: number }) {
   const router = useRouter();
 
   const handleDelete = async () => {
-    if (confirm('Are you sure you want to delete this purchase record?')) {
-      await deletePurchase(id);
-      router.refresh();
-    }
+    await deletePurchase(id);
+    router.refresh();
   };
 
   return (
-    <ActionButton onClick={handleDelete} className="rounded-md border p-2 hover:bg-blue-100 text-red-600 hover:text-red-800 flex items-center justify-center" title="Delete">
-      <span className="sr-only">Delete</span>
-      <TrashIcon className="w-5" />
-    </ActionButton>
+    <DeleteIconButton
+      onDelete={handleDelete}
+      confirmMessage="Are you sure you want to delete this purchase record?"
+    />
   );
 }
 

@@ -9,6 +9,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useState } from 'react';
 import FoldingLumpSumPaymentModal from './folding-lump-sum-payment-modal';
+import SearchDropdown from '@/app/ui/search-dropdown';
 
 interface WeeklyFiltersProps {
     searchQuery: string;
@@ -84,18 +85,22 @@ export default function WeeklyFilters({
                         <div className="flex flex-col gap-1.5">
                             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Filters</span>
                             <div className="flex flex-col gap-2">
-                                <select
-                                    value={selectedLoomId}
-                                    onChange={(e) => onLoomChange(e.target.value)}
-                                    className="w-full py-2 px-3 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:bg-white focus:border-emerald-500 outline-none cursor-pointer"
-                                >
-                                    <option value="">All Folders / Looms</option>
-                                    {looms.map((l: any) => (
-                                        <option key={l.LoomId} value={l.LoomId}>
-                                            {l.LoomName}
-                                        </option>
-                                    ))}
-                                </select>
+                                <SearchDropdown
+                                    hideLabel={true}
+                                    showUserIcon={false}
+                                    placeholder="All Folders / Looms (search...)"
+                                    items={looms.map((l: any) => ({
+                                        id: l.LoomId,
+                                        label: l.LoomName,
+                                    }))}
+                                    value={
+                                        (() => {
+                                            const found = looms.find((l: any) => String(l.LoomId) === String(selectedLoomId));
+                                            return found ? found.LoomName : '';
+                                        })()
+                                    }
+                                    onSelect={(item) => onLoomChange(item ? String(item.id) : '')}
+                                />
 
                                 <div className="flex items-center gap-2 bg-slate-50/80 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">
                                     <CalendarIcon className="h-4 w-4 text-slate-400" />
@@ -143,18 +148,24 @@ export default function WeeklyFilters({
                     </div>
 
                     {/* Folder / Loom Selector */}
-                    <select
-                        value={selectedLoomId}
-                        onChange={(e) => onLoomChange(e.target.value)}
-                        className="py-2 px-3 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:bg-white focus:border-emerald-500 outline-none transition-all cursor-pointer"
-                    >
-                        <option value="">All Folders / Looms</option>
-                        {looms.map((l: any) => (
-                            <option key={l.LoomId} value={l.LoomId}>
-                                {l.LoomName}
-                            </option>
-                        ))}
-                    </select>
+                    <div className="min-w-[200px]">
+                        <SearchDropdown
+                            hideLabel={true}
+                            showUserIcon={false}
+                            placeholder="All Folders / Looms (search...)"
+                            items={looms.map((l: any) => ({
+                                id: l.LoomId,
+                                label: l.LoomName,
+                            }))}
+                            value={
+                                (() => {
+                                    const found = looms.find((l: any) => String(l.LoomId) === String(selectedLoomId));
+                                    return found ? found.LoomName : '';
+                                })()
+                            }
+                            onSelect={(item) => onLoomChange(item ? String(item.id) : '')}
+                        />
+                    </div>
 
                     {/* Start Date */}
                     <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">

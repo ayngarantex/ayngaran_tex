@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { redirect } from 'next/navigation';
 import { formatDateToLocal, loomsList } from '@/app/lib/utils';
 import { LoomField } from '@/app/lib/definitions';
+import SearchDropdown from '@/app/ui/search-dropdown';
 export default function EditForm({
   looms,
   beemDetails,
@@ -90,37 +91,27 @@ export default function EditForm({
           {/* Loom Select */}
           <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
             <div className="mb-4 w-full">
-              <label htmlFor="loomId" className="mb-2 block text-sm font-medium">
-                Loom
-              </label>
-              <div className="relative">
-                <select
-                  id="loomId"
-                  name="loomId"
-                  onChange={(e) => {
-                    const selected = looms.find(
-                      (loom: any) => loom.LoomId === e.target.value
-                    );
-                    setSelectedLoom(selected)
-                    setSelectedLoomId(e.target.value)
-                  }}
-                  className="peer block w-full cursor-pointer rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-                  value={selectedLoomId}
-                >
-                  <option value="">
-                    Select a Loom
-                  </option>
-                  {looms?.map((row: any) => (
-                    <option
-                      key={row.LoomId}
-                      value={row.LoomId}
-                    >
-                      {row.LoomName}
-                    </option>
-                  ))}
-                </select>
-                <UserCircleIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
-              </div>
+              <SearchDropdown
+                label="Loom"
+                placeholder="Search & select a loom..."
+                items={(looms || []).map((row: any) => ({
+                  id: row.LoomId,
+                  label: row.LoomName,
+                }))}
+                value={
+                  (() => {
+                    const found = (looms || []).find((l: any) => String(l.LoomId) === String(selectedLoomId));
+                    return found ? (found.LoomName || '') : '';
+                  })()
+                }
+                onSelect={(item) => {
+                  const selected = item
+                    ? looms.find((loom: any) => String(loom.LoomId) === String(item.id))
+                    : undefined;
+                  setSelectedLoom(selected);
+                  setSelectedLoomId(item ? String(item.id) : '');
+                }}
+              />
             </div>
             <div className="mb-4 w-full">
               <label htmlFor="address" className="mb-2 block text-sm font-medium">

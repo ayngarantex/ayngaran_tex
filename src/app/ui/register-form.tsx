@@ -63,8 +63,8 @@ export default function RegisterForm() {
   };
 
   return (
-    <form className="space-y-3" onSubmit={handleRegister}>
-      <div className="flex-1 rounded-lg bg-blue-50 px-6 pb-6 pt-8 shadow-md w-[450px]">
+    <form className="w-full max-w-[450px] space-y-3" onSubmit={handleRegister}>
+      <div className="w-full rounded-2xl bg-white border border-slate-200/80 px-6 pb-6 pt-8 shadow-md">
         <h1 className="mb-3 text-2xl font-bold text-gray-900 text-center">
           Register User
         </h1>

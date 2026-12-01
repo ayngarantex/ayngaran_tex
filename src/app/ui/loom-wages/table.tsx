@@ -110,6 +110,7 @@ export default function LoomWagesTable({
             <MetricsCards
                 totalDhotiesCount={totalDhotiesCount}
                 totalCalculatedWagesSum={totalCalculatedWagesSum}
+                totalOpeningBalanceSum={totalOpeningBalanceSum}
                 totalPaymentsSum={totalPaymentsSum}
                 totalBalanceDue={onlyBalanceDue}
                 totalAdvancePendingSum={totalAdvancePendingSum}

@@ -39,7 +39,7 @@ export default async function Page(props: {
         <h1 className={`text-2xl`}>Products ({totalProducts || 0})</h1>
       </div>
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 my-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 my-3">
         <div className="rounded-xl p-6 shadow-sm border border-blue-200/60 bg-blue-50/70 flex items-center justify-between">
           <div>
             <p className="text-sm font-semibold text-blue-700 uppercase tracking-wider">Total Stock</p>

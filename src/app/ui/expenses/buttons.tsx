@@ -1,56 +1,29 @@
 "use client";
-import { PencilIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
 
 export function CreateExpenses() {
-  return (
-    <Link
-      href="/admin/expenses/create"
-      className="flex h-10 items-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-    >
-      <span className="hidden md:block">Add Expenses</span>{' '}
-      <PlusIcon className="h-5 md:" />
-    </Link>
-  );
+  return <CreateButton href="/admin/expenses/create" label="Add Expenses" />;
 }
 
 export function UpdateExpenses({ id }: { id: string }) {
-  return (
-    <Link
-      href={`/admin/expenses/${id}/edit`}
-      className="rounded-md border p-2 hover:bg-blue-100"
-    >
-      <PencilIcon className="w-5" />
-    </Link>
-  );
+  return <EditIconButton href={`/admin/expenses/${id}/edit`} />;
 }
 
 export function DeleteExpense({ id }: { id: number }) {
   const handleDelete = async () => {
-    const expensesData = {
-      ExpenseId: id,
-    };
-
-    const jsonBody = JSON.stringify({
-      expensesData
-    });
-
-    const res = await fetch(`/api/expenses`, {
+    await fetch(`/api/expenses`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
-      body: jsonBody,
+      body: JSON.stringify({ expensesData: { ExpenseId: id } }),
     });
-
     redirect('/admin/expenses');
-  }
+  };
 
   return (
-    <>
-      <button type="button" onClick={handleDelete} className="rounded-md border p-2 hover:bg-blue-100">
-        <span className="sr-only">Delete</span>
-        <TrashIcon className="w-5" />
-      </button>
-    </>
+    <DeleteIconButton
+      onDelete={handleDelete}
+      confirmMessage="Are you sure you want to delete this expense?"
+    />
   );
 }

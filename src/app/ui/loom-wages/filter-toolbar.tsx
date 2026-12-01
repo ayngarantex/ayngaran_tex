@@ -15,6 +15,7 @@ import {
 } from '@/app/api/node/loom-wages';
 import LoomLumpSumPaymentModal from './loom-lump-sum-payment-modal';
 import LoomAdvanceModal from './loom-advance-modal';
+import SearchDropdown from '@/app/ui/search-dropdown';
 
 interface FilterToolbarProps {
     searchQuery: string;
@@ -137,22 +138,26 @@ export default function FilterToolbar({
                         <div className="flex flex-col gap-1.5">
                             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Filters</span>
                             <div className="flex flex-col gap-2">
-                                <select
-                                    value={selectedLoomId}
-                                    onChange={(e) => {
-                                        const val = e.target.value;
+                                <SearchDropdown
+                                    hideLabel={true}
+                                    showUserIcon={false}
+                                    placeholder="All Looms (search...)"
+                                    items={looms.map((loom: any) => ({
+                                        id: loom.LoomId,
+                                        label: `${loom.LoomName} (Rate: ₹${parseFloat(loom.WageRate || 0).toFixed(2)})`,
+                                    }))}
+                                    value={
+                                        (() => {
+                                            const found = looms.find((l: any) => String(l.LoomId) === String(selectedLoomId));
+                                            return found ? `${found.LoomName} (Rate: ₹${parseFloat(found.WageRate || 0).toFixed(2)})` : '';
+                                        })()
+                                    }
+                                    onSelect={(item) => {
+                                        const val = item ? String(item.id) : '';
                                         setSelectedLoomId(val);
                                         onFilterChange(undefined, val, undefined);
                                     }}
-                                    className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2 text-sm font-medium text-slate-700 focus:border-indigo-500 focus:bg-white outline-none"
-                                >
-                                    <option value="">All Looms</option>
-                                    {looms.map((loom: any) => (
-                                        <option key={loom.LoomId} value={loom.LoomId}>
-                                            {loom.LoomName} (Rate: ₹{parseFloat(loom.WageRate || 0).toFixed(2)})
-                                        </option>
-                                    ))}
-                                </select>
+                                />
 
                                 <div className="flex items-center gap-2 bg-slate-50/80 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">
                                     <CalendarIcon className="h-4 w-4 text-slate-400" />
@@ -211,22 +216,28 @@ export default function FilterToolbar({
                     </div>
 
                     {/* Loom Filter */}
-                    <select
-                        value={selectedLoomId}
-                        onChange={(e) => {
-                            const val = e.target.value;
-                            setSelectedLoomId(val);
-                            onFilterChange(undefined, val, undefined);
-                        }}
-                        className="rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2 text-sm font-medium text-slate-700 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
-                    >
-                        <option value="">All Looms</option>
-                        {looms.map((loom: any) => (
-                            <option key={loom.LoomId} value={loom.LoomId}>
-                                {loom.LoomName} (Rate: ₹{parseFloat(loom.WageRate || 0).toFixed(2)})
-                            </option>
-                        ))}
-                    </select>
+                    <div className="min-w-[220px]">
+                        <SearchDropdown
+                            hideLabel={true}
+                            showUserIcon={false}
+                            placeholder="All Looms (search...)"
+                            items={looms.map((loom: any) => ({
+                                id: loom.LoomId,
+                                label: `${loom.LoomName} (Rate: ₹${parseFloat(loom.WageRate || 0).toFixed(2)})`,
+                            }))}
+                            value={
+                                (() => {
+                                    const found = looms.find((l: any) => String(l.LoomId) === String(selectedLoomId));
+                                    return found ? `${found.LoomName} (Rate: ₹${parseFloat(found.WageRate || 0).toFixed(2)})` : '';
+                                })()
+                            }
+                            onSelect={(item) => {
+                                const val = item ? String(item.id) : '';
+                                setSelectedLoomId(val);
+                                onFilterChange(undefined, val, undefined);
+                            }}
+                        />
+                    </div>
 
                     {/* Start Date Filter */}
                     <div className="flex items-center gap-2 bg-slate-50/80 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">

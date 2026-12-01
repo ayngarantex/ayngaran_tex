@@ -6,11 +6,14 @@ import { Button } from '@/app/ui/button';
 import { UserCircleIcon } from '@heroicons/react/24/outline';
 import { statesList, supplierTypes } from '@/app/lib/utils';
 import { updateSupplier } from '@/app/api/node/supplier';
+import SearchDropdown from '@/app/ui/search-dropdown';
 
 export default function EditForm({
   supplier,
+  customers = [],
 }: {
   supplier: any;
+  customers?: any[];
 }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -25,6 +28,7 @@ export default function EditForm({
   const [address, setAddress] = useState("");
   const [gstNumber, setGstNumber] = useState("");
   const [agent, setAgent] = useState("");
+  const [linkedCustomerId, setLinkedCustomerId] = useState<string>("");
 
   // Pre-fill state from invoice data
   useEffect(() => {
@@ -39,6 +43,7 @@ export default function EditForm({
     setMobile(supplier?.Mobile);
     setPhone(supplier?.Phone);
     setAgent(supplier?.Agent);
+    setLinkedCustomerId(supplier?.LinkedCustomerId ? String(supplier.LinkedCustomerId) : "");
   }, [supplier]);
 
   const handleSubmit = async () => {
@@ -58,6 +63,7 @@ export default function EditForm({
         Address: address,
         GstNumber: gstNumber,
         Agent: agent,
+        LinkedCustomerId: linkedCustomerId ? Number(linkedCustomerId) : null,
       };
 
       const data = await updateSupplier(supplierData);
@@ -307,6 +313,23 @@ export default function EditForm({
                 className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
+          </div>
+          <div className="mb-4 w-full sm:col-span-2">
+            <SearchDropdown
+              label="Linked Customer (For Twisting Job Work Invoices)"
+              placeholder="Search & select customer..."
+              items={customers.map((c: any) => ({
+                id: c.CustomerId,
+                label: `${c.CustomerName}${c.GstNumber ? ` (${c.GstNumber})` : ''}`,
+              }))}
+              value={
+                (() => {
+                  const found = customers.find((c: any) => String(c.CustomerId) === linkedCustomerId);
+                  return found ? `${found.CustomerName}${found.GstNumber ? ` (${found.GstNumber})` : ''}` : '';
+                })()
+              }
+              onSelect={(item) => setLinkedCustomerId(item ? String(item.id) : '')}
+            />
           </div>
         </div>
       </div>

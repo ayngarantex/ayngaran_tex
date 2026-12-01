@@ -48,21 +48,21 @@ export default async function Page(props: {
                     </div>
                     
                     <div className="no-print flex w-full items-center justify-between mb-4">
-                        <div className='flex items-center gap-4'>
-                            <h1 className="text-2xl font-bold text-gray-800">Supplier Ledger Account</h1>
-                            <div className="w-[420px]">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full">
+                            <h1 className="text-xl sm:text-2xl font-bold text-slate-800">Supplier Ledger Account</h1>
+                            <div className="w-full max-w-[420px]">
                                 <Financialyear />
                             </div>
                         </div>
                     </div>
 
-                    <div className="rounded-md bg-blue-50 p-4 md:p-6 mb-6">
-                        <div className='flex flex-wrap mb-6'>
-                            <div className="mb-4 w-1/4">
-                                <label htmlFor="name" className="mb-2 block text-sm font-bold text-gray-700">
+                    <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm p-4 md:p-6 mb-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div>
+                                <label htmlFor="name" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">
                                     Supplier Name
                                 </label>
-                                <div className="relative mt-2">
+                                <div className="relative mt-1">
                                     <SupplierLedgerSelect
                                         suppliers={suppliers}
                                         currentSupplierId={SupplierId}
@@ -70,27 +70,27 @@ export default async function Page(props: {
                                     />
                                 </div>
                             </div>
-                            <div className="mb-4 w-1/4 pl-8">
-                                <label htmlFor="gst" className="mb-2 block text-sm font-bold text-gray-700">
+                            <div>
+                                <label htmlFor="gst" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">
                                     GST Number
                                 </label>
-                                <div className="relative mt-2 text-lg text-gray-900 font-medium">
+                                <div className="relative mt-1 text-base sm:text-lg text-slate-900 font-medium">
                                     {supData?.GstNumber || '-'}
                                 </div>
                             </div>
-                            <div className="mb-4 w-1/4 pl-8">
-                                <label htmlFor="state" className="mb-2 block text-sm font-bold text-gray-700">
+                            <div>
+                                <label htmlFor="state" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">
                                     State
                                 </label>
-                                <div className="relative mt-2 text-lg text-gray-900 font-medium">
+                                <div className="relative mt-1 text-base sm:text-lg text-slate-900 font-medium">
                                     {supData?.State || '-'}
                                 </div>
                             </div>
-                            <div className="mb-4 w-1/4 pl-8">
-                                <label htmlFor="mobile" className="mb-2 block text-sm font-bold text-gray-700">
+                            <div>
+                                <label htmlFor="mobile" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">
                                     Mobile
                                 </label>
-                                <div className="relative mt-2 text-lg text-gray-900 font-medium">
+                                <div className="relative mt-1 text-base sm:text-lg text-slate-900 font-medium">
                                     {supData?.Mobile || '-'}
                                 </div>
                             </div>

@@ -10,6 +10,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { formatCurrency, formatDateNew } from '@/app/lib/utils';
 import { fetchUnpaidLoomWageBills, processLoomWageLumpSumPayment } from '@/app/api/node/loom-wages';
+import SearchDropdown from '@/app/ui/search-dropdown';
 
 const paymentTypes = ["Cash", "Bank", "GPay", "PhonePay", "Cheque"];
 
@@ -230,7 +231,7 @@ export default function LoomLumpSumPaymentModal({
                                         <p className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                                             Payment Allocation Breakdown:
                                         </p>
-                                        <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                                        <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white">
                                             <table className="min-w-full divide-y divide-slate-200 text-xs">
                                                 <thead className="bg-slate-100 text-slate-700 font-semibold">
                                                     <tr>
@@ -284,24 +285,20 @@ export default function LoomLumpSumPaymentModal({
                                                 {selectedLoomName || `Loom #${initialLoomId}`}
                                             </div>
                                         ) : (
-                                            <select
-                                                value={selectedLoomId}
-                                                onChange={(e) => {
-                                                    const val = e.target.value;
-                                                    setSelectedLoomId(val);
-                                                    const found = looms.find((l: any) => String(l.LoomId) === val);
-                                                    setSelectedLoomName(found?.LoomName || '');
+                                            <SearchDropdown
+                                                hideLabel={true}
+                                                showUserIcon={false}
+                                                placeholder="Search & choose a loom..."
+                                                items={looms.map((l: any) => ({
+                                                    id: l.LoomId,
+                                                    label: l.LoomName,
+                                                }))}
+                                                value={selectedLoomName || ''}
+                                                onSelect={(item) => {
+                                                    setSelectedLoomId(item ? String(item.id) : '');
+                                                    setSelectedLoomName(item ? item.label : '');
                                                 }}
-                                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none"
-                                                required
-                                            >
-                                                <option value="">-- Choose a Loom --</option>
-                                                {looms.map((l: any) => (
-                                                    <option key={l.LoomId} value={l.LoomId}>
-                                                        {l.LoomName}
-                                                    </option>
-                                                ))}
-                                            </select>
+                                            />
                                         )}
                                     </div>
 
@@ -334,7 +331,7 @@ export default function LoomLumpSumPaymentModal({
                                                     ✓ All wage bills for this loom are fully paid!
                                                 </div>
                                             ) : (
-                                                <div className="border border-slate-200 rounded-xl overflow-hidden max-h-56 overflow-y-auto">
+                                                <div className="border border-slate-200 rounded-xl overflow-x-auto max-h-56 overflow-y-auto">
                                                     <table className="min-w-full divide-y divide-slate-200 text-xs">
                                                         <thead className="bg-slate-100 text-slate-600 font-semibold sticky top-0 z-10">
                                                             <tr>

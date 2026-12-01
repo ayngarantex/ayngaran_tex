@@ -237,7 +237,7 @@ export default function LumpSumPaymentModal({
 
                   <div className="mt-3">
                     <p className="text-sm font-bold text-slate-700 mb-2">Bill Breakdown (Separate Entries Created in payment_details):</p>
-                    <div className="border border-slate-200 rounded-lg overflow-hidden bg-white">
+                    <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white">
                       <table className="min-w-full divide-y divide-slate-200 text-xs">
                         <thead className="bg-slate-100 text-slate-700 font-semibold">
                           <tr>
@@ -339,7 +339,7 @@ export default function LumpSumPaymentModal({
                           ✓ All invoices for this customer are fully paid!
                         </div>
                       ) : (
-                        <div className="border border-slate-200 rounded-xl overflow-hidden max-h-56 overflow-y-auto">
+                        <div className="border border-slate-200 rounded-xl overflow-x-auto max-h-56 overflow-y-auto">
                           <table className="min-w-full divide-y divide-slate-200 text-xs">
                             <thead className="bg-slate-100 text-slate-600 font-semibold sticky top-0 z-10">
                               <tr>

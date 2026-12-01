@@ -423,7 +423,7 @@ export default function WeeklyFoldingTable({
                                                                 setEditingLoomId(rec.LoomId);
                                                                 setTempRate(String(rec.WageRate));
                                                             }}
-                                                            className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-emerald-600 transition-opacity p-0.5 cursor-pointer"
+                                                            className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 text-slate-400 hover:text-emerald-600 transition-opacity p-0.5 cursor-pointer"
                                                             title="Edit folding wage rate"
                                                         >
                                                             <PencilSquareIcon className="h-3.5 w-3.5" />
@@ -467,7 +467,7 @@ export default function WeeklyFoldingTable({
                                                                 setEditingBalanceLoomId(rec.LoomId);
                                                                 setTempBalance(String(rec.OpeningBalance));
                                                             }}
-                                                            className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-emerald-600 transition-opacity p-0.5 cursor-pointer"
+                                                            className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 text-slate-400 hover:text-emerald-600 transition-opacity p-0.5 cursor-pointer"
                                                             title="Edit opening balance"
                                                         >
                                                             <PencilSquareIcon className="h-3.5 w-3.5" />

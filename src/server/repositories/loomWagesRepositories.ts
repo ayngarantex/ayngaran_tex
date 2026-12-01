@@ -150,6 +150,10 @@ export const getLoomWagesConsolidated = async (
         TotalCount: number;
         TotalWeight: number;
         TotalCalculatedWages: number;
+        ShortageCount?: number;
+        ShortageDeduction?: number;
+        DamageCount?: number;
+        DamageDeduction?: number;
         DcMap: Record<string, {
             Dc: string;
             DcDate: string;
@@ -207,6 +211,10 @@ export const getLoomWagesConsolidated = async (
                 TotalCount: 0,
                 TotalWeight: 0,
                 TotalCalculatedWages: 0,
+                ShortageCount: 0,
+                ShortageDeduction: 0,
+                DamageCount: 0,
+                DamageDeduction: 0,
                 DcMap: {}
             };
         }
@@ -251,6 +259,96 @@ export const getLoomWagesConsolidated = async (
             CalculatedWage: Number(pieceCalculatedWage.toFixed(2))
         });
     }
+
+    // Apply Warp Shortages (from warp_shortages) into the week of ShortageDate
+    try {
+        const [wsTables]: any = await db.query(`SHOW TABLES LIKE 'warp_shortages'`);
+        if (wsTables && wsTables.length > 0) {
+            let wsSql = `
+                SELECT
+                    WS.ShortageId,
+                    WS.WarpId,
+                    WS.SizingId,
+                    WS.LoomId,
+                    L.LoomName,
+                    S.Color,
+                    DATE_FORMAT(WS.ShortageDate, '%Y-%m-%d') AS ShortageDate,
+                    COALESCE(WS.Type, 'Shortage') AS ShortageType,
+                    WS.Shortage,
+                    WS.Note,
+                    ${hasWarpWageRateCol ? 'SWD.WageRate AS DirectWarpWageRate' : 'NULL AS DirectWarpWageRate'}
+                FROM warp_shortages WS
+                LEFT JOIN loom_details L ON WS.LoomId = L.LoomId
+                LEFT JOIN sizing S ON WS.SizingId = S.SizingId
+                ${hasWarpWageRateCol ? 'LEFT JOIN sizing_warp_details SWD ON WS.WarpId = SWD.WarpId' : ''}
+                WHERE WS.Shortage > 0
+                  AND WS.ShortageDate IS NOT NULL
+                  AND WS.ShortageDate >= ?
+            `;
+            const wsParams: any[] = [startDate];
+            if (loomId) {
+                wsSql += ` AND WS.LoomId = ?`;
+                wsParams.push(Number(loomId));
+            }
+            if (search && search.trim() !== '') {
+                const searchEscaped = `%${search.trim().toLowerCase()}%`;
+                wsSql += ` AND (LOWER(COALESCE(L.LoomName, '')) LIKE ? OR LOWER(COALESCE(S.Color, '')) LIKE ?)`;
+                wsParams.push(searchEscaped, searchEscaped);
+            }
+            const [shortageRows]: any = await db.query(wsSql, wsParams);
+
+            for (const sr of shortageRows || []) {
+                const { weekStart, weekEnd } = getWeekRange(sr.ShortageDate);
+                const weekKey = `${sr.LoomId}_${weekStart}`;
+                const loomDefaultRate = loomDefaultWageMap[sr.LoomId] || 0;
+
+                const directWarpRate = (sr.DirectWarpWageRate !== null && sr.DirectWarpWageRate !== undefined)
+                    ? parseFloat(sr.DirectWarpWageRate)
+                    : 0;
+                const warpLookupRate = sr.WarpId ? (warpWageMap[sr.WarpId] || 0) : 0;
+                const sizingLoomKey = (sr.SizingId && sr.LoomId) ? `${sr.SizingId}_${sr.LoomId}` : '';
+                const sizingLoomRate = sizingLoomKey ? (sizingLoomWageMap[sizingLoomKey] || 0) : 0;
+
+                let customRate: number | undefined = undefined;
+                if (directWarpRate > 0) customRate = directWarpRate;
+                else if (warpLookupRate > 0) customRate = warpLookupRate;
+                else if (sizingLoomRate > 0) customRate = sizingLoomRate;
+
+                const effectiveWageRate = (customRate !== undefined && customRate > 0) ? customRate : loomDefaultRate;
+                const shortageQty = Number(sr.Shortage) || 0;
+                const shortageDeduction = shortageQty * effectiveWageRate;
+
+                if (!weeklyGroupMap[weekKey]) {
+                    weeklyGroupMap[weekKey] = {
+                        LoomId: sr.LoomId,
+                        LoomName: sr.LoomName || loomNameMap[sr.LoomId] || 'Unassigned',
+                        DefaultWageRate: loomDefaultRate,
+                        WeekStartDate: weekStart,
+                        WeekEndDate: weekEnd,
+                        TotalCount: 0,
+                        TotalWeight: 0,
+                        TotalCalculatedWages: 0,
+                        ShortageCount: 0,
+                        ShortageDeduction: 0,
+                        DamageCount: 0,
+                        DamageDeduction: 0,
+                        DcMap: {}
+                    };
+                }
+
+                const weekGroup = weeklyGroupMap[weekKey];
+                if ((sr.ShortageType || 'Shortage') === 'Damage') {
+                    weekGroup.DamageCount = Number(((weekGroup.DamageCount || 0) + shortageQty).toFixed(2));
+                    weekGroup.DamageDeduction = Number(((weekGroup.DamageDeduction || 0) + shortageDeduction).toFixed(2));
+                } else {
+                    weekGroup.ShortageCount = Number(((weekGroup.ShortageCount || 0) + shortageQty).toFixed(2));
+                    weekGroup.ShortageDeduction = Number(((weekGroup.ShortageDeduction || 0) + shortageDeduction).toFixed(2));
+                }
+                weekGroup.TotalCount = Number((weekGroup.TotalCount - shortageQty).toFixed(2));
+                weekGroup.TotalCalculatedWages -= shortageDeduction;
+            }
+        }
+    } catch (e) { }
 
     // Fetch payments
     const [payments]: any = await db.query(
@@ -301,7 +399,7 @@ export const getLoomWagesConsolidated = async (
 
             // Ensure weeks that have payments/advances (e.g. standalone advance) still appear even if there are 0 DCs
             const matchesLoomFilter = !loomId || Number(p.LoomId) === Number(loomId);
-            const matchesDateFilter = !startDate || pWeekStart >= startDate || (p.PaymentDate && p.PaymentDate >= startDate);
+            const matchesDateFilter = !startDate || pWeekStart >= startDate;
             const loomName = loomNameMap[p.LoomId] || `Loom #${p.LoomId}`;
             const matchesSearch = !search || search.trim() === '' || loomName.toLowerCase().includes(search.trim().toLowerCase());
 
@@ -402,31 +500,25 @@ export const getLoomWagesConsolidated = async (
             })
             .reduce((sum, p) => sum + p.Amount, 0);
 
-        const rawTotalPaid = itemPayments.reduce((sum, p) => sum + ((p.PaymentType != 'Advance Payment') ? p.Amount : 0), 0);
-        const cashPaidAmount = Number(Math.max(0, rawTotalPaid - advancePaidAmount).toFixed(2));
+        // Actual cash/bank wage payments (excluding Advance Payment and Advance Deduction)
+        const paidInAmount = Number(
+            Math.max(
+                0,
+                itemPayments.reduce(
+                    (sum, p) => sum + ((p.PaymentType != 'Advance Payment' && p.PaymentType != 'Advance Deduction') ? p.Amount : 0),
+                    0
+                )
+            ).toFixed(2)
+        );
+        const cashPaidAmount = paidInAmount;
 
-        // Effective Paid Amount:
-        // When Advance Payment is given (e.g. ₹12,000) and in the same week wages are deducted from that advance (e.g. ₹10,355),
-        // the deduction is NOT new cash; it is recovered from the advance given.
-        // Effective Paid Amount for the week = Cash Paid + max(Advance Paid, Advance Deducted)
-        const effectivePaidAmount = Number((cashPaidAmount + Math.max(advancePaidAmount)).toFixed(2));
+        // Effective Paid Amount for the week = Cash Paid + Advance Paid (excludes Advance Deduction to avoid double-counting)
+        const effectivePaidAmount = Number((cashPaidAmount + advancePaidAmount).toFixed(2));
 
         // Add opening balance ONLY ONCE per loom (applied to its earliest week row)
         const isEarliestWeekForLoom = loomEarliestWeekMap[group.LoomId] === group.WeekStartDate;
         const loomOpeningBalance = Number((loomOpeningBalanceMap[group.LoomId] || 0).toFixed(2));
         const openingBalanceToAdd = isEarliestWeekForLoom ? loomOpeningBalance : 0;
-
-        // Balance Due:
-        // If advance was given in this week (advancePaidAmount > 0):
-        // Balance is calculated against actual cash paid (Wages - (cashPaid + advancePaid)).
-        // E.g. Wages 10,355 - Paid 12,000 = -1,645 (Adv pending).
-        // If no advance was given in this week (advancePaidAmount == 0):
-        // Balance is calculated against wages settled (Wages - (cashPaid + advanceDeducted)).
-        const actualCashDisbursed = cashPaidAmount + advancePaidAmount;
-        const wageSettledAmount = cashPaidAmount + advanceDeductedAmount;
-
-
-        const paidInAmount = Number(Math.max(0, itemPayments.reduce((sum, p) => sum + ((p.PaymentType != 'Advance Payment' && p.PaymentType != 'Advance Deduction') ? p.Amount : 0), 0)).toFixed(2));
 
         const balanceDue = Number((openingBalanceToAdd + totalCalculatedWages - paidInAmount - advanceDeductedAmount).toFixed(2));
 
@@ -446,6 +538,10 @@ export const getLoomWagesConsolidated = async (
             TotalCount: group.TotalCount,
             TotalWeight: Number(group.TotalWeight.toFixed(2)),
             TotalCalculatedWages: totalCalculatedWages,
+            ShortageCount: Number((group.ShortageCount || 0).toFixed(2)),
+            ShortageDeduction: Number((group.ShortageDeduction || 0).toFixed(2)),
+            DamageCount: Number((group.DamageCount || 0).toFixed(2)),
+            DamageDeduction: Number((group.DamageDeduction || 0).toFixed(2)),
             paidInAmount: paidInAmount,
             TotalPaidAmount: effectivePaidAmount,
             CashPaidAmount: cashPaidAmount,

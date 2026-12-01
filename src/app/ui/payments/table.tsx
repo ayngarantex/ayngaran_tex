@@ -21,8 +21,8 @@ export default async function ProductTable({
 
   return (
     <div className="mt-6 flow-root">
-      <div className="inline-block min-w-full align-middle">
-        <div className="rounded-lg bg-blue-50 p-2 md:pt-0 overflow-x-auto w-full">
+      <div className="w-full">
+        <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm overflow-x-auto overflow-x-auto w-full">
           <table className="min-w-full text-gray-900">
             <thead className="rounded-lg text-left text-lg font-medium">
               <tr className='font-bold'>
