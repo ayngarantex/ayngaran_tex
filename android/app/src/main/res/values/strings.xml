@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ayngaran Tex</string>
+    <string name="title_activity_main">Ayngaran Tex</string>
+    <string name="package_name">com.ayngarantex.app</string>
+    <string name="custom_url_scheme">com.ayngarantex.app</string>
+</resources>
