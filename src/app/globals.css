@@ -18,21 +18,14 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 html,
 body {
   height: auto !important;
   min-height: 100% !important;
+  overscroll-behavior-y: contain;
 }
 
-@media (min-width: 768px) {
-
+@media (min-width: 1024px) {
   html,
   body {
     overflow-y: hidden !important;
@@ -106,7 +99,7 @@ body {
   }
 }
 
-/* Unified, modern input, select, and textarea styling */
+/* Default input, select, and textarea styling (non-!important so Tailwind utilities can override) */
 input[type="text"],
 input[type="number"],
 input[type="date"],
@@ -115,13 +108,11 @@ input[type="password"],
 input[type="tel"],
 select,
 textarea {
-  border-color: #4b5563 !important;
-  /* gray-600 */
-  border-width: 1px !important;
-  border-style: solid !important;
-  outline: none !important;
-  box-shadow: none !important;
-  transition: all 0.2s ease-in-out !important;
+  border-color: #cbd5e1;
+  border-width: 1px;
+  border-style: solid;
+  outline: none;
+  transition: all 0.2s ease-in-out;
 }
 
 /* Unified focus states with interactive glow */
@@ -133,8 +124,7 @@ input[type="password"]:focus,
 input[type="tel"]:focus,
 select:focus,
 textarea:focus {
-  border-color: #3b82f6 !important;
-  /* blue-500 */
-  outline: none !important;
-  box-shadow: 0 0 0 2px rgba(41, 120, 248, 0.4) !important;
+  border-color: #3b82f6;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(41, 120, 248, 0.35);
 }

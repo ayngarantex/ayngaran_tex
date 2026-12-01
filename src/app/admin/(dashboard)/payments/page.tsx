@@ -38,48 +38,48 @@ export default async function Page(props: {
       </div>
 
       {/* Tabs navigation */}
-      <div className="flex border-b border-gray-200 mt-6 mb-6">
+      <div className="flex overflow-x-auto whitespace-nowrap gap-6 border-b border-slate-200 mt-6 mb-6">
         <Link
           href={`/admin/payments?type=invoice&startDate=${startDate}&endDate=${endDate}`}
-          className={`mr-8 py-3 px-1 border-b-2 font-medium transition-all duration-150 ${type === 'invoice'
-            ? 'border-blue-500 text-blue-600'
-            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+          className={`py-3 px-1 border-b-2 text-sm font-medium transition-all duration-150 ${type === 'invoice'
+            ? 'border-indigo-600 text-indigo-600'
+            : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
             }`}
         >
           Customer Payments
         </Link>
         <Link
           href={`/admin/payments?type=sizing&startDate=${startDate}&endDate=${endDate}`}
-          className={`mr-8 py-3 px-1 border-b-2 font-medium transition-all duration-150 ${type === 'sizing'
-            ? 'border-blue-500 text-blue-600'
-            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+          className={`py-3 px-1 border-b-2 text-sm font-medium transition-all duration-150 ${type === 'sizing'
+            ? 'border-indigo-600 text-indigo-600'
+            : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
             }`}
         >
           Sizing Payments
         </Link>
         <Link
           href={`/admin/payments?type=yarn&startDate=${startDate}&endDate=${endDate}`}
-          className={`mr-8 py-3 px-1 border-b-2 font-medium transition-all duration-150 ${type === 'yarn'
-            ? 'border-blue-500 text-blue-600'
-            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+          className={`py-3 px-1 border-b-2 text-sm font-medium transition-all duration-150 ${type === 'yarn'
+            ? 'border-indigo-600 text-indigo-600'
+            : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
             }`}
         >
           Yarn Payments
         </Link>
         <Link
           href={`/admin/payments?type=loom&startDate=${startDate}&endDate=${endDate}`}
-          className={`mr-8 py-3 px-1 border-b-2 font-medium transition-all duration-150 ${type === 'loom'
-            ? 'border-blue-500 text-blue-600'
-            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+          className={`py-3 px-1 border-b-2 text-sm font-medium transition-all duration-150 ${type === 'loom'
+            ? 'border-indigo-600 text-indigo-600'
+            : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
             }`}
         >
           Loom Payments
         </Link>
         <Link
           href={`/admin/payments?type=folding&startDate=${startDate}&endDate=${endDate}`}
-          className={`mr-8 py-3 px-1 border-b-2 font-medium transition-all duration-150 ${type === 'folding'
-            ? 'border-blue-500 text-blue-600'
-            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+          className={`py-3 px-1 border-b-2 text-sm font-medium transition-all duration-150 ${type === 'folding'
+            ? 'border-indigo-600 text-indigo-600'
+            : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
             }`}
         >
           Folding Payments

@@ -18,6 +18,8 @@ export default function ProductForm({ customerId, products, invProducts, setInvP
     [{ pId: 0, product: 0, productName: '', quantity: 0, quantityType: "", price: 0, type: 'Folded' }]
   );
 
+  console.log("invProducts", invProducts)
+
   const dropdownProducts = useMemo(() => {
     return (products || []).map((p) => ({
       id: p.Id,

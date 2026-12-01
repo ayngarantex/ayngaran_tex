@@ -15,72 +15,41 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { removeDesignSheet, duplicateDesignSheet } from '@/app/api/node/design-sheets';
+import { CreateButton, DeleteIconButton, EditIconButton, ViewIconButton } from '@/app/ui/crud-buttons';
 
 export function CreateDesignSheet() {
-  return (
-    <Link
-      href="/admin/design-sheets/create"
-      className="flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 shadow-sm"
-    >
-      <PlusIcon className="h-5 w-5" />
-      <span className="hidden md:inline">Create Design Sheet</span>
-    </Link>
-  );
+  return <CreateButton href="/admin/design-sheets/create" label="Create Design Sheet" />;
 }
 
 export function ViewDesignSheet({ id }: { id: number | string }) {
-  return (
-    <Link
-      href={`/admin/design-sheets/${id}`}
-      title="View Design Sheet"
-      className="rounded-md border border-slate-300 p-2 text-slate-700 hover:bg-slate-100 hover:text-blue-600 transition-colors"
-    >
-      <EyeIcon className="w-4 h-4" />
-    </Link>
-  );
+  return <ViewIconButton href={`/admin/design-sheets/${id}`} title="View Design Sheet" />;
 }
 
 export function UpdateDesignSheet({ id }: { id: number | string }) {
-  return (
-    <Link
-      href={`/admin/design-sheets/${id}/edit`}
-      title="Edit Design Sheet"
-      className="rounded-md border border-slate-300 p-2 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
-    >
-      <PencilIcon className="w-4 h-4" />
-    </Link>
-  );
+  return <EditIconButton href={`/admin/design-sheets/${id}/edit`} title="Edit Design Sheet" />;
 }
 
 export function DeleteDesignSheet({ id, designNumber }: { id: number; designNumber?: string }) {
   const router = useRouter();
+  const confirmMsg = designNumber
+    ? `Are you sure you want to delete Design Sheet "${designNumber}"?`
+    : 'Are you sure you want to delete this design sheet?';
 
   const handleDelete = async () => {
-    const confirmMsg = designNumber
-      ? `Are you sure you want to delete Design Sheet "${designNumber}"?`
-      : "Are you sure you want to delete this design sheet?";
-    if (!confirm(confirmMsg)) {
-      return;
-    }
-
     const res = await removeDesignSheet(id);
     if (res.success) {
       router.refresh();
     } else {
-      alert("Failed to delete design sheet: " + (res.error || "Unknown error"));
+      alert('Failed to delete design sheet: ' + (res.error || 'Unknown error'));
     }
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleDelete}
+    <DeleteIconButton
+      onDelete={handleDelete}
+      confirmMessage={confirmMsg}
       title="Delete Design Sheet"
-      className="rounded-md border border-slate-300 p-2 text-slate-700 hover:bg-red-50 hover:text-red-600 transition-colors"
-    >
-      <span className="sr-only">Delete</span>
-      <TrashIcon className="w-4 h-4" />
-    </button>
+    />
   );
 }
 

@@ -3,6 +3,7 @@ import { SizingRow } from '@/app/lib/types';
 import { Button } from "../button";
 import { UserCircleIcon, CurrencyRupeeIcon } from "@heroicons/react/24/outline";
 import { formatDateToLocalNew } from "@/app/lib/utils";
+import SearchDropdown from "../search-dropdown";
 
 interface ProductsProps {
   warpDetails: any;
@@ -11,6 +12,7 @@ interface ProductsProps {
 }
 
 export default function WarpForm({ warpDetails, setWarpDetails, looms }: ProductsProps) {
+  const [warpDate, setWarpDate] = useState("")
   const [selectedProducts, setSelectedProducts] = useState<SizingRow[]>(
     [{ pId: 0, warpId: 0, meters: 0, color: "", date: "", weight: 0, loomId: 0, wageRate: 0, dhotiMeter: 0 }]
   );
@@ -82,9 +84,10 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
 
   const addProduct = (e: React.MouseEvent<HTMLButtonElement>, rowIndex: number) => {
     e.preventDefault();
+    let date = warpDate ? warpDate : ''
     setSelectedProducts((prev) => [
       ...prev,
-      { pId: rowIndex, warpId: 0, meters: 0, color: "", date: "", weight: 0, loomId: 0, wageRate: 0, dhotiMeter: 0 },
+      { pId: rowIndex, warpId: 0, meters: 0, color: "", date, weight: 0, loomId: 0, wageRate: 0, dhotiMeter: 0 },
     ]);
   };
 
@@ -112,9 +115,53 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
     setWarpDetails(selectedProducts);
   }, [selectedProducts, setWarpDetails]);
 
+  const handleCommonChange = (field: string, value: any) => {
+    setSelectedProducts((prev) => prev.map((row) => ({ ...row, [field]: value })));
+
+  }
+
   return (
     <div className="p-4 border rounded-lg mt-4 bg-white shadow-sm">
       <h2 className="text-xl font-bold mb-4 text-gray-800">Add Warp & Wages</h2>
+      <p className="mb-2 block text-sm font-medium">
+        Common Change to update all the warp
+      </p>
+      <div className="mb-8 flex flex-wrap md:flex-nowrap gap-3 items-center">
+        <div className="relative rounded-md  w-40">
+          <div className="relative">
+            <input
+              id="date"
+              name="date"
+              type="date"
+              placeholder="Date"
+              className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500"
+              value={warpDate}
+              onChange={(e) => handleCommonChange("date", e.target.value)}
+            />
+          </div>
+        </div>
+        <input
+          type="number"
+          step="any"
+          // value={meters || ""}
+          onChange={(e) => handleCommonChange("meters", Number(e.target.value))
+          }
+          className="border p-2 rounded text-sm w-28"
+          placeholder="Meters"
+        />
+
+        {/* Weight */}
+        <input
+          type="number"
+          step="any"
+          // value={row.weight || ""}
+          onChange={(e) =>
+            handleCommonChange("weight", e.target.value)
+          }
+          className="border p-2 rounded text-sm w-28"
+          placeholder="Weight"
+        />
+      </div>
 
       {selectedProducts?.length ?
         selectedProducts.map((row, rowIndex: number) => (
@@ -171,29 +218,23 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
             />
 
             {/* Loom Select */}
-            <div className="relative w-44">
-              <select
-                id="loom"
-                name="loomId"
-                onChange={(e) => {
-                  handleChange(rowIndex, "loomId", parseInt(e.target.value))
-                }}
-                className="peer block w-full cursor-pointer rounded-md border border-gray-200 py-2 pl-9 pr-2 text-sm outline-2 placeholder:text-gray-500 bg-white"
-                value={row.loomId || ''}
-              >
-                <option value="">
-                  Select a Loom
-                </option>
-                {looms?.map((l: any) => (
-                  <option
-                    key={l.LoomId}
-                    value={l.LoomId}
-                  >
-                    {l.LoomName}
-                  </option>
-                ))}
-              </select>
-              <UserCircleIcon className="pointer-events-none absolute left-2.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
+            <div className="w-48">
+              <SearchDropdown
+                hideLabel={true}
+                showUserIcon={false}
+                placeholder="Select a Loom..."
+                items={(looms || []).map((l: any) => ({
+                  id: l.LoomId,
+                  label: l.LoomName,
+                }))}
+                value={
+                  (() => {
+                    const found = (looms || []).find((l: any) => Number(l.LoomId) === Number(row.loomId));
+                    return found ? found.LoomName : '';
+                  })()
+                }
+                onSelect={(item) => handleChange(rowIndex, "loomId", item ? Number(item.id) : 0)}
+              />
             </div>
 
             {/* Wages Per Dhoti Field */}

@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { currentDate } from '@/app/lib/utils';
 import PaymentForm from './payment-form';
 import { createYarn } from '@/app/api/node/yarns';
+import SearchDropdown from '@/app/ui/search-dropdown';
 
 export default function Form({
   suppliers
@@ -145,31 +146,21 @@ export default function Form({
         {/* Customer Select */}
         <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
           <div className="mb-4 w-full">
-            <label htmlFor="supplier" className="mb-2 block text-base font-medium">
-              Choose Supplier
-            </label>
-            <div className="relative">
-              <select
-                id="supplier"
-                name="supplierId"
-                onChange={handleSupplierChange}
-                className="peer block w-full cursor-pointer rounded-md border border-gray-200 py-2 pl-10 text-base outline-2 placeholder:text-gray-500"
-                defaultValue=""
-              >
-                <option value="" disabled>
-                  Select a supplier
-                </option>
-                {suppliers.map((supplier) => (
-                  <option
-                    key={supplier.SupplierId}
-                    value={supplier.SupplierId}
-                  >
-                    {supplier.Name}
-                  </option>
-                ))}
-              </select>
-              <UserCircleIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
-            </div>
+            <SearchDropdown
+              label="Choose Supplier"
+              placeholder="Search & select a supplier..."
+              items={suppliers.map((supplier) => ({
+                id: supplier.SupplierId,
+                label: supplier.Name || '',
+              }))}
+              value={selectedSuplier?.Name || ''}
+              onSelect={(item) => {
+                const supplier = item
+                  ? suppliers.find(c => Number(c.SupplierId) === Number(item.id)) || null
+                  : null;
+                setSelectedSupplier(supplier);
+              }}
+            />
           </div>
           <div className="mb-4 w-full">
             <label htmlFor="gstNumber" className="mb-2 block text-base font-medium">

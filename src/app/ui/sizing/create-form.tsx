@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { currentDate, formatDate } from '@/app/lib/utils';
 import SizingItems from './sizing-items';
 import { createSizing } from '@/app/api/node/sizing';
+import SearchDropdown from '@/app/ui/search-dropdown';
 // import { createInvoice } from '@/app/lib/actions';
 export default function Form({
   suppliers,
@@ -220,31 +221,23 @@ export default function Form({
         {/* Customer Select */}
         <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
           <div className="mb-4 w-full">
-            <label htmlFor="customer" className="mb-2 block text-sm font-medium">
-              Choose Supplier
-            </label>
-            <div className="flex items-center">
-              <div className="relative w-2/3">
-                <select
-                  id="customer"
-                  name="supplierId"
-                  onChange={handleCustomerChange}
-                  className="peer block w-full cursor-pointer rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-                  defaultValue=""
-                >
-                  <option value="" disabled>
-                    Select a Supplier
-                  </option>
-                  {suppliers.map((sup) => (
-                    <option
-                      key={sup.SupplierId}
-                      value={sup.SupplierId}
-                    >
-                      {sup.Name}
-                    </option>
-                  ))}
-                </select>
-                <UserCircleIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
+            <div className="flex items-end gap-2">
+              <div className="w-2/3">
+                <SearchDropdown
+                  label="Choose Supplier"
+                  placeholder="Search & select a supplier..."
+                  items={suppliers.map((sup) => ({
+                    id: sup.SupplierId,
+                    label: sup.Name || '',
+                  }))}
+                  value={selectedSupplier?.Name || ''}
+                  onSelect={(item) => {
+                    const supplier = item
+                      ? suppliers.find(c => Number(c.SupplierId) === Number(item.id)) || null
+                      : null;
+                    setSelectedSuppliers(supplier);
+                  }}
+                />
               </div>
 
               <Link

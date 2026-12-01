@@ -296,7 +296,7 @@ export default function ExpensesContainer() {
               <button
                 type="button"
                 onClick={() => setIsCalculatorOpen(false)}
-                className="text-gray-400 hover:text-gray-600 cursor-pointer p-1 rounded-lg hover:bg-gray-150 transition-colors"
+                className="text-gray-400 hover:text-gray-600 cursor-pointer p-1 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -474,7 +474,7 @@ export default function ExpensesContainer() {
                     </span>
                   </div>
 
-                  <div className="mt-8 p-4 bg-emerald-50 rounded-xl border border-emerald-150 flex flex-col gap-1.5">
+                  <div className="mt-8 p-4 bg-emerald-50 rounded-xl border border-emerald-200 flex flex-col gap-1.5">
                     <div className="flex justify-between items-center text-sm text-emerald-800 font-bold">
                       <span>Total Denominations Count:</span>
                       <span>{denom500 + denom200 + denom100 + denom50 + denom20 + denom10} notes</span>
@@ -506,7 +506,7 @@ export default function ExpensesContainer() {
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="px-6 py-2 text-sm font-bold text-white bg-teal-600 hover:bg-teal-750 rounded-xl shadow-md transition-colors cursor-pointer"
+                  className="px-6 py-2 text-sm font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-md transition-colors cursor-pointer"
                 >
                   Save Cash Balance
                 </button>

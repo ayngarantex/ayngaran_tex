@@ -25,7 +25,7 @@ export default function SideNav() {
   return (
     <div className="flex h-full flex-col">
       {/* Mobile & Tablet Top Bar */}
-      <div className="flex items-center justify-between bg-black px-4 py-3 text-white md:hidden border-b border-slate-800">
+      <div className="flex items-center justify-between bg-black px-4 py-3 text-white lg:hidden border-b border-slate-800">
         <Link href="/admin" className="flex items-center gap-2">
           <Image
             src={AyngaranLogo}
@@ -50,7 +50,7 @@ export default function SideNav() {
 
       {/* Mobile Menu Backdrop & Drawer */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs md:hidden" onClick={() => setIsOpen(false)}>
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs lg:hidden" onClick={() => setIsOpen(false)}>
           <div
             className="fixed inset-y-0 left-0 z-50 w-72 bg-slate-50 p-4 shadow-2xl flex flex-col border-r border-slate-200"
             onClick={(e) => e.stopPropagation()}
@@ -93,8 +93,8 @@ export default function SideNav() {
         </div>
       )}
 
-      {/* Desktop & Mobile Scrollable Nav Container */}
-      <div className="hidden md:flex h-full flex-col px-3 py-4 bg-slate-50 border-r border-slate-200">
+      {/* Desktop Scrollable Nav Container */}
+      <div className="hidden lg:flex h-full flex-col px-3 py-4 bg-slate-50 border-r border-slate-200">
         <Link
           className="mb-4 flex flex-col items-center justify-center rounded-xl bg-black p-4 text-center shadow-md"
           href="/admin"
@@ -125,11 +125,6 @@ export default function SideNav() {
             <span className="font-semibold">Sign Out</span>
           </button>
         </div>
-      </div>
-
-      {/* Horizontal Nav Scrollbar for Mobile Screens when drawer is closed */}
-      <div className="flex md:hidden overflow-x-auto gap-2 p-2 bg-slate-100 border-b border-slate-200">
-        <NavLinks />
       </div>
     </div>
   );

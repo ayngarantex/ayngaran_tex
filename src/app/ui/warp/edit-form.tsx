@@ -8,6 +8,7 @@ import WarpProductForm from './products-form';
 import { useRouter } from 'next/navigation';
 import { formatDateToLocalNew } from '@/app/lib/utils';
 import { updateWarp } from '@/app/api/node/warp';
+import SearchDropdown from '@/app/ui/search-dropdown';
 export default function EditForm({
   warpDetails,
   looms
@@ -167,33 +168,21 @@ export default function EditForm({
         </div>
         <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
           <div className="mb-8 w-full">
-            <label htmlFor="invoice date" className="mb-2 block text-sm font-medium">
-              Loom
-            </label>
-            <div className="relative">
-              <select
-                id="customer"
-                name="customerId"
-                onChange={(e) => {
-                  setLoomId(e.target.value)
-                }}
-                className="peer block w-full cursor-pointer rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-                value={loomId || ""}
-              >
-                <option value="" disabled>
-                  Select a loom
-                </option>
-                {looms.map((row: any) => (
-                  <option
-                    key={row.LoomId}
-                    value={row.LoomId}
-                  >
-                    {row.LoomName}
-                  </option>
-                ))}
-              </select>
-              <UserCircleIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
-            </div>
+            <SearchDropdown
+              label="Loom"
+              placeholder="Search & select a loom..."
+              items={looms.map((row: any) => ({
+                id: row.LoomId,
+                label: row.LoomName,
+              }))}
+              value={
+                (() => {
+                  const found = looms.find((l: any) => String(l.LoomId) === String(loomId));
+                  return found ? found.LoomName : '';
+                })()
+              }
+              onSelect={(item) => setLoomId(item ? String(item.id) : '')}
+            />
           </div>
           <div className="mb-8 w-full">
             <label htmlFor="loom number" className="mb-2 block text-sm font-medium">

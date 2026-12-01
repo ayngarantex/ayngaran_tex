@@ -1,68 +1,50 @@
 "use client";
 import { useState, useEffect, useRef } from 'react';
 import { deleteInvoice, fetchInvoices, fetchGstr1Data, updateInvoicePayments } from '@/app/api/node/invoice';
-import { PencilIcon, PlusIcon, TrashIcon, PrinterIcon, ArrowDownTrayIcon, BanknotesIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import Link from 'next/link';
+import { PrinterIcon, ArrowDownTrayIcon, BanknotesIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { redirect } from 'next/navigation';
 import { getFinancialYearShortNew, formatDateNew, invoiceTypeOptions } from '@/app/lib/utils';
 import PaymentForm from '@/app/ui/invoices/payment-form';
 import { PaymentRow } from '@/app/lib/types';
 import LumpSumPaymentModal from '@/app/ui/invoices/lump-sum-payment-modal';
 
-import { ActionLink, ActionButton } from '@/app/ui/action-button';
+import { ActionLink } from '@/app/ui/action-button';
+import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
 
 export { LumpSumPaymentModal };
 
 export function CreateInvoice() {
-  return (
-    <ActionLink
-      href="/admin/invoices/create"
-      className="flex h-10 items-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-    >
-      <span className="hidden md:block">Create Invoice</span>{' '}
-      <PlusIcon className="h-5 md:" />
-    </ActionLink>
-  );
+  return <CreateButton href="/admin/invoices/create" label="Create Invoice" />;
 }
 
 export function PrintInvoice({ id }: { id: string }) {
   return (
     <ActionLink
       href={`/admin/invoices/${id}/print`}
-      className="rounded-md border p-2 hover:bg-blue-100 flex items-center justify-center"
+      className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
       title="Print Invoice"
     >
-      <PrinterIcon className="w-5" />
+      <PrinterIcon className="h-4 w-4 sm:h-5 sm:w-5" />
     </ActionLink>
   );
 }
 
 export function UpdateInvoice({ id }: { id: string }) {
-  return (
-    <ActionLink
-      href={`/admin/invoices/${id}/edit`}
-      className="rounded-md border p-2 hover:bg-blue-100 flex items-center justify-center"
-      title="Edit Invoice"
-    >
-      <PencilIcon className="w-5" />
-    </ActionLink>
-  );
+  return <EditIconButton href={`/admin/invoices/${id}/edit`} title="Edit Invoice" />;
 }
 
 export function DeleteInvoice({ id }: { id: string }) {
   const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this invoice?")) {
-      return;
-    }
     await deleteInvoice(id); //node query
     redirect('/admin/invoices');
-  }
+  };
 
   return (
-    <ActionButton onClick={handleDelete} className="rounded-md border p-2 hover:bg-blue-100 flex items-center justify-center" title="Delete Invoice">
-      <span className="sr-only">Delete</span>
-      <TrashIcon className="w-5" />
-    </ActionButton>
+    <DeleteIconButton
+      onDelete={handleDelete}
+      confirmMessage="Are you sure you want to delete this invoice?"
+      title="Delete Invoice"
+    />
   );
 }
 
@@ -578,14 +560,14 @@ export function ExportInvoices({ query, billType, orderBy }: { query: string, bi
         title="Export to Excel"
       >
         <span className="hidden md:block">Export to Excel</span>
-        <svg className="h-5 w-5 md: text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <svg className="h-5 w-5 md:ml-1.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
         </svg>
       </button>
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md border border-gray-150 overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md border border-gray-200 overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
             <div className="px-6 py-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
               <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
@@ -1074,12 +1056,12 @@ export function ExportGstr1() {
         title="Export GSTR-1 Return"
       >
         <span className="hidden md:block">Export GSTR-1</span>
-        <ArrowDownTrayIcon className="h-5 md: w-5 text-white" />
+        <ArrowDownTrayIcon className="h-5 w-5 md:ml-1.5 text-white" />
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs no-print">
-          <div className="w-[450px] bg-white rounded-xl shadow-2xl p-6 border border-gray-100 flex flex-col gap-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto no-print">
+          <div className="w-full max-w-[450px] bg-white rounded-2xl shadow-2xl p-5 sm:p-6 border border-slate-200 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-2 border-b border-gray-100">
               <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
                 <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -272,7 +272,7 @@ function FinancialyearInner({ hidePage = false, hideYear = false, orderBy = fals
 
 export default function Financialyear(props: any) {
     return (
-        <Suspense fallback={<div className="h-10 w-full bg-gray-150 rounded-md animate-pulse" />}>
+        <Suspense fallback={<div className="h-10 w-full bg-gray-100 rounded-md animate-pulse" />}>
             <FinancialyearInner {...props} />
         </Suspense>
     );

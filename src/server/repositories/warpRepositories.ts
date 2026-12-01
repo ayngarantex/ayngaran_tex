@@ -1,107 +1,5 @@
 import db from '../config/db';
 
-export const getWarps = async (
-    search: string | null,
-    loomId: any,
-    loomStatus: string | null,
-    sizingId: any,
-    page: number | null,
-    limit: number | null
-) => {
-    let query = `
-    SELECT SWD.*, L.LoomName
-    FROM sizing_warp_details SWD
-    LEFT JOIN loom_details L ON SWD.LoomId = L.LoomId
-    WHERE 1=1
-  `;
-
-    if (search) {
-        const searchTerm = search.toLowerCase();
-        // query += ` AND SWD.WarpName LIKE '%${searchTerm}%'`;
-    }
-
-    if (loomId) {
-        query += ` AND SWD.LoomId = ${Number(loomId)} `;
-    }
-
-    if (loomStatus) {
-        if (loomStatus === 'Loaded') {
-            query += ` AND SWD.StartDate IS NULL`;
-        } else if (loomStatus === 'Running') {
-            query += ` AND SWD.StartDate IS NOT NULL AND SWD.CompletedDate IS NULL `;
-        } else if (loomStatus === 'Completed') {
-            query += ` AND SWD.CompletedDate IS NOT NULL `;
-        }
-    }
-
-    if (sizingId) {
-        query += ` AND SWD.SizingId = ${Number(sizingId)} `;
-    }
-
-    query += ` ORDER BY SWD.DeliveredDate DESC`;
-
-    if (page && limit) {
-        query += ` LIMIT ${limit} OFFSET ${(page - 1) * limit}`;
-    }
-
-    const [rows]: any = await db.query(query);
-    const warps: any[] = [];
-
-    for (const row of rows) {
-        let detQuery = `
-            SELECT WDD.*
-            FROM warp_dc_details WDD
-            WHERE WDD.WarpId = ${row.WarpId}
-        `;
-
-        const [details]: any = await db.query(detQuery);
-
-        warps.push({
-            ...row,
-            lastDcNumber: details.length > 0 ? details[details.length - 1].Dc : null,
-            lastCount: details.length > 0 ? details[details.length - 1].Count : null,
-            lastDcDate: details.length > 0 ? details[details.length - 1].Date : null,
-            totalDhoties: details.reduce((total: number, detail: any) => total + Number(detail.Count), 0),
-        });
-    }
-
-    return warps;
-};
-
-export const getWarpCount = async (
-    search: string | null,
-    loomId: any,
-    loomStatus: string | null,
-    sizingId: any
-) => {
-    let query = `
-    SELECT COUNT(*) as total
-    FROM sizing_warp_details SWD
-    WHERE 1=1
-  `;
-
-    if (loomId) {
-        query += ` AND SWD.LoomId = ${Number(loomId)} `;
-    }
-
-    if (loomStatus) {
-        if (loomStatus === 'Loaded') {
-            query += ` AND SWD.StartDate IS NULL`;
-        } else if (loomStatus === 'Running') {
-            query += ` AND SWD.StartDate IS NOT NULL AND SWD.CompletedDate IS NULL `;
-        } else if (loomStatus === 'Completed') {
-            query += ` AND SWD.CompletedDate IS NOT NULL `;
-        }
-    }
-
-    if (sizingId) {
-        query += ` AND SWD.SizingId = ${Number(sizingId)} `;
-    }
-
-    const [rows]: any = await db.query(query);
-    return rows[0].total;
-};
-
 export const getWarpById = async (id: any) => {
     let query = `
     SELECT SWD.*, L.LoomName
@@ -166,6 +64,36 @@ export const updateWarp = async (warpData: any) => {
     return "Warp updated successfully";
 };
 
+export const ensureWarpShortageColumn = async () => {
+    try {
+        await db.query(`
+            CREATE TABLE IF NOT EXISTS warp_shortages (
+                ShortageId INT AUTO_INCREMENT PRIMARY KEY,
+                WarpId INT NOT NULL,
+                SizingId INT NOT NULL,
+                LoomId INT NOT NULL,
+                Type VARCHAR(30) NOT NULL DEFAULT 'Shortage',
+                ShortageDate DATE NULL,
+                Shortage DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+                Note VARCHAR(255) NULL,
+                CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        `);
+        const [cols]: any = await db.query(`SHOW COLUMNS FROM sizing_warp_details LIKE 'Shortage'`);
+        if (cols.length === 0) {
+            await db.query(`ALTER TABLE sizing_warp_details ADD COLUMN Shortage DECIMAL(10, 2) NOT NULL DEFAULT 0.00`);
+        }
+        const [dCols]: any = await db.query(`SHOW COLUMNS FROM sizing_warp_details LIKE 'Damage'`);
+        if (dCols.length === 0) {
+            await db.query(`ALTER TABLE sizing_warp_details ADD COLUMN Damage DECIMAL(10, 2) NOT NULL DEFAULT 0.00`);
+        }
+        const [tCols]: any = await db.query(`SHOW COLUMNS FROM warp_shortages LIKE 'Type'`);
+        if (tCols.length === 0) {
+            await db.query(`ALTER TABLE warp_shortages ADD COLUMN Type VARCHAR(30) NOT NULL DEFAULT 'Shortage'`);
+        }
+    } catch (e) { }
+};
+
 export const getWarpSummary = async (
     search: string | null,
     loomId: any,
@@ -173,6 +101,7 @@ export const getWarpSummary = async (
     page: number | null = null,
     limit: number | null = null
 ) => {
+    await ensureWarpShortageColumn();
     let query = `SELECT         
         S.InvoiceDate,
         S.InvoiceNumber,
@@ -184,7 +113,9 @@ export const getWarpSummary = async (
         CAST(COALESCE(SUM(CASE WHEN SWD.CompletedDate IS NOT NULL THEN 1 ELSE 0 END), 0) AS SIGNED) AS CompletedWarps,
         CAST(COALESCE(SUM(CASE WHEN SWD.StartDate IS NULL AND SWD.CompletedDate IS NULL THEN 1 ELSE 0 END), 0) AS SIGNED) AS PendingWarps,
         ROUND(COALESCE(SUM(SWD.Weight), 0), 2) AS TotalWeight,
-        ROUND(COALESCE(SUM(SWD.Meters), 0), 2) AS TotalMeters,        
+        ROUND(COALESCE(SUM(SWD.Meters), 0), 2) AS TotalMeters,
+        ROUND(COALESCE(SUM(SWD.Shortage), 0), 2) AS TotalShortage,
+        ROUND(COALESCE(SUM(SWD.Damage), 0), 2) AS TotalDamage,        
         L.LoomName,
         L.LoomId,
         COALESCE(NULLIF(MAX(SWD.DhotiMeter), 0), MAX(L.DhotiMeter), 0) AS DhotiMeter,
@@ -278,6 +209,8 @@ export const getWarpSummary = async (
         PendingWarps: Number(row.PendingWarps) || 0,
         TotalWeight: row.TotalWeight || 0,
         TotalMeters: row.TotalMeters || 0,
+        TotalShortage: Number(row.TotalShortage) || 0,
+        TotalDamage: Number(row.TotalDamage) || 0,
         LoomId: row.LoomId || '',
         LoomName: row.LoomName || '',
         ReceivedWeight: row.ReceivedWeight || 0,
@@ -338,6 +271,7 @@ export const getWarpSummaryCount = async (
 };
 
 export const getWarpSummaryById = async (sizingId: any, loomId: any) => {
+    await ensureWarpShortageColumn();
     const sId = Number(sizingId);
     const lId = Number(loomId);
     const escapedSizingStr = String(sizingId || '').replace(/'/g, "''");
@@ -353,6 +287,8 @@ export const getWarpSummaryById = async (sizingId: any, loomId: any) => {
             CAST(COALESCE(SUM(CASE WHEN SWD.StartDate IS NULL AND SWD.CompletedDate IS NULL THEN 1 ELSE 0 END), 0) AS SIGNED) AS PendingWarps,
             ROUND(COALESCE(SUM(SWD.Weight), 0), 2) AS TotalWeight,
             ROUND(COALESCE(SUM(SWD.Meters), 0), 2) AS TotalMeters,
+            ROUND(COALESCE(SUM(SWD.Shortage), 0), 2) AS TotalShortage,
+            ROUND(COALESCE(SUM(SWD.Damage), 0), 2) AS TotalDamage,
             L.LoomId,
             L.LoomName,
             COALESCE(NULLIF(MAX(SWD.DhotiMeter), 0), MAX(L.DhotiMeter), 0) AS DhotiMeter
@@ -388,6 +324,30 @@ export const getWarpSummaryById = async (sizingId: any, loomId: any) => {
     `;
     const [warpDhotieDetailsResult]: any = await db.query(warpDhotieDetailsQuery);
 
+    const [shortageRows]: any = await db.query(
+        `SELECT ShortageId, WarpId, COALESCE(Type, 'Shortage') AS Type, DATE_FORMAT(ShortageDate, '%Y-%m-%d') AS ShortageDate, Shortage, Note
+         FROM warp_shortages
+         WHERE SizingId = ? ${lId > 0 ? 'AND LoomId = ?' : ''}
+         ORDER BY ShortageDate ASC, ShortageId ASC`,
+        lId > 0 ? [actualSizingId, lId] : [actualSizingId]
+    );
+    const shortagesByWarp: Record<number, any[]> = {};
+    for (const sr of shortageRows || []) {
+        const wId = Number(sr.WarpId);
+        if (!shortagesByWarp[wId]) shortagesByWarp[wId] = [];
+        shortagesByWarp[wId].push({
+            ShortageId: sr.ShortageId,
+            Type: sr.Type || 'Shortage',
+            ShortageDate: sr.ShortageDate || '',
+            Shortage: Number(sr.Shortage) || 0,
+            Note: sr.Note || '',
+        });
+    }
+    const enrichedWarpDetails = (warpDhotieDetailsResult || []).map((w: any) => {
+        const list = shortagesByWarp[Number(w.WarpId)] || (Number(w.Shortage) > 0 ? [{ ShortageDate: '', Shortage: Number(w.Shortage), Note: '' }] : []);
+        return { ...w, shortages: list };
+    });
+
     let data = {
         InvoiceDate: firstRow.InvoiceDate || null,
         SizingId: firstRow.SizingId || sId,
@@ -400,9 +360,11 @@ export const getWarpSummaryById = async (sizingId: any, loomId: any) => {
         PendingWarps: Number(firstRow.PendingWarps) || 0,
         TotalWeight: firstRow.TotalWeight || 0,
         TotalMeters: firstRow.TotalMeters || 0,
+        TotalShortage: Number(firstRow.TotalShortage) || 0,
+        TotalDamage: Number(firstRow.TotalDamage) || 0,
         DhotiMeter: Number(firstRow.DhotiMeter) || 0,
         IsCompleted: sizingSummaryResult.length > 0 ? (sizingSummaryResult[0].IsCompleted ? 1 : 0) : 0,
-        warp_detail: warpDhotieDetailsResult || [],
+        warp_detail: enrichedWarpDetails,
         warp_summary_details: sizingSummaryResult || []
     };
 
@@ -468,10 +430,32 @@ export const updateWarpSummary = async (summaryData: any) => {
             if (w.WarpId) {
                 const compDate = w.CompletedDate ? w.CompletedDate : null;
                 const startDate = w.StartDate ? w.StartDate : null;
+                const warpIdNum = Number(w.WarpId);
                 const loomNo = w.LoomNumber || null;
+                let shortageTotal = w.Shortage !== undefined && w.Shortage !== null && w.Shortage !== '' ? Number(w.Shortage) : 0;
+                let damageTotal = w.Damage !== undefined && w.Damage !== null && w.Damage !== '' ? Number(w.Damage) : 0;
+                if (Array.isArray(w.shortages)) {
+                    await db.query("DELETE FROM warp_shortages WHERE WarpId = ?", [warpIdNum]);
+                    shortageTotal = 0;
+                    damageTotal = 0;
+                    for (const s of w.shortages) {
+                        const sVal = Number(s.Shortage) || 0;
+                        const sType = s.Type === 'Damage' ? 'Damage' : 'Shortage';
+                        if (sVal > 0) {
+                            if (sType === 'Damage') damageTotal += sVal;
+                            else shortageTotal += sVal;
+                            await db.query(
+                                "INSERT INTO warp_shortages (WarpId, SizingId, LoomId, Type, ShortageDate, Shortage, Note) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                                [warpIdNum, Number(SizingId), Number(LoomId), sType, s.ShortageDate || null, sVal, s.Note || null]
+                            );
+                        }
+                    }
+                    shortageTotal = Number(shortageTotal.toFixed(2));
+                    damageTotal = Number(damageTotal.toFixed(2));
+                }
                 await db.query(
-                    "UPDATE sizing_warp_details SET CompletedDate = ?, StartDate = ?, LoomNumber = ? WHERE WarpId = ?",
-                    [compDate, startDate, loomNo, Number(w.WarpId)]
+                    "UPDATE sizing_warp_details SET CompletedDate = ?, StartDate = ?, LoomNumber = ?, Shortage = ?, Damage = ? WHERE WarpId = ?",
+                    [compDate, startDate, loomNo, shortageTotal, damageTotal, warpIdNum]
                 );
             }
         }

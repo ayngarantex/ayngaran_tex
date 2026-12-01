@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { fetchUnpaidSupplierBills, processUnifiedSupplierLumpSumPayment } from '@/app/api/node/supplier';
 import { BanknotesIcon, XMarkIcon, SparklesIcon, CheckCircleIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
 import { formatCurrency, formatDateNew, currentDate } from '@/app/lib/utils';
+import SearchDropdown from '@/app/ui/search-dropdown';
 
 const paymentTypes = ["Bank", "Gpay", "Cash", "PhonePay", "Check"];
 const paymentToOptions = ["Prakash", "Govinth", "Sekar"];
@@ -234,7 +235,7 @@ export default function SupplierLumpSumPaymentModal({
 
                   <div className="mt-3">
                     <p className="text-sm font-bold text-slate-700 mb-2">Bill Breakdown (Separate Entries Created in payment details):</p>
-                    <div className="border border-slate-200 rounded-lg overflow-hidden bg-white">
+                    <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white">
                       <table className="min-w-full divide-y divide-slate-200 text-xs">
                         <thead className="bg-slate-100 text-slate-700 font-semibold">
                           <tr>
@@ -277,19 +278,22 @@ export default function SupplierLumpSumPaymentModal({
                           {supplierName || `Supplier ID: ${initialSupplierId}`} {supplierType ? `[${supplierType}]` : ''}
                         </div>
                       ) : (
-                        <select
-                          value={selectedSupplierId}
-                          onChange={(e) => setSelectedSupplierId(e.target.value)}
-                          required
-                          className="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium text-slate-800"
-                        >
-                          <option value="">-- Select Supplier --</option>
-                          {suppliers?.map((sup: any) => (
-                            <option key={sup.Id || sup.SupplierId} value={sup.Id || sup.SupplierId}>
-                              {sup.Name} {sup.GstNumber ? `(${sup.GstNumber})` : ''} {sup.Type ? `[${sup.Type}]` : ''}
-                            </option>
-                          ))}
-                        </select>
+                        <SearchDropdown
+                          hideLabel={true}
+                          showUserIcon={false}
+                          placeholder="Search & select supplier..."
+                          items={(suppliers || []).map((sup: any) => ({
+                            id: sup.Id || sup.SupplierId,
+                            label: `${sup.Name}${sup.GstNumber ? ` (${sup.GstNumber})` : ''}${sup.Type ? ` [${sup.Type}]` : ''}`,
+                          }))}
+                          value={
+                            (() => {
+                              const found = (suppliers || []).find((sup: any) => String(sup.Id || sup.SupplierId) === String(selectedSupplierId));
+                              return found ? `${found.Name}${found.GstNumber ? ` (${found.GstNumber})` : ''}${found.Type ? ` [${found.Type}]` : ''}` : '';
+                            })()
+                          }
+                          onSelect={(item) => setSelectedSupplierId(item ? String(item.id) : '')}
+                        />
                       )}
                     </div>
 
@@ -339,7 +343,7 @@ export default function SupplierLumpSumPaymentModal({
                           ✓ All {category} bills for this supplier are fully paid!
                         </div>
                       ) : (
-                        <div className="border border-slate-200 rounded-xl overflow-hidden max-h-56 overflow-y-auto">
+                        <div className="border border-slate-200 rounded-xl overflow-x-auto max-h-56 overflow-y-auto">
                           <table className="min-w-full divide-y divide-slate-200 text-xs">
                             <thead className="bg-slate-100 text-slate-600 font-semibold sticky top-0 z-10">
                               <tr>

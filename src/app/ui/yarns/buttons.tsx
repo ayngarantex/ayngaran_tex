@@ -1,51 +1,34 @@
 "use client";
 import { useState } from 'react';
-import { PencilIcon, PlusIcon, TrashIcon, BanknotesIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import Link from 'next/link';
+import { BanknotesIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
 import { deleteYarn, updateYarnPayments } from '@/app/api/node/yarns';
 import PaymentForm from '@/app/ui/yarns/payment-form';
 import { PaymentRow } from '@/app/lib/types';
 import { formatDateToLocal } from '@/app/lib/utils';
+import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
 
 export function CreateYarn() {
-  return (
-    <Link
-      href="/admin/yarns/create"
-      className="flex h-10 items-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-    >
-      <span className="hidden md:block">Add Yarn</span>{' '}
-      <PlusIcon className="h-5 md:" />
-    </Link>
-  );
+  return <CreateButton href="/admin/yarns/create" label="Add Yarn" />;
 }
 
 export function UpdateYarn({ id }: { id: string }) {
-  return (
-    <Link
-      href={`/admin/yarns/${id}/edit`}
-      className="rounded-md border p-2 hover:bg-blue-100"
-    >
-      <PencilIcon className="w-5" />
-    </Link>
-  );
+  return <EditIconButton href={`/admin/yarns/${id}/edit`} />;
 }
 
 export function DeleteYarn({ id }: { id: number }) {
   const router = useRouter();
 
   const handleDelete = async () => {
-    if (confirm('Are you sure you want to delete this yarn record?')) {
-      await deleteYarn(id);
-      router.refresh();
-    }
+    await deleteYarn(id);
+    router.refresh();
   };
 
   return (
-    <button type="button" onClick={handleDelete} className="rounded-md border p-2 hover:bg-blue-100 text-red-600 hover:text-red-800">
-      <span className="sr-only">Delete</span>
-      <TrashIcon className="w-5" />
-    </button>
+    <DeleteIconButton
+      onDelete={handleDelete}
+      confirmMessage="Are you sure you want to delete this yarn record?"
+    />
   );
 }
 

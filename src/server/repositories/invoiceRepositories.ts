@@ -312,10 +312,17 @@ export const createInvoice = async (invoiceData: any) => {
         await conn.beginTransaction();
 
         const customerId = Number(invoiceData.CustomerId) > 0 ? Number(invoiceData.CustomerId) : null;
+        const twistingLotId = Number(invoiceData.TwistingLotId) > 0 ? Number(invoiceData.TwistingLotId) : null;
+        try {
+            const [invLotCols]: any = await conn.query(`SHOW COLUMNS FROM invoice LIKE 'TwistingLotId'`);
+            if (invLotCols.length === 0) {
+                await conn.query(`ALTER TABLE invoice ADD COLUMN TwistingLotId INT NULL DEFAULT NULL`);
+            }
+        } catch (e) { }
 
         const [result]: any = await conn.query(
-            "INSERT INTO invoice (InvoiceNumber, InvoiceDate, InvoiceType, CustomerId, EwayBillNumber, BillType, BeforeTax, TaxPercentage, Cgst, Sgst, Igst, AfterTax, RoundOff, Discount, TdsPercentage, Tds, InvoiceAmount, ReceivedAmount, IsCancel, CancelReason, DeliveryNote) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [invoiceData.InvoiceNumber, invoiceData.InvoiceDate, invoiceData.InvoiceType, customerId, invoiceData.EwayBillNumber, invoiceData.BillType, invoiceData.BeforeTax, invoiceData.TaxPercentage, invoiceData.Cgst, invoiceData.Sgst, invoiceData.Igst, invoiceData.AfterTax, invoiceData.RoundOff, invoiceData.Discount, Number(invoiceData.TdsPercentage || 0), Number(invoiceData.Tds || 0), invoiceData.InvoiceAmount, invoiceData.ReceivedAmount, invoiceData.IsCancel, invoiceData.CancelReason, invoiceData.DeliveryNote]
+            "INSERT INTO invoice (InvoiceNumber, InvoiceDate, InvoiceType, CustomerId, TwistingLotId, EwayBillNumber, BillType, BeforeTax, TaxPercentage, Cgst, Sgst, Igst, AfterTax, RoundOff, Discount, TdsPercentage, Tds, InvoiceAmount, ReceivedAmount, IsCancel, CancelReason, DeliveryNote) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [invoiceData.InvoiceNumber, invoiceData.InvoiceDate, invoiceData.InvoiceType, customerId, twistingLotId, invoiceData.EwayBillNumber, invoiceData.BillType, invoiceData.BeforeTax, invoiceData.TaxPercentage, invoiceData.Cgst, invoiceData.Sgst, invoiceData.Igst, invoiceData.AfterTax, invoiceData.RoundOff, invoiceData.Discount, Number(invoiceData.TdsPercentage || 0), Number(invoiceData.Tds || 0), invoiceData.InvoiceAmount, invoiceData.ReceivedAmount, invoiceData.IsCancel, invoiceData.CancelReason, invoiceData.DeliveryNote]
         );
 
         const invoiceId = result.insertId;
@@ -378,7 +385,7 @@ export const getInvoice = async (id: any) => {
 
         const [rows]: any = await conn.query(query, [Number(id)]);
 
-        let detailsQuery = `SELECT *, ID.Type AS Type FROM invoice_details ID 
+        let detailsQuery = `SELECT *, ID.Price AS Price, ID.Type AS Type FROM invoice_details ID 
             LEFT JOIN products P ON ID.ItemId = P.Id
             WHERE ID.InvoiceId = ?
             ORDER BY ID.InvoiceDetailId ASC`;
@@ -417,11 +424,18 @@ export const updateInvoice = async (invoiceData: any) => {
         await conn.beginTransaction();
 
         const customerId = Number(invoiceData.CustomerId) > 0 ? Number(invoiceData.CustomerId) : null;
+        const twistingLotId = Number(invoiceData.TwistingLotId) > 0 ? Number(invoiceData.TwistingLotId) : null;
         const invId = Number(invoiceData.InvoiceId || invoiceData.id);
+        try {
+            const [invLotCols]: any = await conn.query(`SHOW COLUMNS FROM invoice LIKE 'TwistingLotId'`);
+            if (invLotCols.length === 0) {
+                await conn.query(`ALTER TABLE invoice ADD COLUMN TwistingLotId INT NULL DEFAULT NULL`);
+            }
+        } catch (e) { }
 
         await conn.query(
-            "UPDATE invoice SET InvoiceNumber = ?, InvoiceDate = ?, InvoiceType = ?, CustomerId = ?, EwayBillNumber = ?, BillType = ?, BeforeTax = ?, TaxPercentage = ?, Cgst = ?, Sgst = ?, Igst = ?, AfterTax = ?, RoundOff = ?, Discount = ?, TdsPercentage = ?, Tds = ?, InvoiceAmount = ?, ReceivedAmount = ?, IsCancel = ?, CancelReason = ?, DeliveryNote = ? WHERE InvoiceId = ?",
-            [invoiceData.InvoiceNumber, invoiceData.InvoiceDate, invoiceData.InvoiceType, customerId, invoiceData.EwayBillNumber, invoiceData.BillType, invoiceData.BeforeTax, invoiceData.TaxPercentage, invoiceData.Cgst, invoiceData.Sgst, invoiceData.Igst, invoiceData.AfterTax, invoiceData.RoundOff, invoiceData.Discount, Number(invoiceData.TdsPercentage || 0), Number(invoiceData.Tds || 0), invoiceData.InvoiceAmount, invoiceData.ReceivedAmount, invoiceData.IsCancel, invoiceData.CancelReason, invoiceData.DeliveryNote, invId]
+            "UPDATE invoice SET InvoiceNumber = ?, InvoiceDate = ?, InvoiceType = ?, CustomerId = ?, TwistingLotId = ?, EwayBillNumber = ?, BillType = ?, BeforeTax = ?, TaxPercentage = ?, Cgst = ?, Sgst = ?, Igst = ?, AfterTax = ?, RoundOff = ?, Discount = ?, TdsPercentage = ?, Tds = ?, InvoiceAmount = ?, ReceivedAmount = ?, IsCancel = ?, CancelReason = ?, DeliveryNote = ? WHERE InvoiceId = ?",
+            [invoiceData.InvoiceNumber, invoiceData.InvoiceDate, invoiceData.InvoiceType, customerId, twistingLotId, invoiceData.EwayBillNumber, invoiceData.BillType, invoiceData.BeforeTax, invoiceData.TaxPercentage, invoiceData.Cgst, invoiceData.Sgst, invoiceData.Igst, invoiceData.AfterTax, invoiceData.RoundOff, invoiceData.Discount, Number(invoiceData.TdsPercentage || 0), Number(invoiceData.Tds || 0), invoiceData.InvoiceAmount, invoiceData.ReceivedAmount, invoiceData.IsCancel, invoiceData.CancelReason, invoiceData.DeliveryNote, invId]
         );
 
         await conn.query(

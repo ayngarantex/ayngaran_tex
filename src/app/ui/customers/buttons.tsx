@@ -1,33 +1,18 @@
 "use client";
 import { useState } from 'react';
 import { deleteCustomer } from '@/app/api/node/customers';
-import { BookOpenIcon, EyeIcon, PencilIcon, PlusIcon, TrashIcon, PrinterIcon } from '@heroicons/react/24/outline';
+import { BookOpenIcon, EyeIcon, PrinterIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ActionLink, ActionButton } from '@/app/ui/action-button';
+import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
 
 export function CreateCustomer() {
-  return (
-    <ActionLink
-      href="/admin/customers/create"
-      className="flex h-10 items-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-    >
-      <span className="hidden md:block">Create Customer</span>{' '}
-      <PlusIcon className="h-5 md:" />
-    </ActionLink>
-  );
+  return <CreateButton href="/admin/customers/create" label="Create Customer" />;
 }
 
 export function UpdateCustomer({ id }: { id: string }) {
-  return (
-    <ActionLink
-      href={`/admin/customers/${id}/edit`}
-      className="rounded-md border p-2 hover:bg-blue-100 flex items-center justify-center"
-      title="Edit"
-    >
-      <PencilIcon className="w-5" />
-    </ActionLink>
-  );
+  return <EditIconButton href={`/admin/customers/${id}/edit`} />;
 }
 
 export function CustomerLeader({ id, startDate, endDate, billType }: { id: string, startDate: string, endDate: string, billType: string }) {
@@ -55,18 +40,15 @@ export function CustomerLeader({ id, startDate, endDate, billType }: { id: strin
 
 export function DeleteCustomer({ id }: { id: string }) {
   const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this customer?")) {
-      return;
-    }
     await deleteCustomer(id); //node query
     redirect('/admin/customers');
-  }
+  };
 
   return (
-    <ActionButton onClick={handleDelete} className="rounded-md border p-2 hover:bg-red-200 flex items-center justify-center" title="Delete">
-      <span className="sr-only">Delete</span>
-      <TrashIcon className="w-5" />
-    </ActionButton>
+    <DeleteIconButton
+      onDelete={handleDelete}
+      confirmMessage="Are you sure you want to delete this customer?"
+    />
   );
 }
 

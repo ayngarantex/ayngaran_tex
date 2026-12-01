@@ -9,6 +9,7 @@ import {
     DocumentTextIcon
 } from '@heroicons/react/24/outline';
 import { saveLoomWagePayment } from '@/app/api/node/loom-wages';
+import SearchDropdown from '@/app/ui/search-dropdown';
 
 interface LoomAdvanceModalProps {
     looms?: any[];
@@ -142,19 +143,22 @@ export default function LoomAdvanceModal({
                                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                                     Select Loom <span className="text-red-500">*</span>
                                 </label>
-                                <select
-                                    value={selectedLoomId}
-                                    onChange={(e) => setSelectedLoomId(e.target.value)}
-                                    required
-                                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-800 focus:border-amber-500 focus:ring-2 focus:ring-amber-100 outline-none bg-white"
-                                >
-                                    <option value="">-- Choose a Loom --</option>
-                                    {looms.map((loom: any) => (
-                                        <option key={loom.LoomId} value={loom.LoomId}>
-                                            {loom.LoomName}
-                                        </option>
-                                    ))}
-                                </select>
+                                <SearchDropdown
+                                    hideLabel={true}
+                                    showUserIcon={false}
+                                    placeholder="Search & choose a loom..."
+                                    items={looms.map((loom: any) => ({
+                                        id: loom.LoomId,
+                                        label: loom.LoomName,
+                                    }))}
+                                    value={
+                                        (() => {
+                                            const found = looms.find((l: any) => String(l.LoomId) === selectedLoomId);
+                                            return found ? found.LoomName : '';
+                                        })()
+                                    }
+                                    onSelect={(item) => setSelectedLoomId(item ? String(item.id) : '')}
+                                />
                             </div>
 
                             {/* Payment Date */}

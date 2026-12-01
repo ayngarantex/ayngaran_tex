@@ -61,9 +61,25 @@ export default function EditForm({
           const computedStartDate = warpEntries.length > 0 ? warpEntries[0] : (w.StartDate || null);
           const computedEndDate = warpEntries.length > 0 ? warpEntries[warpEntries.length - 1] : (w.CompletedDate || null);
 
+          const warpShortages = Array.isArray(w.shortages) ? w.shortages : [];
+          const computedShortageTotal = warpShortages
+            .filter((item: any) => (item.Type || 'Shortage') !== 'Damage')
+            .reduce((s: number, item: any) => s + (Number(item.Shortage) || 0), 0);
+          const computedDamageTotal = warpShortages
+            .filter((item: any) => item.Type === 'Damage')
+            .reduce((s: number, item: any) => s + (Number(item.Shortage) || 0), 0);
+
           return {
             WarpId: Number(w.WarpId),
             LoomNumber: w.LoomNumber || null,
+            Shortage: Number(computedShortageTotal.toFixed(2)),
+            Damage: Number(computedDamageTotal.toFixed(2)),
+            shortages: warpShortages.map((s: any) => ({
+              Type: s.Type || 'Shortage',
+              ShortageDate: s.ShortageDate ? formatDateToLocalNew(s.ShortageDate) : null,
+              Shortage: Number(s.Shortage) || 0,
+              Note: s.Note || ''
+            })),
             StartDate: computedStartDate ? formatDateToLocalNew(computedStartDate) : null,
             CompletedDate: w.CompletedDate ? (computedEndDate ? formatDateToLocalNew(computedEndDate) : formatDateToLocalNew(new Date())) : null
           };
@@ -98,6 +114,30 @@ export default function EditForm({
     (sum: any, row: any) => sum + parseFloat(row.Weight || "0"),
     0
   );
+
+  const totalShortage = warpDetails?.length
+    ? warpDetails.reduce((sum: number, row: any) => {
+        const list = Array.isArray(row.shortages) ? row.shortages : [];
+        if (list.length > 0) {
+          return sum + list
+            .filter((item: any) => (item.Type || 'Shortage') !== 'Damage')
+            .reduce((s: number, item: any) => s + (Number(item.Shortage) || 0), 0);
+        }
+        return sum + (Number(row.Shortage) || 0);
+      }, 0)
+    : 0;
+
+  const totalDamage = warpDetails?.length
+    ? warpDetails.reduce((sum: number, row: any) => {
+        const list = Array.isArray(row.shortages) ? row.shortages : [];
+        if (list.length > 0) {
+          return sum + list
+            .filter((item: any) => item.Type === 'Damage')
+            .reduce((s: number, item: any) => s + (Number(item.Shortage) || 0), 0);
+        }
+        return sum + (Number(row.Damage) || 0);
+      }, 0)
+    : 0;
 
   return (
     <form>
@@ -163,7 +203,17 @@ export default function EditForm({
                   </span>
                 </p>
               </div>
-              <p className='font-semibold text-lg w-1/2'>Weight <span className='ml-2 text-blue-600 font-medium'>({(totalWeight || 0).toFixed(2)})</span></p>
+              <div className='flex flex-col w-1/2'>
+                <p className='font-semibold text-lg w-full'>Weight <span className='ml-2 text-blue-600 font-medium'>({(totalWeight || 0).toFixed(2)})</span></p>
+                <p className='font-semibold text-lg w-full my-1'>
+                  Shortage
+                  <span className='ml-2 text-red-600 font-medium'>({Number(totalShortage || 0).toFixed(2)})</span>
+                </p>
+                <p className='font-semibold text-lg w-full'>
+                  Damage
+                  <span className='ml-2 text-orange-600 font-medium'>({Number(totalDamage || 0).toFixed(2)})</span>
+                </p>
+              </div>
             </div>
             {warpDetails?.length ?
               warpDetails.map((row: any, rowIndex: number) => {
@@ -175,6 +225,10 @@ export default function EditForm({
                 const warpReceivedDhoties = summaryProducts
                   .filter((p: any) => String(p.WarpId) === String(row.WarpId))
                   .reduce((sum: number, p: any) => sum + Number(p.Count || 0), 0);
+
+                const warpReceivedWeight = summaryProducts
+                  .filter((p: any) => String(p.WarpId) === String(row.WarpId))
+                  .reduce((sum: number, p: any) => sum + Number(p.Weight || 0), 0);
 
                 const rowMeterPerDhoti = (row.DhotiMeter && Number(row.DhotiMeter) > 0) ? Number(row.DhotiMeter) : meterPerDhoti;
                 const isWarpCompleted = !!row.CompletedDate;
@@ -242,6 +296,7 @@ export default function EditForm({
                       {warpReceivedDhoties > 0 && (
                         <>
                           <span className="text-red-600 font-bold">Diff: {Math.floor((row.Meters || 0) / rowMeterPerDhoti) - warpReceivedDhoties} dhoties</span>
+                          <span className="text-purple-600 font-bold">Wght: {(warpReceivedWeight).toFixed(2)}</span>
                           <span className="text-blue-600 font-bold">Rcvd: {warpReceivedDhoties} dhoties</span>
                         </>
                       )}
@@ -249,7 +304,133 @@ export default function EditForm({
                     <div className="flex gap-2 mb-1">
                       <div className="w-1/3 text-gray-600 text-xs">Meter: <span className="font-semibold text-gray-900">{row.Meters || 0}</span></div>
                       <div className="w-1/3 text-gray-600 text-xs">Weight: <span className="font-semibold text-gray-900">{row.Weight || 0}</span></div>
-                      <div className="w-1/3 text-gray-600 text-xs">M/Dhoti: <span className="font-semibold text-emerald-800">{rowMeterPerDhoti} m ({ (rowMeterPerDhoti * 39.37).toFixed(1) }″)</span></div>
+                      <div className="w-1/3 text-gray-600 text-xs">M/Dhoti: <span className="font-semibold text-emerald-800">{rowMeterPerDhoti} m ({(rowMeterPerDhoti * 39.37).toFixed(1)}″)</span></div>
+                    </div>
+
+                    {/* Shortages & Damages per Warp (supports multiple entries) */}
+                    <div className="mt-1.5 pt-1.5 border-t border-gray-200/70 text-xs space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-red-700">
+                          Shortage: {((Array.isArray(row.shortages) ? row.shortages : []).filter((i: any) => (i.Type || 'Shortage') !== 'Damage').reduce((s: number, item: any) => s + (Number(item.Shortage) || 0), 0)).toFixed(2)}
+                          {' · '}
+                          <span className="text-orange-700">
+                            Damage: {((Array.isArray(row.shortages) ? row.shortages : []).filter((i: any) => i.Type === 'Damage').reduce((s: number, item: any) => s + (Number(item.Shortage) || 0), 0)).toFixed(2)}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setWarpDetails((prev) =>
+                              prev.map((w, idx) => {
+                                if (idx !== rowIndex) return w;
+                                const cur = Array.isArray(w.shortages) ? w.shortages : [];
+                                return {
+                                  ...w,
+                                  shortages: [...cur, { Type: 'Shortage', ShortageDate: formatDateToLocalNew(new Date()), Shortage: '', Note: '' }],
+                                };
+                              })
+                            );
+                          }}
+                          className="px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold hover:bg-red-200 cursor-pointer"
+                        >
+                          + Add Entry
+                        </button>
+                      </div>
+
+                      {(Array.isArray(row.shortages) ? row.shortages : []).map((sItem: any, sIdx: number) => (
+                        <div key={`short_${rowIndex}_${sIdx}`} className="flex flex-wrap items-center gap-1.5">
+                          <select
+                            value={sItem.Type || 'Shortage'}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setWarpDetails((prev) =>
+                                prev.map((w, idx) => {
+                                  if (idx !== rowIndex) return w;
+                                  const next = (w.shortages || []).map((it: any, i: number) =>
+                                    i === sIdx ? { ...it, Type: val } : it
+                                  );
+                                  return { ...w, shortages: next };
+                                })
+                              );
+                            }}
+                            className={`border px-1.5 py-1 rounded text-[11px] font-bold bg-white ${sItem.Type === 'Damage' ? 'border-orange-300 text-orange-800' : 'border-red-200 text-red-800'}`}
+                          >
+                            <option value="Shortage">Shortage</option>
+                            <option value="Damage">Damage</option>
+                          </select>
+                          <input
+                            type="date"
+                            value={sItem.ShortageDate ? formatDateToLocalNew(sItem.ShortageDate) : ''}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setWarpDetails((prev) =>
+                                prev.map((w, idx) => {
+                                  if (idx !== rowIndex) return w;
+                                  const next = (w.shortages || []).map((it: any, i: number) =>
+                                    i === sIdx ? { ...it, ShortageDate: val } : it
+                                  );
+                                  return { ...w, shortages: next };
+                                })
+                              );
+                            }}
+                            className="border border-gray-300 px-1.5 py-1 rounded text-[11px] bg-white w-[108px]"
+                          />
+                          <input
+                            type="number"
+                            step="any"
+                            min="0"
+                            value={sItem.Shortage !== undefined && sItem.Shortage !== null ? sItem.Shortage : ''}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setWarpDetails((prev) =>
+                                prev.map((w, idx) => {
+                                  if (idx !== rowIndex) return w;
+                                  const next = (w.shortages || []).map((it: any, i: number) =>
+                                    i === sIdx ? { ...it, Shortage: val } : it
+                                  );
+                                  return { ...w, shortages: next };
+                                })
+                              );
+                            }}
+                            className="border border-red-200 px-2 py-1 rounded w-14 text-xs font-semibold text-red-800 bg-white focus:outline-none focus:ring-1 focus:ring-red-400"
+                            placeholder="Qty"
+                          />
+                          <input
+                            type="text"
+                            value={sItem.Note || ''}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setWarpDetails((prev) =>
+                                prev.map((w, idx) => {
+                                  if (idx !== rowIndex) return w;
+                                  const next = (w.shortages || []).map((it: any, i: number) =>
+                                    i === sIdx ? { ...it, Note: val } : it
+                                  );
+                                  return { ...w, shortages: next };
+                                })
+                              );
+                            }}
+                            className="border border-gray-300 px-2 py-1 rounded text-[11px] bg-white flex-1 min-w-[70px]"
+                            placeholder="Note"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setWarpDetails((prev) =>
+                                prev.map((w, idx) => {
+                                  if (idx !== rowIndex) return w;
+                                  const next = (w.shortages || []).filter((_: any, i: number) => i !== sIdx);
+                                  return { ...w, shortages: next };
+                                })
+                              );
+                            }}
+                            className="px-1.5 py-0.5 rounded text-red-600 hover:bg-red-100 font-bold cursor-pointer"
+                            title="Remove entry"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
                     </div>
 
                     {/* Dates (Start & End) */}

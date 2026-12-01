@@ -52,8 +52,8 @@ export default function LoginForm() {
   };
 
   return (
-    <form className="space-y-3" onSubmit={handleLogin}>
-      <div className="flex-1 rounded-lg bg-blue-50 px-6 pb-4 pt-8 shadow-md w-[400px]">
+    <form className="w-full max-w-[400px] space-y-3" onSubmit={handleLogin}>
+      <div className="w-full rounded-2xl bg-white border border-slate-200/80 px-6 pb-6 pt-8 shadow-md">
         <h1 className="mb-3 text-2xl font-bold text-gray-900 text-center">
           Log In
         </h1>

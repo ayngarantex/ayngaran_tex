@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 
 import Financialyear from '@/app/lib/financialyear';
 import { formatCurrency } from '@/app/lib/utils';
@@ -74,17 +75,32 @@ export default function Page({ searchParams }: any) {
 
   return (
     <div className="w-full">
-      <h2 className={`mb-4 text-xl md:text-2xl`}>
-        Dashbaord
-      </h2>
-      <div className="my-4 flex items-center justify-between gap-2 md:mt-8">
-        <div className='flex w-1/2'>
-          <div className='w-3/4 pl-2'>
-            <Financialyear
-              hidePage={true}
-            />
-          </div>
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-xl font-bold text-slate-800 md:text-2xl">
+          Dashboard
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/invoices" className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-100">
+            Invoices
+          </Link>
+          <Link href="/admin/customers" className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-100">
+            Customers
+          </Link>
+          <Link href="/admin/warp" className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-100">
+            Warp
+          </Link>
+          <Link href="/admin/folding" className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-100">
+            Folding
+          </Link>
+          <Link href="/admin/loom-wages" className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-100">
+            Loom Wages
+          </Link>
         </div>
+      </div>
+      <div className="my-4 w-full lg:w-3/4 md:mt-6">
+        <Financialyear
+          hidePage={true}
+        />
       </div>
 
       <MultiCardWrapper startDate={params.startDate} endDate={params.endDate} billType={params.billType} />

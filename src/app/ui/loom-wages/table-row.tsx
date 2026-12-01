@@ -70,12 +70,32 @@ export default function TableRow({
 
                 {/* Weekly Sum Dhoties */}
                 <td className="px-3 py-4 text-right font-extrabold text-slate-900 whitespace-nowrap">
-                    {record.TotalCount.toLocaleString()} <span className="text-xs font-normal text-slate-500">Pcs</span>
+                    <div>{record.TotalCount.toLocaleString()} <span className="text-xs font-normal text-slate-500">Pcs</span></div>
+                    {(record.ShortageCount || 0) > 0 && (
+                        <div className="text-[11px] font-bold text-red-600 mt-0.5">
+                            Shortage: −{record.ShortageCount} Pcs
+                        </div>
+                    )}
+                    {(record.DamageCount || 0) > 0 && (
+                        <div className="text-[11px] font-bold text-orange-600 mt-0.5">
+                            Damage: −{record.DamageCount} Pcs
+                        </div>
+                    )}
                 </td>
 
                 {/* Calculated Wages */}
                 <td className="px-3 py-4 text-right font-extrabold text-blue-700 whitespace-nowrap">
-                    ₹ {record.TotalCalculatedWages.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    <div>₹ {record.TotalCalculatedWages.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+                    {(record.ShortageDeduction || 0) > 0 && (
+                        <div className="text-[11px] font-bold text-red-600 mt-0.5">
+                            − ₹ {Number(record.ShortageDeduction).toFixed(2)} (Shortage)
+                        </div>
+                    )}
+                    {(record.DamageDeduction || 0) > 0 && (
+                        <div className="text-[11px] font-bold text-orange-600 mt-0.5">
+                            − ₹ {Number(record.DamageDeduction).toFixed(2)} (Damage)
+                        </div>
+                    )}
                 </td>
 
                 {/* Total Paid Amount */}

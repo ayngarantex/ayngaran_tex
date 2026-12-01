@@ -11,6 +11,7 @@ import { currentDate, invoiceTypeOptions } from '@/app/lib/utils';
 import ReturnProducts from './return-products';
 import { createInvoice } from '@/app/api/node/invoice';
 import { fetchProductsWithCode } from '@/app/api/node/customers';
+import { fetchTwistingLotsByCustomer } from '@/app/api/node/twisting';
 export default function Form({
   customers,
   lastInvoiceGstNumber,
@@ -41,6 +42,9 @@ export default function Form({
     setSelectedCustomer(customer);
     let data = await fetchProductsWithCode(customerId, 0, "");
     setProducts(data);
+    const lotsData = await fetchTwistingLotsByCustomer(customerId);
+    setTwistingLots(lotsData || []);
+    setTwistingLotId('');
   }, [customers]);
 
   const [invoiceNumber, setInvoiceNumber] = useState(String(Number(lastInvoiceDcNumber) + 1));
@@ -72,6 +76,8 @@ export default function Form({
   const [discount, setDiscount] = useState("");
   const [tdsPercentage, setTdsPercentage] = useState<number | string>("1");
   const [tds, setTds] = useState<number | string>("");
+  const [twistingLots, setTwistingLots] = useState<any[]>([]);
+  const [twistingLotId, setTwistingLotId] = useState<string>("");
   const [invoiceAmount, setInvoiceAmount] = useState(0);
   const [receivedAmount, setReceivedAmount] = useState(0)
   const [submitLoading, setSubmitLoading] = useState(false)
@@ -94,6 +100,7 @@ export default function Form({
 
       const invoiceData = {
         CustomerId: selectedCustomer?.CustomerId ? Number(selectedCustomer?.CustomerId) : null,
+        TwistingLotId: twistingLotId ? Number(twistingLotId) : null,
         InvoiceNumber: invoiceNumber,
         InvoiceType: billType === 'gst' ? invoiceType : '',
         EwayBillNumber: ewayBillNumber,
@@ -644,6 +651,27 @@ export default function Form({
               </div>
             </div>
           </div>
+
+          {twistingLots.length > 0 && (
+            <div>
+              <SearchDropdown
+                label="Twisting Lot (Optional)"
+                placeholder="Select Twisting Lot..."
+                showUserIcon={false}
+                items={twistingLots.map((l: any) => ({
+                  id: l.LotId,
+                  label: `${l.LotName}${l.YarnCount ? ` - ${l.YarnCount}` : ''} (${l.Status})`,
+                }))}
+                value={
+                  (() => {
+                    const found = twistingLots.find((l: any) => String(l.LotId) === twistingLotId);
+                    return found ? `${found.LotName}${found.YarnCount ? ` - ${found.YarnCount}` : ''} (${found.Status})` : '';
+                  })()
+                }
+                onSelect={(item) => setTwistingLotId(item ? String(item.id) : '')}
+              />
+            </div>
+          )}
 
           {invoiceType?.trim().toLowerCase() === 'job work' && (
             <>

@@ -4,6 +4,7 @@ import { formatDateToLocalNew } from '@/app/lib/utils';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { updateEntry } from '@/app/api/node/looms';
+import SearchDropdown from '@/app/ui/search-dropdown';
 
 interface Entry {
   date: string;
@@ -110,18 +111,24 @@ export default function LoomEntryDetails({ looms, entry }: { looms: any[], entry
 
             <div className="md:col-span-2">
               <label className="text-xs font-semibold text-slate-500">Loom</label>
-              <select
-                value={entry.loomId}
-                onChange={(e) => updateRow(index, 'loomId', e.target.value)}
-                className={`mt-1 w-full rounded border border-slate-200 px-3 py-2 text-sm ${entry.loomId ? 'bg-gray-100 disabled' : ''}`}
-              >
-                <option value="">Select Loom</option>
-                {looms.map((loom) => (
-                  <option key={loom.LoomId} value={loom.LoomId}>
-                    {loom.LoomName}
-                  </option>
-                ))}
-              </select>
+              <div className="mt-1">
+                <SearchDropdown
+                  hideLabel={true}
+                  showUserIcon={false}
+                  placeholder="Select Loom..."
+                  items={looms.map((loom) => ({
+                    id: loom.LoomId,
+                    label: loom.LoomName,
+                  }))}
+                  value={
+                    (() => {
+                      const found = looms.find((l) => String(l.LoomId) === String(entry.loomId));
+                      return found ? found.LoomName : '';
+                    })()
+                  }
+                  onSelect={(item) => updateRow(index, 'loomId', item ? String(item.id) : '')}
+                />
+              </div>
             </div>
 
             <div className="md:col-span-4">

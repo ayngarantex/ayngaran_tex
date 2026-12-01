@@ -26,7 +26,7 @@ export default async function CustomerTable({
 
   return (
     <div className="mt-6 flow-root">
-      <div className="inline-block min-w-full align-middle">
+      <div className="w-full">
         <div className="rounded-xl bg-white border border-slate-200 p-2 md:p-4 shadow-sm overflow-x-auto">
           <table className="min-w-full text-slate-900 align-middle">
             <thead className="rounded-lg text-left text-xs sm:text-sm font-bold bg-slate-100 text-slate-900 uppercase tracking-wider">
@@ -46,7 +46,7 @@ export default async function CustomerTable({
                 <th scope="col" className="px-4 py-3.5 font-bold">
                   <SortableHeader field="agent" label="Agent" />
                 </th>
-                <th scope="col" className="px-4 py-3.5 font-bo flex items-center gap-1ld">
+                <th scope="col" className="px-4 py-3.5 font-bold flex items-center gap-1">
                   <SortableHeader field="pending" label="Pending" />
                   <span className='pl-2'>
                     <SortableHeader field="days" label="Days" />

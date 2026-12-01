@@ -15,8 +15,8 @@ export default function WarpSummaryTable({
 }) {
   return (
     <div className="mt-6 flow-root">
-      <div className="inline-block min-w-full align-middle">
-        <div className="rounded-lg bg-blue-50 p-2 md:pt-0 overflow-x-auto w-full">
+      <div className="w-full">
+        <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm overflow-x-auto overflow-x-auto w-full">
           <table className="min-w-full text-gray-900">
             <thead className="rounded-lg text-left text-sm font-normal">
               <tr className="font-bold">
@@ -44,12 +44,15 @@ export default function WarpSummaryTable({
                 <th scope="col" className="px-4 py-5 font-bold sm:pl-6">
                   Total Dhoties
                 </th>
+                <th scope="col" className="px-4 py-5 font-bold sm:pl-6">
+                  Shortage / Damage
+                </th>
               </tr>
             </thead>
             <tbody className={`bg-white`}>
               {summary.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-6 text-center text-sm text-gray-500 font-medium">
+                  <td colSpan={10} className="py-6 text-center text-sm text-gray-500 font-medium">
                     No warp summaries found.
                   </td>
                 </tr>
@@ -69,7 +72,7 @@ export default function WarpSummaryTable({
                         )}
                       </div>
                     </td>
-                    <td className="whitespace-nowrap py-4 pl-6 pr-3 text-gray-650">
+                    <td className="whitespace-nowrap py-4 pl-6 pr-3 text-gray-600">
                       {formatDateNew(row.InvoiceDate)}
                     </td>
                     <td className="whitespace-nowrap py-4 pl-6 pr-3 text-gray-600">
@@ -141,6 +144,11 @@ export default function WarpSummaryTable({
                           {Math.floor(row.TotalMeters / getLoomDhotiMeter(row)) - row.ReceivedDhoties}
                         </span>
                       </p>
+                    </td>
+                    <td className="whitespace-nowrap py-4 pl-6 pr-3 font-bold">
+                      {Number(row.TotalShortage || 0) > 0 && <div className="text-red-600">S: {Number(row.TotalShortage).toFixed(2)}</div>}
+                      {Number(row.TotalDamage || 0) > 0 && <div className="text-orange-600">D: {Number(row.TotalDamage).toFixed(2)}</div>}
+                      {!(Number(row.TotalShortage || 0) > 0) && !(Number(row.TotalDamage || 0) > 0) && <span className="text-gray-400">-</span>}
                     </td>
                     <td className="whitespace-nowrap py-3 pl-6 pr-3">
                       <div className="flex justify-end gap-3">

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Button } from '@/app/ui/button';
 import { UserCircleIcon } from '@heroicons/react/24/outline';
 import { LoomField } from '@/app/lib/definitions';
+import SearchDropdown from '@/app/ui/search-dropdown';
 export default function Form({
   looms
 }: {
@@ -69,35 +70,21 @@ export default function Form({
         {/* Customer Select */}
         <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
           <div className="mb-4 w-full">
-            <label htmlFor="customer" className="mb-2 block text-sm font-medium">
-              Loom
-            </label>
-            <div className="relative">
-              <select
-                id="loom"
-                name="loomId"
-                onChange={(e) => {
-                  const selected = looms.find(
-                    (loom: any) => loom.LoomId === e.target.value
-                  );
-                  setSelectedLoom(selected)
-                }}
-                className="peer block w-full cursor-pointer rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-              >
-                <option value="">
-                  Select a Loom
-                </option>
-                {looms?.map((row: any) => (
-                  <option
-                    key={row.LoomId}
-                    value={row.LoomId}
-                  >
-                    {row.LoomName}
-                  </option>
-                ))}
-              </select>
-              <UserCircleIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
-            </div>
+            <SearchDropdown
+              label="Loom"
+              placeholder="Search & select a loom..."
+              items={(looms || []).map((row: any) => ({
+                id: row.LoomId,
+                label: row.LoomName,
+              }))}
+              value={selectedLoom?.LoomName || ''}
+              onSelect={(item) => {
+                const selected = item
+                  ? looms.find((loom: any) => String(loom.LoomId) === String(item.id))
+                  : undefined;
+                setSelectedLoom(selected);
+              }}
+            />
           </div>
           <div className="mb-4 w-full">
             <label htmlFor="address" className="mb-2 block text-sm font-medium">

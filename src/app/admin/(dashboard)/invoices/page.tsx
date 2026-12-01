@@ -112,44 +112,44 @@ export default async function Page(props: {
       />
       {!printMode && (
         <>
-          <div className="flex justify-between px-4 py-5 mt-5 bg-blue-300 rounded-lg self-center no-print">
-            <div className="w-full flex flex-wrap no-print">
-              <label htmlFor="mobile" className="text-sm self-center font-bold md:w-full">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 p-4 mt-5 bg-white border border-slate-200/80 rounded-2xl shadow-sm no-print">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
                 Sold
               </label>
-              <div className="relative pr-2 md:pr-0 text-lg md:text-xl font-bold text-blue-600 w-auto md:w-40">
+              <div className="mt-1 text-base sm:text-lg font-bold text-blue-600">
                 {formatCurrency(invoiceTotalDetatils?.TotalInvoiceAmount || 0)}
               </div>
             </div>
-            <div className="w-full flex flex-wrap">
-              <label htmlFor="mobile" className="text-sm self-center text-left font-bold md:w-full">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
                 Received
               </label>
-              <div className="relative pr-2 md:pr-0 text-lg md:text-xl font-bold text-blue-600 w-auto md:w-40">
+              <div className="mt-1 text-base sm:text-lg font-bold text-emerald-600">
                 {formatCurrency(Number(parseFloat(invoiceTotalDetatils?.TotalReceivedAmount || 0).toFixed(2)))}
               </div>
             </div>
-            <div className="w-full flex flex-wrap">
-              <label htmlFor="mobile" className="text-sm self-center text-left font-bold md:w-full">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
                 TDS
               </label>
-              <div className="relative pr-2 md:pr-0 text-lg md:text-xl font-bold text-indigo-700 w-auto md:w-40">
+              <div className="mt-1 text-base sm:text-lg font-bold text-indigo-700">
                 {formatCurrency(Number(parseFloat(invoiceTotalDetatils?.TotalTdsAmount || 0).toFixed(2)))}
               </div>
             </div>
-            <div className="w-full flex flex-wrap">
-              <label htmlFor="mobile" className="text-sm self-center text-left font-bold md:w-full">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
                 Cancelled
               </label>
-              <div className="relative pr-2 md:pr-0 text-lg md:text-xl font-bold text-red-600 w-auto md:w-40">
+              <div className="mt-1 text-base sm:text-lg font-bold text-red-600">
                 {formatCurrency(invoiceTotalDetatils?.TotalCancelledAmount || 0)}
               </div>
             </div>
-            <div className="w-full flex flex-wrap">
-              <label htmlFor="mobile" className="text-sm self-center text-left font-bold md:w-full">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
                 Pending
               </label>
-              <div className="relative pr-2 md:pr-0 text-lg md:text-xl font-bold text-red-700 w-auto md:w-40">
+              <div className="mt-1 text-base sm:text-lg font-bold text-amber-700">
                 {formatCurrency((invoiceTotalDetatils?.TotalBalanceAmount || 0) - (invoiceTotalDetatils?.TotalCancelledAmount || 0))}
               </div>
             </div>

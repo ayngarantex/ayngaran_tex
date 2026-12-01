@@ -21,18 +21,18 @@ export default async function Page(props: {
         {/* ${lusitana.className} */}
         <h1 className={`text-2xl`}>Beem Details</h1>
       </div>
-      <div className='flex gap-8'>
-        <div className='w-1/4 border-green-400 rounded-lg border-2 p-4 bg-green-100'>
-          <p className={`text-2xl text-green-500`}>New : {sum.Loaded}</p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+        <div className="border-emerald-200 rounded-2xl border p-4 bg-emerald-50 shadow-xs">
+          <p className="text-lg sm:text-xl font-bold text-emerald-700">New : {sum.Loaded}</p>
         </div>
-        <div className='w-1/4 border-blue-400 rounded-lg border-2 p-4 bg-blue-100'>
-          <p className={`text-2xl text-blue-500`}>Running : {sum.Running}</p>
+        <div className="border-blue-200 rounded-2xl border p-4 bg-blue-50 shadow-xs">
+          <p className="text-lg sm:text-xl font-bold text-blue-700">Running : {sum.Running}</p>
         </div>
-        <div className='w-1/4 border-red-400 rounded-lg border-2 p-4 bg-red-100'>
-          <p className={`text-2xl text-red-500`}>Empty : {sum.Empty}</p>
+        <div className="border-red-200 rounded-2xl border p-4 bg-red-50 shadow-xs">
+          <p className="text-lg sm:text-xl font-bold text-red-700">Empty : {sum.Empty}</p>
         </div>
-        <div className='w-1/4 border-orange-400 rounded-lg border-2 p-4 bg-orange-100'>
-          <p className={`text-2xl text-orange-500`}>Total : {sum.Loaded + sum.Running + sum.Empty}</p>
+        <div className="border-amber-200 rounded-2xl border p-4 bg-amber-50 shadow-xs">
+          <p className="text-lg sm:text-xl font-bold text-amber-700">Total : {sum.Loaded + sum.Running + sum.Empty}</p>
         </div>
       </div>
       <div className="mt-4 flex items-center justify-end gap-2 md:mt-8">

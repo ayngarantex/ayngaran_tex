@@ -149,18 +149,17 @@ export default async function Table({
                       ) : (
                         <span className="text-slate-300">-</span>
                       )}
-                      <div className="flex items-center gap-1">
-                        <span className="inline-flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
-                          {entry.Folder}
+                      <span className="inline-flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
+                        {entry.Folder}
+                      </span>
+                      {entry.Type !== 'Return' ?
+                        <span className={`inline-flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded ${entry.FoldedStatus?.toLowerCase() === 'folded'
+                          ? 'bg-purple-100 text-purple-800 border border-purple-200 font-extrabold'
+                          : 'bg-slate-100 text-slate-600'
+                          }`}>
+                          {entry.FoldedStatus?.toLowerCase() === 'folded' ? 'F (No Wage)' : ''}
                         </span>
-                        <span className={`inline-flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                          entry.FoldedStatus?.toLowerCase() === 'folded'
-                            ? 'bg-purple-100 text-purple-800 border border-purple-200 font-extrabold'
-                            : 'bg-slate-100 text-slate-600'
-                        }`}>
-                          {entry.FoldedStatus?.toLowerCase() === 'folded' ? 'Folded (No Wage)' : 'Unfolded'}
-                        </span>
-                      </div>
+                        : null}
                     </div>
                   </td>
                   {foldingItemList.map((item: string) => {
@@ -182,9 +181,9 @@ export default async function Table({
                       <span className={`font-black ${entry.Type === 'Return' ? 'text-amber-800' : 'text-blue-800'}`}>
                         {entry.Type === 'Return' ? '-' : '+'}{(Number(entry.TotalCount) || 0).toLocaleString()} <span className="text-[10px] font-normal text-slate-400">Pcs</span>
                       </span>
-                      {entry.FoldedStatus?.toLowerCase() === 'folded' && (
+                      {entry.Type !== 'Return' && entry.FoldedStatus?.toLowerCase() === 'folded' && (
                         <span className="inline-flex items-center text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-200 mt-0.5">
-                          Folded: {(Number(entry.TotalCount) || 0).toLocaleString()} Pcs (No Wage)
+                          F (No Wage): {(Number(entry.TotalCount) || 0).toLocaleString()} Pcs
                         </span>
                       )}
                     </div>
