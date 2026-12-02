@@ -1,6 +1,7 @@
 'use client'
 import { useRef, useState } from 'react';
 import { formatCurrency, formatDate, formatDateNew } from '@/app/lib/utils';
+import { downloadBlobFile } from '@/app/lib/download';
 import { Button } from '@/app/ui/button';
 import Link from 'next/link';
 import { ArrowDownTrayIcon } from '@heroicons/react/24/outline';
@@ -53,15 +54,8 @@ export default function SupplierLedgerInvoicePayment({ supplier, invoices, payme
             }
 
             const blob = await response.blob();
-            const url = window.URL.createObjectURL(blob);
-
             const fileName = `ledger_supplier_${supData?.Name ? supData.Name.replace(/\s+/g, '_') : 'supplier'}.pdf`;
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', fileName);
-            document.body.appendChild(link);
-            link.click();
-            link.parentNode?.removeChild(link);
+            await downloadBlobFile(blob, fileName);
         } catch (err: any) {
             console.error("Download PDF error:", err);
             alert("Unable to download PDF from server. Opening print view so you can save as PDF directly.");

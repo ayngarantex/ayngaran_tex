@@ -52,7 +52,7 @@ export interface WeeklyFoldingRecord {
     TotalCalculatedWages: number;
     TotalPaidAmount: number;
     BalanceDue: number;
-    ItemsSummary: Record<string, { given: number; return: number; net: number; folded?: number; foldedGiven?: number; foldedReturn?: number }>;
+    ItemsSummary: Record<string, { given: number; return: number; net: number; folded?: number; foldedGiven?: number; foldedReturn?: number; shortage?: number }>;
     Entries: any[];
     TotalDcsCount: number;
     Payments: FoldingPaymentItem[];
@@ -188,13 +188,13 @@ export default function WeeklyFoldingTable({
     const overallProductSummary = useMemo(() => {
         const summary: Record<string, ProductSummaryStat> = {};
         foldingItemList.forEach(item => {
-            summary[item] = { given: 0, return: 0, net: 0, folded: 0, foldedGiven: 0, foldedReturn: 0 };
+            summary[item] = { given: 0, return: 0, net: 0, folded: 0, foldedGiven: 0, foldedReturn: 0, shortage: 0 };
         });
 
         records.forEach(rec => {
             for (const [item, stats] of Object.entries(rec.ItemsSummary || {})) {
                 if (!summary[item]) {
-                    summary[item] = { given: 0, return: 0, net: 0, folded: 0, foldedGiven: 0, foldedReturn: 0 };
+                    summary[item] = { given: 0, return: 0, net: 0, folded: 0, foldedGiven: 0, foldedReturn: 0, shortage: 0 };
                 }
                 summary[item].given += stats.given;
                 summary[item].return += stats.return;
@@ -202,6 +202,7 @@ export default function WeeklyFoldingTable({
                 summary[item].folded += stats.folded || 0;
                 summary[item].foldedGiven += stats.foldedGiven || 0;
                 summary[item].foldedReturn += stats.foldedReturn || 0;
+                summary[item].shortage = (summary[item].shortage || 0) + (stats.shortage || 0);
             }
         });
 
@@ -304,6 +305,7 @@ export default function WeeklyFoldingTable({
                 {(topViewMode === 'both' || topViewMode === 'products') && (
                     <WeeklyProductSummary
                         overallProductSummary={overallProductSummary}
+                        records={records}
                         recordsCount={records.length}
                         totalGivenCount={totalGivenCount}
                         totalReturnCount={totalReturnCount}
