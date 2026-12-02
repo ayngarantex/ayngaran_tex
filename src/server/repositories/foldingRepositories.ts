@@ -290,7 +290,7 @@ export const getFoldingWagesConsolidated = async (
         TotalFoldedCount: number;
         NetPieces: number;
         TotalCalculatedWages: number;
-        ItemsSummary: Record<string, { given: number; return: number; net: number; folded: number; foldedGiven: number; foldedReturn: number }>;
+        ItemsSummary: Record<string, { given: number; return: number; net: number; folded: number; foldedGiven: number; foldedReturn: number; shortage: number }>;
         Entries: any[];
     }> = {};
 
@@ -364,17 +364,21 @@ export const getFoldingWagesConsolidated = async (
             group.TotalFoldedCount -= count;
         }
 
-        // Update item by item summary (Given adds, Return reduces)
+        // Update item by item summary (Given adds, Return reduces; shortage is tracked separately like TotalShortageGivenCount)
         for (const [itemName, itemQty] of Object.entries(parsedItems)) {
             const qty = Number(itemQty) || 0;
             if (!group.ItemsSummary[itemName]) {
-                group.ItemsSummary[itemName] = { given: 0, return: 0, net: 0, folded: 0, foldedGiven: 0, foldedReturn: 0 };
+                group.ItemsSummary[itemName] = { given: 0, return: 0, net: 0, folded: 0, foldedGiven: 0, foldedReturn: 0, shortage: 0 };
             }
             if (isReturn) {
-                group.ItemsSummary[itemName].return += qty;
-                if (isFolded) {
-                    group.ItemsSummary[itemName].folded += qty;
-                    group.ItemsSummary[itemName].foldedReturn += qty;
+                if (isShortage) {
+                    group.ItemsSummary[itemName].shortage += qty;
+                } else {
+                    group.ItemsSummary[itemName].return += qty;
+                    if (isFolded) {
+                        group.ItemsSummary[itemName].folded += qty;
+                        group.ItemsSummary[itemName].foldedReturn += qty;
+                    }
                 }
             } else {
                 group.ItemsSummary[itemName].given += qty;

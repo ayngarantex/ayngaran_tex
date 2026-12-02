@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CubeIcon } from '@heroicons/react/24/outline';
+import Modal from '@/app/ui/modal';
+import { formatDateNew } from '@/app/lib/utils';
 
 export interface ProductSummaryStat {
     given: number;
@@ -10,10 +12,12 @@ export interface ProductSummaryStat {
     folded: number;
     foldedGiven: number;
     foldedReturn: number;
+    shortage?: number;
 }
 
 interface WeeklyProductSummaryProps {
     overallProductSummary: Record<string, ProductSummaryStat>;
+    records?: any[];
     recordsCount: number;
     totalGivenCount: number;
     totalReturnCount: number;
@@ -25,6 +29,7 @@ interface WeeklyProductSummaryProps {
 
 export default function WeeklyProductSummary({
     overallProductSummary,
+    records = [],
     recordsCount,
     totalGivenCount,
     totalReturnCount,
@@ -35,6 +40,38 @@ export default function WeeklyProductSummary({
 }: WeeklyProductSummaryProps) {
     const [productViewMode, setProductViewMode] = useState<'table' | 'cards'>('table');
     const [onlyActiveProducts, setOnlyActiveProducts] = useState(true);
+    const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
+
+    const selectedBreakdown = useMemo(() => {
+        if (!selectedProduct) return { entries: [], stats: null as ProductSummaryStat | null };
+
+        const entries: any[] = [];
+
+        for (const rec of records) {
+            for (const entry of rec.Entries || []) {
+                const qty = Number(entry?.Items?.[selectedProduct]) || 0;
+                if (qty <= 0) continue;
+
+                entries.push({
+                    FoldingId: entry.FoldingId,
+                    Date: entry.Date,
+                    DcNumber: entry.DcNumber || '-',
+                    FolderName: entry.LoomName || entry.Folder || rec.LoomName || '-',
+                    Type: entry.Type || 'Given',
+                    FoldedStatus: (entry.FoldedStatus || 'unfolded').toLowerCase(),
+                    Qty: qty,
+                    Notes: entry.Notes || '',
+                });
+            }
+        }
+
+        entries.sort((a, b) => (b.Date || '').localeCompare(a.Date || '') || (b.FoldingId || 0) - (a.FoldingId || 0));
+
+        return {
+            entries,
+            stats: overallProductSummary[selectedProduct] || null,
+        };
+    }, [selectedProduct, records, overallProductSummary]);
 
     const activeOverallProducts = Object.entries(overallProductSummary).filter(
         ([_, stats]) => stats.given > 0 || stats.return > 0 || stats.net !== 0 || stats.folded > 0
@@ -126,11 +163,16 @@ export default function WeeklyProductSummary({
                                 const hasPending = stats.net > 0;
 
                                 return (
-                                    <tr key={product} className="hover:bg-slate-50/80 transition-colors">
+                                    <tr
+                                        key={product}
+                                        onClick={() => setSelectedProduct(product)}
+                                        className="hover:bg-purple-50/50 transition-colors cursor-pointer"
+                                        title={`Click to view ${product} Given & Return entries`}
+                                    >
                                         <td className="py-2.5 pl-4 pr-3 font-bold text-slate-800 whitespace-nowrap">
                                             <div className="flex items-center gap-2">
                                                 <span className="h-2 w-2 rounded-full bg-purple-500" />
-                                                <span>{product}</span>
+                                                <span className="text-indigo-700 hover:underline">{product}</span>
                                             </div>
                                         </td>
                                         <td className="px-3 py-2.5 text-right font-extrabold text-blue-700 whitespace-nowrap">
@@ -226,7 +268,12 @@ export default function WeeklyProductSummary({
                         const isBalanced = stats.net === 0 && (stats.given > 0 || stats.return > 0);
 
                         return (
-                            <div key={product} className="rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-xs space-y-2 hover:bg-white hover:shadow-xs transition-all">
+                            <div
+                                key={product}
+                                onClick={() => setSelectedProduct(product)}
+                                className="rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-xs space-y-2 hover:bg-white hover:border-purple-300 hover:shadow-xs transition-all cursor-pointer"
+                                title={`Click to view ${product} Given & Return entries`}
+                            >
                                 <div className="flex items-center justify-between font-bold text-slate-800 border-b border-slate-100 pb-1.5">
                                     <span className="text-sm text-purple-900">{product}</span>
                                     {isBalanced ? (
@@ -282,6 +329,145 @@ export default function WeeklyProductSummary({
                     })}
                 </div>
             )}
+
+            <Modal
+                isOpen={Boolean(selectedProduct)}
+                onClose={() => setSelectedProduct(null)}
+                size="4xl"
+                title={selectedProduct ? `${selectedProduct} — Given & Return Pieces` : ''}
+                subtitle="DC-wise breakdown across the filtered folding periods"
+                icon={<CubeIcon className="h-5 w-5 text-purple-600" />}
+            >
+                {selectedProduct && selectedBreakdown.stats && (
+                    <div className="space-y-5">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700">Total Given</p>
+                                <p className="text-lg font-extrabold text-blue-900 mt-0.5">
+                                    +{selectedBreakdown.stats.given.toLocaleString()} Pcs
+                                </p>
+                            </div>
+                            <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Total Return</p>
+                                <p className="text-lg font-extrabold text-amber-900 mt-0.5">
+                                    -{selectedBreakdown.stats.return.toLocaleString()} Pcs
+                                </p>
+                            </div>
+                            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Net with Folder</p>
+                                <p className="text-lg font-extrabold text-emerald-900 mt-0.5">
+                                    {selectedBreakdown.stats.net.toLocaleString()} Pcs
+                                </p>
+                            </div>
+                            <div className="rounded-xl border border-purple-200 bg-purple-50/70 p-3">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-purple-700">Folded / Shortage</p>
+                                <p className="text-sm font-extrabold text-purple-900 mt-1">
+                                    Fold: {selectedBreakdown.stats.folded.toLocaleString()}
+                                    {(selectedBreakdown.stats.shortage || 0) > 0 && (
+                                        <span className="ml-2 text-rose-700">• Short: {selectedBreakdown.stats.shortage?.toLocaleString()}</span>
+                                    )}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="rounded-xl border border-slate-200 overflow-hidden bg-white">
+                            <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                                <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                                    Given &amp; Return Entries ({selectedBreakdown.entries.length})
+                                </h4>
+                                <span className="text-xs font-bold text-slate-500">
+                                    Net: {selectedBreakdown.stats.net.toLocaleString()} Pcs
+                                </span>
+                            </div>
+                            <div className="overflow-x-auto max-h-96 overflow-y-auto">
+                                <table className="w-full text-left text-xs text-slate-600">
+                                    <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-500 sticky top-0">
+                                        <tr>
+                                            <th className="px-3 py-2.5">Date</th>
+                                            <th className="px-3 py-2.5">Type</th>
+                                            <th className="px-3 py-2.5">DC #</th>
+                                            <th className="px-3 py-2.5">Folder</th>
+                                            <th className="px-3 py-2.5 text-right text-blue-700">Given (+)</th>
+                                            <th className="px-3 py-2.5 text-right text-amber-700">Return (−)</th>
+                                            <th className="px-3 py-2.5 hidden sm:table-cell">Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100">
+                                        {selectedBreakdown.entries.length === 0 ? (
+                                            <tr>
+                                                <td colSpan={7} className="px-3 py-6 text-center text-slate-400 italic">
+                                                    No Given or Return entries found for this product.
+                                                </td>
+                                            </tr>
+                                        ) : (
+                                            selectedBreakdown.entries.map((row) => {
+                                                const isReturn = row.Type === 'Return';
+                                                const isShortage = row.FoldedStatus === 'shortage';
+                                                return (
+                                                    <tr key={`${row.Type}-${row.FoldingId}`} className="hover:bg-slate-50/80">
+                                                        <td className="px-3 py-2 whitespace-nowrap font-medium">
+                                                            {formatDateNew(row.Date)}
+                                                        </td>
+                                                        <td className="px-3 py-2 whitespace-nowrap">
+                                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                                                isReturn
+                                                                    ? isShortage
+                                                                        ? 'bg-rose-100 text-rose-800'
+                                                                        : 'bg-amber-100 text-amber-800'
+                                                                    : 'bg-blue-100 text-blue-800'
+                                                            }`}>
+                                                                {isReturn ? (isShortage ? 'Shortage' : 'Return') : 'Given'}
+                                                            </span>
+                                                            {row.FoldedStatus !== 'unfolded' && !isShortage && (
+                                                                <span className="ml-1 px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-semibold capitalize">
+                                                                    {row.FoldedStatus}
+                                                                </span>
+                                                            )}
+                                                        </td>
+                                                        <td className="px-3 py-2 font-semibold text-slate-800 whitespace-nowrap">
+                                                            {row.DcNumber}
+                                                        </td>
+                                                        <td className="px-3 py-2 whitespace-nowrap">{row.FolderName}</td>
+                                                        <td className="px-3 py-2 text-right font-extrabold text-blue-700 whitespace-nowrap">
+                                                            {!isReturn ? `+${row.Qty.toLocaleString()}` : '-'}
+                                                        </td>
+                                                        <td className={`px-3 py-2 text-right font-extrabold whitespace-nowrap ${
+                                                            isReturn && isShortage ? 'text-rose-700' : 'text-amber-700'
+                                                        }`}>
+                                                            {isReturn
+                                                                ? isShortage
+                                                                    ? `${row.Qty.toLocaleString()} (Short)`
+                                                                    : `-${row.Qty.toLocaleString()}`
+                                                                : '-'}
+                                                        </td>
+                                                        <td className="px-3 py-2 text-slate-500 hidden sm:table-cell">
+                                                            {row.Notes || '-'}
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })
+                                        )}
+                                    </tbody>
+                                    <tfoot className="bg-slate-100 border-t-2 border-slate-200 font-extrabold text-xs text-slate-800">
+                                        <tr>
+                                            <td colSpan={4} className="px-3 py-2.5 text-right uppercase">Totals:</td>
+                                            <td className="px-3 py-2.5 text-right text-blue-700">
+                                                +{selectedBreakdown.stats.given.toLocaleString()}
+                                            </td>
+                                            <td className="px-3 py-2.5 text-right text-amber-700">
+                                                -{selectedBreakdown.stats.return.toLocaleString()}
+                                            </td>
+                                            <td className="px-3 py-2.5 hidden sm:table-cell text-emerald-800">
+                                                Net: {selectedBreakdown.stats.net.toLocaleString()} Pcs
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </Modal>
         </div>
     );
 }

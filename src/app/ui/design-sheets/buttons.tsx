@@ -15,6 +15,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { removeDesignSheet, duplicateDesignSheet } from '@/app/api/node/design-sheets';
+import { downloadBlobFile } from '@/app/lib/download';
 import { CreateButton, DeleteIconButton, EditIconButton, ViewIconButton } from '@/app/ui/crud-buttons';
 
 export function CreateDesignSheet() {
@@ -98,17 +99,8 @@ export function DownloadDesignSheetPdfButton({
       }
 
       const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
       const safeName = (designNumber || designName || String(id)).replace(/[^a-zA-Z0-9_-]/g, '_');
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `design_sheet_${safeName}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      if (link.parentNode) {
-        link.parentNode.removeChild(link);
-      }
-      window.URL.revokeObjectURL(url);
+      await downloadBlobFile(blob, `design_sheet_${safeName}.pdf`);
     } catch (err) {
       console.error('Design Sheet PDF download error:', err);
       alert('Unable to download PDF from server. Opening print dialog so you can save as PDF directly.');

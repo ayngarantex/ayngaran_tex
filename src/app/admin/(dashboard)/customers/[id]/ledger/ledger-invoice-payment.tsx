@@ -1,6 +1,7 @@
 'use client'
 import { useRef, useState } from 'react';
 import { formatCurrency, formatDate, formatDateNew, getFinancialYearShortNew } from '@/app/lib/utils';
+import { downloadBlobFile } from '@/app/lib/download';
 import InvoiceStatus from '@/app/ui/invoices/status';
 import { Button } from '@/app/ui/button';
 import Link from 'next/link';
@@ -55,15 +56,8 @@ export default function LedgerInvoicePayment({ customer, invoices, payments, sta
             }
 
             const blob = await response.blob();
-            const url = window.URL.createObjectURL(blob);
-
             const fileName = `ledger_customer_${cusData?.CustomerName ? cusData.CustomerName.replace(/\s+/g, '_') : 'customer'}.pdf`;
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', fileName);
-            document.body.appendChild(link);
-            link.click();
-            link.parentNode?.removeChild(link);
+            await downloadBlobFile(blob, fileName);
         } catch (err: any) {
             console.error("Download PDF error:", err);
             alert("Unable to download PDF from server. Opening print view so you can save as PDF directly.");

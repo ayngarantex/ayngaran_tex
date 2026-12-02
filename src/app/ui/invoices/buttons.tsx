@@ -4,6 +4,7 @@ import { deleteInvoice, fetchInvoices, fetchGstr1Data, updateInvoicePayments } f
 import { PrinterIcon, ArrowDownTrayIcon, BanknotesIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { redirect } from 'next/navigation';
 import { getFinancialYearShortNew, formatDateNew, invoiceTypeOptions } from '@/app/lib/utils';
+import { downloadBlobFile } from '@/app/lib/download';
 import PaymentForm from '@/app/ui/invoices/payment-form';
 import { PaymentRow } from '@/app/lib/types';
 import LumpSumPaymentModal from '@/app/ui/invoices/lump-sum-payment-modal';
@@ -264,7 +265,6 @@ export function DownloadInvoice({
       }
 
       const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
 
       let fileName = `invoice_${invoice.InvoiceId}.pdf`;
       if (invoice?.InvoiceNumber) {
@@ -275,15 +275,7 @@ export function DownloadInvoice({
         fileName = `${formattedNum}.pdf`;
       }
 
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', fileName);
-      document.body.appendChild(link);
-      link.click();
-
-      if (link.parentNode) {
-        link.parentNode.removeChild(link);
-      }
+      await downloadBlobFile(blob, fileName);
     } catch (err: any) {
       console.error("Invoice PDF download error:", err);
       alert("Unable to download PDF from server. Opening print page so you can save as PDF directly.");
@@ -532,16 +524,8 @@ export function ExportInvoices({ query, billType, orderBy }: { query: string, bi
 
       const csvContent = '\uFEFF' + csvRows.join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.setAttribute('href', url);
-
       const dateStr = new Date().toISOString().split('T')[0];
-      link.setAttribute('download', `invoices_export_${dateStr}.csv`);
-      link.style.visibility = 'hidden';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      await downloadBlobFile(blob, `invoices_export_${dateStr}.csv`);
       setIsOpen(false);
     } catch (err) {
       console.error("Export to Excel failed:", err);
@@ -1030,14 +1014,7 @@ export function ExportGstr1() {
       // Trigger file download
       const jsonContent = JSON.stringify(gstr1Json);
       const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.setAttribute('href', url);
-      link.setAttribute('download', `returns_${selectedMonth}${selectedYear}_R1_${gstinSupplier}_offline.json`);
-      link.style.visibility = 'hidden';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      await downloadBlobFile(blob, `returns_${selectedMonth}${selectedYear}_R1_${gstinSupplier}_offline.json`);
       setIsOpen(false);
     } catch (err) {
       console.error("GSTR-1 generation failed:", err);
