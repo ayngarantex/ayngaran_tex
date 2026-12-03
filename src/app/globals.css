@@ -22,10 +22,8 @@ html,
 body {
   height: auto !important;
   min-height: 100% !important;
-  max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
   overscroll-behavior-x: none;
-  overscroll-behavior-y: contain;
 }
 
 @media (min-width: 1024px) {
