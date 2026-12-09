@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -317,7 +318,7 @@ export default function TwistingLedgerClient({
                         </label>
                         {editingOpeningKg ? (
                             <div className="flex items-center gap-1.5">
-                                <input
+                                <Input wrapperClassName="w-auto"
                                     type="number"
                                     step="0.01"
                                     value={tempOpeningKg}
@@ -392,11 +393,10 @@ export default function TwistingLedgerClient({
                                     type="button"
                                     onClick={handleToggleLotStatus}
                                     disabled={savingConfig}
-                                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all ${
-                                        selectedLot.Status === 'Completed'
-                                            ? 'bg-slate-200 text-slate-800 hover:bg-slate-300'
-                                            : 'bg-emerald-600 text-white hover:bg-emerald-700'
-                                    }`}
+                                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all ${selectedLot.Status === 'Completed'
+                                        ? 'bg-slate-200 text-slate-800 hover:bg-slate-300'
+                                        : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                        }`}
                                 >
                                     <CheckCircleIcon className="h-4 w-4" />
                                     <span>
@@ -460,14 +460,14 @@ export default function TwistingLedgerClient({
 
                 {showNewLot && (
                     <div className="no-print p-3 rounded-xl bg-white border border-indigo-200 flex flex-wrap items-center gap-2">
-                        <input
+                        <Input
                             type="text"
                             placeholder="Lot Name (e.g. Lot #3)"
                             value={newLotName}
                             onChange={(e) => setNewLotName(e.target.value)}
                             className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium outline-none"
                         />
-                        <input
+                        <Input
                             type="text"
                             placeholder="Yarn Count (e.g. 30's)"
                             value={newLotCount}
@@ -565,13 +565,12 @@ export default function TwistingLedgerClient({
                             Yarn Weight Summary (Kg)
                         </h2>
                         <span
-                            className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                                closingKg > 0.01
-                                    ? 'bg-amber-100 text-amber-800'
-                                    : closingKg < -0.01
-                                        ? 'bg-purple-100 text-purple-800'
-                                        : 'bg-emerald-100 text-emerald-800'
-                            }`}
+                            className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${closingKg > 0.01
+                                ? 'bg-amber-100 text-amber-800'
+                                : closingKg < -0.01
+                                    ? 'bg-purple-100 text-purple-800'
+                                    : 'bg-emerald-100 text-emerald-800'
+                                }`}
                         >
                             {closingKg > 0.01
                                 ? `Pending / Shortage: ${closingKg.toFixed(2)} Kg`
@@ -617,11 +616,10 @@ export default function TwistingLedgerClient({
                             Job Work Invoice &amp; Payment Summary (₹)
                         </h2>
                         <span
-                            className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                                closingAmt > 0.01
-                                    ? 'bg-amber-100 text-amber-800'
-                                    : 'bg-emerald-100 text-emerald-800'
-                            }`}
+                            className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${closingAmt > 0.01
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-emerald-100 text-emerald-800'
+                                }`}
                         >
                             {closingAmt > 0.01
                                 ? `Receivable Due: ${formatCurrency(closingAmt)}`
@@ -785,13 +783,13 @@ export default function TwistingLedgerClient({
                                     Period Totals (Opening {weightSummary.openingKg.toFixed(2)} Kg):
                                 </td>
                                 <td className="px-3 py-3 text-right text-blue-800">
-                                    + {weightSummary.totalReceivedKg.toFixed(2)} Kg
+                                    + {weightSummary.totalReceivedKg.toFixed(2)} Kg ({(weightSummary?.totalReceivedKg / 60).toFixed(0)} bags)
                                 </td>
                                 <td className="px-3 py-3 text-right text-amber-800">
                                     − {weightSummary.totalWastageKg.toFixed(2)} Kg
                                 </td>
                                 <td className="px-3 py-3 text-right text-emerald-800">
-                                    − {(weightSummary.totalDeliveredKg + (weightSummary.totalPenaltyKg || 0)).toFixed(2)} Kg
+                                    − {(weightSummary.totalDeliveredKg + (weightSummary.totalPenaltyKg || 0)).toFixed(2)} Kg ({(weightSummary?.totalDeliveredKg / 60).toFixed(0)} bags)
                                 </td>
                                 <td className="py-3 pl-3 pr-5 text-right text-indigo-900">
                                     {closingKg.toFixed(2)} Kg

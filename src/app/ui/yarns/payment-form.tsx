@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { PaymentRow } from '@/app/lib/types';
 import { formatDateToLocal } from "@/app/lib/utils";
-import { Button } from "../button";
+import { Button, Input } from '@/app/ui/common';
 
 const paymentType = ["Bank", "Cash", "Check", "Gpay", "PhonePay"]
 
@@ -119,7 +119,7 @@ export default function PaymentForm({ yrnPayment, invoiceAmount, setYrnPayments 
         >
           <p className="w-16">{rowIndex + 1}</p>
 
-          <input
+          <Input
             type="date"
             value={row.date && row.date !== "date" ? row.date : ""}
             onChange={(e) =>
@@ -130,7 +130,7 @@ export default function PaymentForm({ yrnPayment, invoiceAmount, setYrnPayments 
           />
 
           {/* Price */}
-          <input
+          <Input
             type="text"
             value={row.amount || ""}
             onChange={(e) =>
@@ -159,7 +159,7 @@ export default function PaymentForm({ yrnPayment, invoiceAmount, setYrnPayments 
 
           {/* paymentent To */}
 
-          <input
+          <Input
             type="text"
             value={row.to || ""}
             onChange={(e) =>

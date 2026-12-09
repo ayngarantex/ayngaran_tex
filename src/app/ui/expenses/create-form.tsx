@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link';
-import { Button } from '@/app/ui/button';
+import { Button } from '@/app/ui/common/button';
 import ExpensesProductForm from './products-form';
 import { redirect } from 'next/navigation';
 import { useState } from 'react';

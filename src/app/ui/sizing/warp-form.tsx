@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { SizingRow } from '@/app/lib/types';
-import { Button } from "../button";
+import { Button, Input } from '@/app/ui/common';
 import { UserCircleIcon, CurrencyRupeeIcon } from "@heroicons/react/24/outline";
 import { formatDateToLocalNew } from "@/app/lib/utils";
 import SearchDropdown from "../search-dropdown";
@@ -127,20 +127,19 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
         Common Change to update all the warp
       </p>
       <div className="mb-8 flex flex-wrap md:flex-nowrap gap-3 items-center">
-        <div className="relative rounded-md  w-40">
+        <div className="relative rounded-md w-40">
           <div className="relative">
-            <input
+            <Input
               id="date"
               name="date"
               type="date"
               placeholder="Date"
-              className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500"
               value={warpDate}
               onChange={(e) => handleCommonChange("date", e.target.value)}
             />
           </div>
         </div>
-        <input
+        <Input wrapperClassName="w-auto"
           type="number"
           step="any"
           // value={meters || ""}
@@ -151,7 +150,7 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
         />
 
         {/* Weight */}
-        <input
+        <Input wrapperClassName="w-auto"
           type="number"
           step="any"
           // value={row.weight || ""}
@@ -172,7 +171,7 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
             <p className="w-8 font-bold text-gray-500 text-center">{rowIndex + 1}</p>
 
             {/* Date */}
-            <input
+            <Input wrapperClassName="w-auto"
               type="date"
               value={row.date || ""}
               onChange={(e) =>
@@ -183,42 +182,42 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
             />
 
             {/* Color */}
-            <input
+            <Input wrapperClassName="w-auto"
               type="text"
               value={row.color || ""}
               onChange={(e) =>
                 handleChange(rowIndex, "color", e.target.value)
               }
-              className="border p-2 rounded text-sm flex-1 min-w-[100px]"
+              className="border p-2 rounded text-sm flex-1 max-w-[150px]"
               placeholder="Color"
             />
 
             {/* Meters */}
-            <input
+            <Input wrapperClassName="w-auto"
               type="number"
               step="any"
               value={row.meters || ""}
               onChange={(e) =>
                 handleChange(rowIndex, "meters", Number(e.target.value))
               }
-              className="border p-2 rounded text-sm w-28"
+              className="border p-2 rounded text-sm max-w-[150px]"
               placeholder="Meters"
             />
 
             {/* Weight */}
-            <input
+            <Input wrapperClassName="w-auto"
               type="number"
               step="any"
               value={row.weight || ""}
               onChange={(e) =>
                 handleChange(rowIndex, "weight", e.target.value)
               }
-              className="border p-2 rounded text-sm w-28"
+              className="border p-2 rounded text-sm w-[150px]"
               placeholder="Weight"
             />
 
             {/* Loom Select */}
-            <div className="w-48">
+            <div className="min-w-[150px]">
               <SearchDropdown
                 hideLabel={true}
                 showUserIcon={false}
@@ -238,23 +237,23 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
             </div>
 
             {/* Wages Per Dhoti Field */}
-            <div className="relative w-36" title="Wages per Dhoti for this Warp">
-              <input
+            <div className="relative min-w-[100px]" title="Wages per Dhoti for this Warp">
+              <Input
                 type="number"
                 step="0.01"
                 value={row.wageRate !== undefined && row.wageRate !== 0 ? row.wageRate : ''}
                 onChange={(e) =>
                   handleChange(rowIndex, "wageRate", Number(e.target.value))
                 }
-                className="border border-indigo-200 p-2 pl-8 rounded text-sm font-semibold text-indigo-900 w-full focus:border-indigo-500 outline-none"
+                className="border border-indigo-200 p-2 pl-8 rounded text-sm font-semibold text-indigo-900 min-w-[100px] focus:border-indigo-500 outline-none "
                 placeholder="Wages/Dhoti"
               />
               <CurrencyRupeeIcon className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500" />
             </div>
 
             {/* Meter Per Dhoti Field */}
-            <div className="relative w-36" title="Meter per Dhoti for this Warp (default from Job Work)">
-              <input
+            <div className="flex relative min-w-[150px]" title="Meter per Dhoti for this Warp (default from Job Work)">
+              <Input
                 type="number"
                 step="0.01"
                 value={row.dhotiMeter !== undefined && row.dhotiMeter !== 0 ? row.dhotiMeter : ''}
@@ -264,7 +263,7 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
                 className="border border-emerald-200 p-2 pl-3 pr-10 rounded text-sm font-semibold text-emerald-900 w-full focus:border-emerald-500 outline-none"
                 placeholder="Meter/Dhoti"
               />
-              <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-emerald-700">
+              <div className="pointer-events-none absolute left-12 top-1/2 -translate-y-1/2 text-xs min-w-[150px] font-semibold text-emerald-700">
                 {row.dhotiMeter && Number(row.dhotiMeter) > 0 ? `${(Number(row.dhotiMeter) * 39.37).toFixed(1)}″` : 'm'}
               </div>
             </div>

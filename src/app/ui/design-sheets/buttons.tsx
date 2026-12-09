@@ -1,4 +1,5 @@
 "use client";
+import { Input } from '@/app/ui/common/input';
 
 import React, { useState } from 'react';
 import {
@@ -16,7 +17,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { removeDesignSheet, duplicateDesignSheet } from '@/app/api/node/design-sheets';
 import { downloadBlobFile } from '@/app/lib/download';
-import { CreateButton, DeleteIconButton, EditIconButton, ViewIconButton } from '@/app/ui/crud-buttons';
+import { CreateButton, DeleteIconButton, EditIconButton, ViewIconButton } from '@/app/ui/common/crud-buttons';
 
 export function CreateDesignSheet() {
   return <CreateButton href="/admin/design-sheets/create" label="Create Design Sheet" />;
@@ -284,14 +285,13 @@ export function CopyDesignModal({
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
               New Design Number <span className="text-red-500">*</span>
             </label>
-            <input
+            <Input
               type="text"
               required
               autoFocus
               value={newDesignNumber}
               onChange={(e) => setNewDesignNumber(e.target.value)}
               placeholder="e.g. DS-001-COPY or DS-002"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-900 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
             />
           </div>
 
@@ -300,13 +300,12 @@ export function CopyDesignModal({
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
               New Design Name (Tamil & English) <span className="text-red-500">*</span>
             </label>
-            <input
+            <Input
               type="text"
               required
               value={newDesignName}
               onChange={(e) => setNewDesignName(e.target.value)}
               placeholder="e.g. கருப்பு சலவை பார்டர் வேட்டி (54&quot; Dhoti) (Copy)"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-900 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
             />
           </div>
 

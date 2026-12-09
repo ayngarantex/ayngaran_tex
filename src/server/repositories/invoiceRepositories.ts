@@ -313,12 +313,6 @@ export const createInvoice = async (invoiceData: any) => {
 
         const customerId = Number(invoiceData.CustomerId) > 0 ? Number(invoiceData.CustomerId) : null;
         const twistingLotId = Number(invoiceData.TwistingLotId) > 0 ? Number(invoiceData.TwistingLotId) : null;
-        try {
-            const [invLotCols]: any = await conn.query(`SHOW COLUMNS FROM invoice LIKE 'TwistingLotId'`);
-            if (invLotCols.length === 0) {
-                await conn.query(`ALTER TABLE invoice ADD COLUMN TwistingLotId INT NULL DEFAULT NULL`);
-            }
-        } catch (e) { }
 
         const [result]: any = await conn.query(
             "INSERT INTO invoice (InvoiceNumber, InvoiceDate, InvoiceType, CustomerId, TwistingLotId, EwayBillNumber, BillType, BeforeTax, TaxPercentage, Cgst, Sgst, Igst, AfterTax, RoundOff, Discount, TdsPercentage, Tds, InvoiceAmount, ReceivedAmount, IsCancel, CancelReason, DeliveryNote) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -426,12 +420,6 @@ export const updateInvoice = async (invoiceData: any) => {
         const customerId = Number(invoiceData.CustomerId) > 0 ? Number(invoiceData.CustomerId) : null;
         const twistingLotId = Number(invoiceData.TwistingLotId) > 0 ? Number(invoiceData.TwistingLotId) : null;
         const invId = Number(invoiceData.InvoiceId || invoiceData.id);
-        try {
-            const [invLotCols]: any = await conn.query(`SHOW COLUMNS FROM invoice LIKE 'TwistingLotId'`);
-            if (invLotCols.length === 0) {
-                await conn.query(`ALTER TABLE invoice ADD COLUMN TwistingLotId INT NULL DEFAULT NULL`);
-            }
-        } catch (e) { }
 
         await conn.query(
             "UPDATE invoice SET InvoiceNumber = ?, InvoiceDate = ?, InvoiceType = ?, CustomerId = ?, TwistingLotId = ?, EwayBillNumber = ?, BillType = ?, BeforeTax = ?, TaxPercentage = ?, Cgst = ?, Sgst = ?, Igst = ?, AfterTax = ?, RoundOff = ?, Discount = ?, TdsPercentage = ?, Tds = ?, InvoiceAmount = ?, ReceivedAmount = ?, IsCancel = ?, CancelReason = ?, DeliveryNote = ? WHERE InvoiceId = ?",

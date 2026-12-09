@@ -9,8 +9,10 @@ import PaymentForm from '@/app/ui/invoices/payment-form';
 import { PaymentRow } from '@/app/lib/types';
 import LumpSumPaymentModal from '@/app/ui/invoices/lump-sum-payment-modal';
 
-import { ActionLink } from '@/app/ui/action-button';
-import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
+import { ActionLink } from '@/app/ui/common/action-button';
+import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/common/crud-buttons';
+import { Input } from '@/app/ui/common/input';
+import Modal from '@/app/ui/common/modal';
 
 export { LumpSumPaymentModal };
 
@@ -131,8 +133,8 @@ export function PayInvoice({ invoice }: { invoice: any }) {
   const invoiceNumStr = invoice?.InvoiceType === 'Credit Note'
     ? `${getFinancialYearShortNew(invoice.InvoiceDate)}/AT-C/${String(invoice.InvoiceNumber).padStart(2, '0')}`
     : invoiceTypeOptions().map((o: any) => o).includes(invoice?.InvoiceType)
-    ? `${getFinancialYearShortNew(invoice.InvoiceDate)}/AT/${String(invoice.InvoiceNumber).padStart(2, '0')}`
-    : `S-DC/${String(invoice?.InvoiceNumber).padStart(2, '0')}`;
+      ? `${getFinancialYearShortNew(invoice.InvoiceDate)}/AT/${String(invoice.InvoiceNumber).padStart(2, '0')}`
+      : `S-DC/${String(invoice?.InvoiceNumber).padStart(2, '0')}`;
 
   return (
     <>
@@ -549,136 +551,119 @@ export function ExportInvoices({ query, billType, orderBy }: { query: string, bi
         </svg>
       </button>
 
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md border border-gray-200 overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-200">
-            {/* Modal Header */}
-            <div className="px-6 py-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                Export Invoices
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="text-gray-400 hover:text-gray-600 focus:outline-none"
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+      <Modal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        size="md"
+        title="Export Invoices"
+        icon={
+          <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        }
+        footer={
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              className="px-4 py-2 text-sm font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={exporting}
+              className="px-4 py-2 text-sm font-bold text-white bg-green-600 hover:bg-green-700 disabled:bg-green-400 rounded-lg shadow-sm transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              {exporting ? (
+                <>
+                  <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Exporting...
+                </>
+              ) : (
+                'Download CSV'
+              )}
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-gray-500">
+            Select the filters and date range of the invoices you wish to export to Excel (CSV format).
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="exportStartDate" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                Start Date
+              </label>
+              <Input
+                id="exportStartDate"
+                type="date"
+                value={exportStartDate}
+                onChange={(e) => setExportStartDate(e.target.value)}
+              />
             </div>
-
-            {/* Modal Body */}
-            <div className="p-6 space-y-4">
-              <p className="text-sm text-gray-500">
-                Select the filters and date range of the invoices you wish to export to Excel (CSV format).
-              </p>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="exportStartDate" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                    Start Date
-                  </label>
-                  <input
-                    id="exportStartDate"
-                    type="date"
-                    value={exportStartDate}
-                    onChange={(e) => setExportStartDate(e.target.value)}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="exportEndDate" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                    End Date
-                  </label>
-                  <input
-                    id="exportEndDate"
-                    type="date"
-                    value={exportEndDate}
-                    onChange={(e) => setExportEndDate(e.target.value)}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="exportBillType" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                  Bill Type
-                </label>
-                <select
-                  id="exportBillType"
-                  value={exportBillType}
-                  onChange={(e) => setExportBillType(e.target.value)}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500 bg-white cursor-pointer"
-                >
-                  <option value="">All Bill Types</option>
-                  <option value="normal">Normal Bill</option>
-                  <option value="gst">Gst Bill</option>
-                </select>
-              </div>
-
-              {/* Quick Select Actions */}
-              <div className="flex gap-2 justify-end pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExportStartDate(defaultStartDate);
-                    setExportEndDate(defaultEndDate);
-                    setExportBillType(billType);
-                  }}
-                  className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
-                >
-                  Reset to Defaults
-                </button>
-                <span className="text-gray-300">|</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExportStartDate('');
-                    setExportEndDate('');
-                    setExportBillType('');
-                  }}
-                  className="text-xs font-semibold text-gray-500 hover:text-gray-700 transition-colors"
-                >
-                  Clear All Filters
-                </button>
-              </div>
-            </div>
-
-            {/* Modal Footer */}
-            <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="px-4 py-2 text-sm font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleExport}
-                disabled={exporting}
-                className="px-4 py-2 text-sm font-bold text-white bg-green-600 hover:bg-green-700 disabled:bg-green-400 rounded-lg shadow-sm transition-colors flex items-center gap-2 cursor-pointer"
-              >
-                {exporting ? (
-                  <>
-                    <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Exporting...
-                  </>
-                ) : (
-                  'Download CSV'
-                )}
-              </button>
+            <div>
+              <label htmlFor="exportEndDate" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                End Date
+              </label>
+              <Input
+                id="exportEndDate"
+                type="date"
+                value={exportEndDate}
+                onChange={(e) => setExportEndDate(e.target.value)}
+              />
             </div>
           </div>
+
+          <div>
+            <label htmlFor="exportBillType" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+              Bill Type
+            </label>
+            <select
+              id="exportBillType"
+              value={exportBillType}
+              onChange={(e) => setExportBillType(e.target.value)}
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500 bg-white cursor-pointer h-10"
+            >
+              <option value="">All Bill Types</option>
+              <option value="normal">Normal Bill</option>
+              <option value="gst">Gst Bill</option>
+            </select>
+          </div>
+
+          <div className="flex gap-2 justify-end pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setExportStartDate(defaultStartDate);
+                setExportEndDate(defaultEndDate);
+                setExportBillType(billType);
+              }}
+              className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
+            >
+              Reset to Defaults
+            </button>
+            <span className="text-gray-300">|</span>
+            <button
+              type="button"
+              onClick={() => {
+                setExportStartDate('');
+                setExportEndDate('');
+                setExportBillType('');
+              }}
+              className="text-xs font-semibold text-gray-500 hover:text-gray-700 transition-colors cursor-pointer"
+            >
+              Clear All Filters
+            </button>
+          </div>
         </div>
-      )}
+      </Modal>
     </>
   );
 }
@@ -1036,85 +1021,74 @@ export function ExportGstr1() {
         <ArrowDownTrayIcon className="h-5 w-5 md:ml-1.5 text-white" />
       </button>
 
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto no-print">
-          <div className="w-full max-w-[450px] bg-white rounded-2xl shadow-2xl p-5 sm:p-6 border border-slate-200 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-                <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                Export GSTR-1 Return File
-              </h2>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="text-gray-400 hover:text-gray-600 cursor-pointer"
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
+      <Modal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        size="md"
+        title="Export GSTR-1 Return File"
+        icon={
+          <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        }
+        footer={
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              className="px-4 py-2 text-sm font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={exporting}
+              className="px-4 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 rounded-lg shadow-sm transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              {exporting ? (
+                <>
+                  <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Generating...
+                </>
+              ) : (
+                'Export JSON'
+              )}
+            </button>
+          </div>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-gray-700">Select Month</label>
+            <select
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+              className="w-full border border-gray-300 rounded-lg p-2.5 outline-none focus:border-indigo-500 bg-white h-10"
+            >
+              {months.map(m => (
+                <option key={m.value} value={m.value}>{m.label}</option>
+              ))}
+            </select>
+          </div>
 
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-semibold text-gray-700">Select Month</label>
-                <select
-                  value={selectedMonth}
-                  onChange={(e) => setSelectedMonth(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg p-2.5 outline-none focus:border-indigo-500 bg-white"
-                >
-                  {months.map(m => (
-                    <option key={m.value} value={m.value}>{m.label}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-semibold text-gray-700">Select Year</label>
-                <select
-                  value={selectedYear}
-                  onChange={(e) => setSelectedYear(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg p-2.5 outline-none focus:border-indigo-500 bg-white"
-                >
-                  {years.map(y => (
-                    <option key={y} value={y}>{y}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-3 pt-3 border-t border-gray-100">
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="px-4 py-2 text-sm font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleExport}
-                disabled={exporting}
-                className="px-4 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 rounded-lg shadow-sm transition-colors flex items-center gap-2 cursor-pointer"
-              >
-                {exporting ? (
-                  <>
-                    <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Generating...
-                  </>
-                ) : (
-                  'Export JSON'
-                )}
-              </button>
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-gray-700">Select Year</label>
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(e.target.value)}
+              className="w-full border border-gray-300 rounded-lg p-2.5 outline-none focus:border-indigo-500 bg-white h-10"
+            >
+              {years.map(y => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
           </div>
         </div>
-      )}
+      </Modal>
     </>
   );
 }

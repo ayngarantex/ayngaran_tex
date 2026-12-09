@@ -2,7 +2,7 @@
 
 import clsx from 'clsx';
 import { EyeIcon, PencilIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
-import { ActionButton, ActionLink } from '@/app/ui/action-button';
+import { ActionButton, ActionLink } from './action-button';
 
 export function CreateButton({
   href,
@@ -22,7 +22,7 @@ export function CreateButton({
         className,
       )}
     >
-      <span className="hidden md:inline">{label}</span>
+      <span className="md:inline">{label}</span>
       <PlusIcon className="h-5 w-5 shrink-0" />
     </ActionLink>
   );

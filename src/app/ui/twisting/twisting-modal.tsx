@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import React, { useState, useEffect } from 'react';
 import { XMarkIcon, ArrowPathRoundedSquareIcon, PlusIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
@@ -360,14 +361,14 @@ export default function TwistingModal({
                             {showNewLot ? (
                                 <div className="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
                                     <div className="grid grid-cols-2 gap-2">
-                                        <input
+                                        <Input
                                             type="text"
                                             placeholder="Lot Name (e.g. Lot #3)"
                                             value={newLotName}
                                             onChange={(e) => setNewLotName(e.target.value)}
                                             className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium outline-none"
                                         />
-                                        <input
+                                        <Input
                                             type="text"
                                             placeholder="Yarn Count (e.g. 30's)"
                                             value={newLotCount}
@@ -418,12 +419,11 @@ export default function TwistingModal({
                             <label className="block text-xs font-semibold text-slate-700 mb-1">
                                 Inward Date <span className="text-red-500">*</span>
                             </label>
-                            <input
+                            <Input
                                 type="date"
                                 value={inwardDate}
                                 onChange={(e) => setInwardDate(e.target.value)}
                                 required
-                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none"
                             />
                         </div>
 
@@ -431,12 +431,11 @@ export default function TwistingModal({
                             <label className="block text-xs font-semibold text-slate-700 mb-1">
                                 Party DC / Challan #
                             </label>
-                            <input
+                            <Input
                                 type="text"
                                 placeholder="e.g. DC-1024"
                                 value={dcNumber}
                                 onChange={(e) => setDcNumber(e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none"
                             />
                         </div>
 
@@ -444,7 +443,7 @@ export default function TwistingModal({
                             <label className="block text-xs font-semibold text-slate-700 mb-1">
                                 Bags / Cones
                             </label>
-                            <input
+                            <Input
                                 type="number"
                                 step="any"
                                 min="0"
@@ -455,7 +454,6 @@ export default function TwistingModal({
                                     setBags(val);
                                     setWeight(val ? String(Number((Number(val) * 60).toFixed(2))) : '');
                                 }}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none"
                             />
                         </div>
 
@@ -463,7 +461,7 @@ export default function TwistingModal({
                             <label className="block text-xs font-semibold text-slate-700 mb-1">
                                 Received Weight (Kg) <span className="text-red-500">*</span>
                             </label>
-                            <input
+                            <Input
                                 type="number"
                                 step="0.01"
                                 min="0.01"
@@ -471,7 +469,6 @@ export default function TwistingModal({
                                 value={weight}
                                 onChange={(e) => setWeight(e.target.value)}
                                 required
-                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none"
                             />
                         </div>
 
@@ -479,7 +476,7 @@ export default function TwistingModal({
                             <label className="block text-xs font-semibold text-slate-700 mb-1">
                                 Wastage (%)
                             </label>
-                            <input
+                            <Input
                                 type="number"
                                 step="0.01"
                                 min="0"
@@ -487,7 +484,6 @@ export default function TwistingModal({
                                 placeholder="e.g. 2.5"
                                 value={wastagePercentage}
                                 onChange={(e) => setWastagePercentage(e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none"
                             />
                         </div>
 
@@ -495,12 +491,11 @@ export default function TwistingModal({
                             <label className="block text-xs font-semibold text-slate-700 mb-1">
                                 Note
                             </label>
-                            <input
+                            <Input
                                 type="text"
                                 placeholder="Optional remarks"
                                 value={note}
                                 onChange={(e) => setNote(e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none"
                             />
                         </div>
                     </div>

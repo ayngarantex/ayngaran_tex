@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import { salseData, yarnSalesData, sizingData, purchaseData, expensesTotalData, investmentsTotalData, getCashInHand, saveCashInHand } from '@/app/api/node/dashboard';
 import { formatCurrency } from '@/app/lib/utils';
@@ -6,7 +7,7 @@ import { BanknotesIcon, ArrowTrendingUpIcon, ShieldCheckIcon, CubeIcon } from '@
 import { useEffect, useState } from 'react';
 import { fetchProductTotals } from '@/app/api/node/product'; //node query
 import Link from 'next/link';
-import Modal from '@/app/ui/modal';
+import Modal from '@/app/ui/common/modal';
 
 export default function MultiCardWrapper({ startDate, endDate, billType }: { startDate: string, endDate: string, billType: string }) {
 
@@ -255,7 +256,7 @@ export default function MultiCardWrapper({ startDate, endDate, billType }: { sta
                 <div className="space-y-3.5">
                   <div className="flex justify-between items-center gap-3">
                     <label className="text-sm font-semibold text-gray-600 flex-1">Prakash Indusind</label>
-                    <input
+                    <Input wrapperClassName="w-auto"
                       type="number"
                       min="0"
                       value={indusind || ''}
@@ -267,7 +268,7 @@ export default function MultiCardWrapper({ startDate, endDate, billType }: { sta
 
                   <div className="flex justify-between items-center gap-3">
                     <label className="text-sm font-semibold text-gray-600 flex-1">HDFC Bank</label>
-                    <input
+                    <Input wrapperClassName="w-auto"
                       type="number"
                       min="0"
                       value={hdfc || ''}
@@ -279,7 +280,7 @@ export default function MultiCardWrapper({ startDate, endDate, billType }: { sta
 
                   <div className="flex justify-between items-center gap-3">
                     <label className="text-sm font-semibold text-gray-600 flex-1">Canara Bank</label>
-                    <input
+                    <Input wrapperClassName="w-auto"
                       type="number"
                       min="0"
                       value={canarabank || ''}
@@ -298,7 +299,7 @@ export default function MultiCardWrapper({ startDate, endDate, billType }: { sta
 
                   <div className="flex justify-between items-center gap-3">
                     <label className="text-sm font-semibold text-gray-600 flex-1">Govinth</label>
-                    <input
+                    <Input wrapperClassName="w-auto"
                       type="number"
                       min="0"
                       value={govinth || ''}
@@ -310,7 +311,7 @@ export default function MultiCardWrapper({ startDate, endDate, billType }: { sta
 
                   <div className="flex justify-between items-center gap-3">
                     <label className="text-sm font-semibold text-gray-600 flex-1">Checks in Hand</label>
-                    <input
+                    <Input wrapperClassName="w-auto"
                       type="number"
                       min="0"
                       value={check || ''}
@@ -328,7 +329,7 @@ export default function MultiCardWrapper({ startDate, endDate, billType }: { sta
                 <div className="space-y-4">
                   <div className="grid grid-cols-3 gap-3 items-center">
                     <span className="text-sm font-bold text-gray-600 text-right">₹ 500</span>
-                    <input
+                    <Input
                       type="number"
                       min="0"
                       value={denom500 || ''}
@@ -343,7 +344,7 @@ export default function MultiCardWrapper({ startDate, endDate, billType }: { sta
 
                   <div className="grid grid-cols-3 gap-3 items-center">
                     <span className="text-sm font-bold text-gray-600 text-right">₹ 200</span>
-                    <input
+                    <Input
                       type="number"
                       min="0"
                       value={denom200 || ''}
@@ -358,7 +359,7 @@ export default function MultiCardWrapper({ startDate, endDate, billType }: { sta
 
                   <div className="grid grid-cols-3 gap-3 items-center">
                     <span className="text-sm font-bold text-gray-600 text-right">₹ 100</span>
-                    <input
+                    <Input
                       type="number"
                       min="0"
                       value={denom100 || ''}
@@ -373,7 +374,7 @@ export default function MultiCardWrapper({ startDate, endDate, billType }: { sta
 
                   <div className="grid grid-cols-3 gap-3 items-center">
                     <span className="text-sm font-bold text-gray-600 text-right">₹ 50</span>
-                    <input
+                    <Input
                       type="number"
                       min="0"
                       value={denom50 || ''}
@@ -388,7 +389,7 @@ export default function MultiCardWrapper({ startDate, endDate, billType }: { sta
 
                   <div className="grid grid-cols-3 gap-3 items-center">
                     <span className="text-sm font-bold text-gray-600 text-right">₹ 20</span>
-                    <input
+                    <Input
                       type="number"
                       min="0"
                       value={denom20 || ''}
@@ -403,7 +404,7 @@ export default function MultiCardWrapper({ startDate, endDate, billType }: { sta
 
                   <div className="grid grid-cols-3 gap-3 items-center">
                     <span className="text-sm font-bold text-gray-600 text-right">₹ 10</span>
-                    <input
+                    <Input
                       type="number"
                       min="0"
                       value={denom10 || ''}

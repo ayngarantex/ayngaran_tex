@@ -27,9 +27,11 @@ export default async function Page(props: {
   const startDate = searchParams?.startDate || '2026-09-27';
   const currentView = searchParams?.view || 'weekly';
 
-  const looms = await fetchLooms('folding', 0);
-  const weeklyRecords = await fetchFoldingWagesConsolidated(query, loomId, startDate);
-  const totalCount = await fetchFoldingCount(query);
+  const [looms, weeklyRecords, totalCount] = await Promise.all([
+    fetchLooms('folding', 0),
+    fetchFoldingWagesConsolidated(query, loomId, startDate),
+    fetchFoldingCount(query),
+  ]);
   const totalPages = Math.ceil(Number(totalCount) / pageLimit) || 1;
 
   return (

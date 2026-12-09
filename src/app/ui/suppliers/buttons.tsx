@@ -3,8 +3,8 @@ import { BookOpenIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
 import { deleteSupplier } from '@/app/api/node/supplier';
 import SupplierLumpSumPaymentModal from '@/app/ui/suppliers/supplier-lump-sum-payment-modal';
-import { ActionLink } from '@/app/ui/action-button';
-import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
+import { ActionLink } from '@/app/ui/common/action-button';
+import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/common/crud-buttons';
 
 export { SupplierLumpSumPaymentModal };
 

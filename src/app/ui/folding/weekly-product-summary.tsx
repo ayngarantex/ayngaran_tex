@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { CubeIcon } from '@heroicons/react/24/outline';
-import Modal from '@/app/ui/modal';
+import Modal from '@/app/ui/common/modal';
 import { formatDateNew } from '@/app/lib/utils';
 
 export interface ProductSummaryStat {
@@ -420,7 +420,7 @@ export default function WeeklyProductSummary({
                                                             </span>
                                                             {row.FoldedStatus !== 'unfolded' && !isShortage && (
                                                                 <span className="ml-1 px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-semibold capitalize">
-                                                                    {row.FoldedStatus}
+                                                                    {row.FoldedStatus === 'without_folding' ? 'Without Folding' : row.FoldedStatus}
                                                                 </span>
                                                             )}
                                                         </td>

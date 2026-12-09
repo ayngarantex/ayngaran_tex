@@ -5,7 +5,7 @@ import Image from "next/image"
 import AyngaranLogo from '@/app/ui/ayngaran-logo.jpeg';
 import { formatNewDate } from '@/app/lib/utils';
 import Link from 'next/link';
-import { Button } from '../button';
+import { Button } from '@/app/ui/common/button';
 import PrintProductDc from './print-products-dc';
 
 export default function PrintScreenDC({

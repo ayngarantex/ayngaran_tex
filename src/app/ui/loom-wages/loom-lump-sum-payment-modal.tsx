@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -427,14 +428,13 @@ export default function LoomLumpSumPaymentModal({
                                             <label className="block text-xs font-bold text-slate-700 mb-1">
                                                 Payment Amount (₹) <span className="text-red-500">*</span>
                                             </label>
-                                            <input
+                                            <Input
                                                 type="number"
                                                 step="0.01"
                                                 min="0.01"
                                                 placeholder="Enter amount to pay"
                                                 value={amount}
                                                 onChange={(e) => setAmount(e.target.value)}
-                                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-bold text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none"
                                                 required
                                             />
                                         </div>
@@ -443,11 +443,10 @@ export default function LoomLumpSumPaymentModal({
                                             <label className="block text-xs font-bold text-slate-700 mb-1">
                                                 Payment Date <span className="text-red-500">*</span>
                                             </label>
-                                            <input
+                                            <Input
                                                 type="date"
                                                 value={paymentDate}
                                                 onChange={(e) => setPaymentDate(e.target.value)}
-                                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none cursor-pointer"
                                                 required
                                             />
                                         </div>
@@ -471,12 +470,11 @@ export default function LoomLumpSumPaymentModal({
                                             <label className="block text-xs font-bold text-slate-700 mb-1">
                                                 Note (Optional)
                                             </label>
-                                            <input
+                                            <Input
                                                 type="text"
                                                 placeholder="e.g. Advance / cleared wages"
                                                 value={note}
                                                 onChange={(e) => setNote(e.target.value)}
-                                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none"
                                             />
                                         </div>
                                     </div>

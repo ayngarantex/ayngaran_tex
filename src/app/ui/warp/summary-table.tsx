@@ -16,7 +16,7 @@ export default function WarpSummaryTable({
   return (
     <div className="mt-6 flow-root">
       <div className="w-full">
-        <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm overflow-x-auto overflow-x-auto w-full">
+        <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm overflow-x-auto w-full">
           <table className="min-w-full text-gray-900">
             <thead className="rounded-lg text-left text-sm font-normal">
               <tr className="font-bold">
@@ -131,7 +131,7 @@ export default function WarpSummaryTable({
                       <p className="text-red-600 w-24 mb-1">
                         <span className="w-12 pr-4 inline-block text-right">Total</span>:
                         <span className="w-12 pl-1 inline-block text-right">
-                          {Math.floor(row.TotalMeters / getLoomDhotiMeter(row))}
+                          {row.TotalDhotiesToBeReceived}
                         </span>
                       </p>
                       <p className="text-blue-600 w-24 mb-1">
@@ -141,7 +141,7 @@ export default function WarpSummaryTable({
                       <p className="text-gray-600 w-24">
                         <span className="w-12 pr-3 inline-block text-right">Diff</span>:
                         <span className="w-12 pl-1 inline-block text-right">
-                          {Math.floor(row.TotalMeters / getLoomDhotiMeter(row)) - row.ReceivedDhoties}
+                          {(row.TotalDhotiesToBeReceived ?? Math.floor(row.TotalMeters / getLoomDhotiMeter(row))) - row.ReceivedDhoties}
                         </span>
                       </p>
                     </td>

@@ -16,8 +16,10 @@ export default async function Page(props: {
     const loomId = searchParams?.loomId || '';
     const startDate = searchParams?.startDate || '2026-09-27';
 
-    const looms = await fetchLooms('loom', 0);
-    const records = await fetchLoomWagesConsolidated(query, loomId, startDate);
+    const [looms, records] = await Promise.all([
+        fetchLooms('loom', 0),
+        fetchLoomWagesConsolidated(query, loomId, startDate),
+    ]);
 
     return (
         <div className="w-full">

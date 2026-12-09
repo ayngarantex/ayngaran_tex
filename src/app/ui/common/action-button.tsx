@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useLoading } from './loading-context';
+import { useLoading } from '../loading-context';
 
 export function ActionLink({
   href,

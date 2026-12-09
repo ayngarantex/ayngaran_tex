@@ -1,5 +1,5 @@
 "use client";
-import { EditIconButton } from '@/app/ui/crud-buttons';
+import { EditIconButton } from '@/app/ui/common/crud-buttons';
 
 export function UpdateWarp({ id }: { id: string }) {
   return <EditIconButton href={`/admin/warp/${id}/edit`} title="Edit Warp" />;

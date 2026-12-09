@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Button } from '@/app/ui/button';
+import { Button, Input } from '@/app/ui/common';
 import { redirect } from 'next/navigation';
 import { updateCustomerProduct } from '@/app/api/node/customers';
 
@@ -72,12 +72,11 @@ export default function EditForm({ CustomerId, Products }: { CustomerId: number,
                 <div>
                   <label className="block md:hidden text-xs text-gray-500 font-bold mb-1 uppercase">Code</label>
                   <div className="relative rounded-md">
-                    <input
+                    <Input
                       type="text"
                       value={current?.code || ''}
                       onChange={(e) => handleCodeChange(product.Id, e.target.value)}
                       placeholder="Product Code"
-                      className="peer block w-full rounded-md border border-gray-200 bg-blue-100 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500"
                     />
                   </div>
                 </div>
@@ -85,11 +84,10 @@ export default function EditForm({ CustomerId, Products }: { CustomerId: number,
                 <div>
                   <label className="block md:hidden text-xs text-gray-500 font-bold mb-1 uppercase">Last Purchase Price / Type</label>
                   <div className="relative rounded-md">
-                    <input
+                    <Input
                       type="text"
                       value={product.ProductPrice ? `${product.ProductPrice}  / ${product?.PurchaseType}` : 'No purchases yet'}
                       disabled={true}
-                      className="peer block w-full rounded-md border border-gray-200 bg-gray-100 py-2 pl-4 text-sm outline-none text-gray-600 font-semibold"
                     />
                   </div>
                 </div>
@@ -97,11 +95,10 @@ export default function EditForm({ CustomerId, Products }: { CustomerId: number,
                 <div>
                   <label className="block md:hidden text-xs text-gray-500 font-bold mb-1 uppercase">Total Purchase Qty</label>
                   <div className="relative rounded-md">
-                    <input
+                    <Input
                       type="text"
                       value={product.ProductSoldQuantity ? `${product.ProductSoldQuantity}` : 'No purchases'}
                       disabled={true}
-                      className="peer block w-full rounded-md border border-gray-200 bg-gray-100 py-2 pl-4 text-sm outline-none text-gray-600 font-semibold"
                     />
                   </div>
                 </div>

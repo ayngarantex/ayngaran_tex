@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { PaymentRow } from '@/app/lib/types';
 import { formatDateToLocalNew } from "@/app/lib/utils";
-import { Button } from "../button";
+import { Button, Input } from '@/app/ui/common';
 
 const paymentType = ["Bank", "Cash", "Check", "Gpay", "PhonePay", "Purchase"]
 const paymentTo = ["Prakash", "Govinth", "Sekar"]
@@ -135,13 +135,12 @@ export default function PaymentForm({ invoiceAmount, billType, invPayment, setIn
               {/* Date */}
               <div className="w-full md:w-auto flex flex-col">
                 <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Payment Date</span>
-                <input
+                <Input
                   type="date"
                   value={row.date || ""}
                   onChange={(e) =>
                     handleChange(rowIndex, "date", e.target.value)
                   }
-                  className="border border-gray-300 p-2 rounded-lg text-sm bg-white w-full"
                   placeholder="Date"
                 />
               </div>
@@ -149,13 +148,12 @@ export default function PaymentForm({ invoiceAmount, billType, invPayment, setIn
               {/* Amount */}
               <div className="w-full md:w-auto flex flex-col">
                 <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Amount</span>
-                <input
+                <Input
                   type="text"
                   value={row.amount || ""}
                   onChange={(e) =>
                     handleChange(rowIndex, "amount", e.target.value)
                   }
-                  className="border border-gray-300 p-2 rounded-lg text-sm bg-white w-full"
                   placeholder="Amount"
                 />
               </div>

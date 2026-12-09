@@ -2,7 +2,7 @@ import { ProductField } from "@/app/lib/definitions";
 import React, { useEffect, useState } from "react";
 import { WarpDhotieRow } from '@/app/lib/types';
 import { formatDateToLocal } from "@/app/lib/utils";
-import { Button } from "../button";
+import { Button, Input } from '@/app/ui/common';
 
 interface ProductsProps {
   warpDetails: any,
@@ -98,7 +98,7 @@ export default function ProductForm({ warpDetails, invProducts, setInvProducts }
             <p className="w-16">{rowIndex + 1}</p>
 
             {/* Date */}
-            <input
+            <Input
               type="date"
               value={row.date || ""}
               onChange={(e) =>
@@ -109,7 +109,7 @@ export default function ProductForm({ warpDetails, invProducts, setInvProducts }
             />
 
             {/* Dc */}
-            <input
+            <Input
               type="text"
               value={row.dc || ""}
               onChange={(e) =>
@@ -120,7 +120,7 @@ export default function ProductForm({ warpDetails, invProducts, setInvProducts }
             />
 
             {/* piece */}
-            <input
+            <Input
               type="text"
               value={row.piece || ""}
               onChange={(e) =>
@@ -131,7 +131,7 @@ export default function ProductForm({ warpDetails, invProducts, setInvProducts }
             />
 
             {/* Count */}
-            <input
+            <Input
               type="text"
               value={row.count || ""}
               onChange={(e) =>
@@ -142,7 +142,7 @@ export default function ProductForm({ warpDetails, invProducts, setInvProducts }
             />
 
             {/* weight */}
-            <input
+            <Input
               type="text"
               value={row.weight || ""}
               onChange={(e) =>
@@ -153,7 +153,7 @@ export default function ProductForm({ warpDetails, invProducts, setInvProducts }
             />
 
             {/* Color */}
-            <input
+            <Input
               type="text"
               value={row.color || ""}
               onChange={(e) =>

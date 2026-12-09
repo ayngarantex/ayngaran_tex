@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { SizingItemsRow } from '@/app/lib/types';
-import { Button } from "../button";
+import { Button, Input } from '@/app/ui/common';
 
 const paymentType = ["Bank", "Cash", "Check", "Gpay", "PhonePay"]
 
@@ -122,7 +122,7 @@ export default function SizingItems({ yarnGiven, setYarnGiven }: SizingItemProps
 
           <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6'>
             <div className="w-40 pl-3">
-              <input
+              <Input
                 id="color"
                 name="color"
                 type="text"
@@ -131,12 +131,11 @@ export default function SizingItems({ yarnGiven, setYarnGiven }: SizingItemProps
                 onChange={(e) => {
                   handleChange(rowIndex, "color", e.target.value)
                 }}
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
 
             <div className="w-40 pl-3">
-              <input
+              <Input
                 id="yarnSent"
                 name="yarnSent"
                 type="number"
@@ -146,12 +145,11 @@ export default function SizingItems({ yarnGiven, setYarnGiven }: SizingItemProps
                 onChange={(e) => {
                   handleChange(rowIndex, "yarnSent", e.target.value ? parseFloat(e.target.value) : "");
                 }}
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
 
             <div className="w-40 pl-3">
-              <input
+              <Input
                 id="yarnUsed"
                 name="yarnUsed"
                 type="number"
@@ -161,19 +159,17 @@ export default function SizingItems({ yarnGiven, setYarnGiven }: SizingItemProps
                 onChange={(e) => {
                   handleChange(rowIndex, "yarnUsed", e.target.value ? parseFloat(e.target.value) : "");
                 }}
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
 
             <div className="w-40 pl-3">
-              <input
+              <Input
                 id="yarnBalance"
                 name="yarnBalance"
                 type="text"
                 placeholder="yarnBalance"
                 value={row?.yarnBalance || ""}
                 readOnly
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
             {/* Remove Button */}

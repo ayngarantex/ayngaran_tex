@@ -112,13 +112,6 @@ export const createSupplier = async (supplierData: any) => {
 };
 
 export const updateSupplier = async (supplierData: any) => {
-    try {
-        const [linkedCols]: any = await db.query(`SHOW COLUMNS FROM suppliers LIKE 'LinkedCustomerId'`);
-        if (linkedCols.length === 0) {
-            await db.query(`ALTER TABLE suppliers ADD COLUMN LinkedCustomerId INT NULL DEFAULT NULL`);
-        }
-    } catch (e) { }
-
     const sql = `
         UPDATE suppliers SET
             Name = ?,

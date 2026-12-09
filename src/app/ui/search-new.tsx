@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { useState } from 'react';
@@ -23,9 +24,8 @@ export default function SearchNew({
       <label htmlFor="search" className="sr-only">
         Search
       </label>
-      <input
+      <Input
         id="search"
-        className="peer block w-full rounded-md border border-gray-200 py-1.5 pl-10 text-sm outline-2 placeholder:text-gray-500"
         placeholder={placeholder}
         value={search}
         onChange={(e) => {

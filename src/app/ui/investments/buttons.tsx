@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from 'next/navigation';
-import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
+import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/common/crud-buttons';
 
 export function CreateInvestment() {
   return <CreateButton href="/admin/investments/create" label="Add Investment" />;

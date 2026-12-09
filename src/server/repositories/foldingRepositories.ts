@@ -213,13 +213,13 @@ export const deleteFoldingEntry = async (id: number) => {
 // Weekly Consolidated Grouping & Payments
 // ==========================================
 
+
 export const getFoldingWagesConsolidated = async (
     search: string | null = null,
     loomId: string | number | null = null,
     startDate: string = '2026-09-27'
 ) => {
-
-    // 1. Fetch loom default wage rates and opening balances
+    // 1. Fetch loom default wage rates, opening balances, and rate history
     const [loomsList]: any = await db.query(
         `SELECT LoomId, LoomName, COALESCE(WageRate, 0) AS WageRate, COALESCE(OpeningBalance, 0) AS OpeningBalance FROM loom_details`
     );
@@ -231,6 +231,30 @@ export const getFoldingWagesConsolidated = async (
             OpeningBalance: parseFloat(l.OpeningBalance) || 0
         };
     }
+
+    const rateHistoryMap: Record<number, { WageRate: number; EffectiveFrom: string }[]> = {};
+    try {
+        const [rateRows]: any = await db.query(
+            `SELECT LoomId, WageRate, DATE_FORMAT(EffectiveFrom, '%Y-%m-%d') AS EffectiveFrom
+             FROM folding_wage_rates
+             ORDER BY EffectiveFrom DESC, RateId DESC`
+        );
+        for (const r of rateRows || []) {
+            const lid = Number(r.LoomId);
+            if (!rateHistoryMap[lid]) rateHistoryMap[lid] = [];
+            rateHistoryMap[lid].push({
+                WageRate: parseFloat(r.WageRate) || 0,
+                EffectiveFrom: r.EffectiveFrom,
+            });
+        }
+    } catch (e) { }
+
+    const resolveFoldingRate = (lid: number, dateStr: string, fallbackRate: number) => {
+        const history = rateHistoryMap[lid];
+        if (!history || history.length === 0) return fallbackRate;
+        const match = history.find(h => h.EffectiveFrom <= dateStr);
+        return match ? match.WageRate : fallbackRate;
+    };
 
     // 2. Fetch folding entries (optionally filtered by startDate)
     let sql = `
@@ -313,7 +337,7 @@ export const getFoldingWagesConsolidated = async (
             weeklyGroupMap[weekKey] = {
                 LoomId: effectiveLoomId,
                 LoomName: loomInfo.LoomName,
-                WageRate: loomInfo.WageRate,
+                WageRate: resolveFoldingRate(effectiveLoomId, weekEnd, loomInfo.WageRate),
                 WeekStartDate: weekStart,
                 WeekEndDate: weekEnd,
                 TotalGivenCount: 0,
@@ -334,14 +358,18 @@ export const getFoldingWagesConsolidated = async (
         const group = weeklyGroupMap[weekKey];
         const count = Number(row.TotalCount) || 0;
         const isReturn = row.Type === 'Return';
-        const isFolded = (row.FoldedStatus || 'unfolded').toLowerCase() === 'folded';
-        const isShortage = (row.FoldedStatus || 'unfolded').toLowerCase() === 'shortage';
-        const isExcess = (row.FoldedStatus || 'unfolded').toLowerCase() === 'excess';
+        const statusLower = (row.FoldedStatus || 'unfolded').toLowerCase();
+        const isFolded = statusLower === 'folded';
+        const isShortage = statusLower === 'shortage';
+        const isExcess = statusLower === 'excess';
+        const isWithoutFolding = statusLower === 'without_folding';
 
         if (isReturn) {
-            // Only unfolded returns are payable for wages; folded returns are already folded and not paid            
             if (isShortage) {
                 group.TotalShortageGivenCount += count;
+            } else if (isWithoutFolding) {
+                // Returned without folding: reduces net with folder, but no folding wage
+                group.TotalReturnCount += count;
             } else {
                 group.TotalPayableReturnCount += count;
                 group.TotalReturnCount += count;
@@ -521,10 +549,52 @@ export const deleteFoldingPayment = async (paymentId: number) => {
     return result.affectedRows;
 };
 
-export const updateFoldingLoomWageRate = async (loomId: number, rate: number) => {
+export const updateFoldingLoomWageRate = async (
+    loomId: number,
+    rate: number,
+    effectiveFrom?: string
+) => {
+    const lid = Number(loomId);
+    const newRate = Number(rate) || 0;
+    const effDate = effectiveFrom && effectiveFrom.trim() !== ''
+        ? effectiveFrom.trim()
+        : new Date().toISOString().split('T')[0];
+
+    // Preserve previous rate as baseline before inserting first history entry so past weeks stay unchanged
+    const [existingHistory]: any = await db.query(
+        `SELECT RateId FROM folding_wage_rates WHERE LoomId = ? LIMIT 1`,
+        [lid]
+    );
+    if (!existingHistory || existingHistory.length === 0) {
+        const [loomRows]: any = await db.query(
+            `SELECT COALESCE(WageRate, 0) AS WageRate FROM loom_details WHERE LoomId = ?`,
+            [lid]
+        );
+        const oldRate = loomRows?.[0] ? parseFloat(loomRows[0].WageRate) || 0 : 0;
+        if (oldRate > 0 && effDate > '2000-01-01') {
+            await db.query(
+                `INSERT IGNORE INTO folding_wage_rates (LoomId, WageRate, EffectiveFrom) VALUES (?, ?, '2000-01-01')`,
+                [lid, oldRate]
+            );
+        }
+    }
+
+    await db.query(
+        `INSERT INTO folding_wage_rates (LoomId, WageRate, EffectiveFrom)
+         VALUES (?, ?, ?)
+         ON DUPLICATE KEY UPDATE WageRate = VALUES(WageRate)`,
+        [lid, newRate, effDate]
+    );
+
+    const [latestRows]: any = await db.query(
+        `SELECT WageRate FROM folding_wage_rates WHERE LoomId = ? ORDER BY EffectiveFrom DESC, RateId DESC LIMIT 1`,
+        [lid]
+    );
+    const currentLatestRate = latestRows?.[0] ? parseFloat(latestRows[0].WageRate) || 0 : newRate;
+
     await db.query(
         `UPDATE loom_details SET WageRate = ? WHERE LoomId = ?`,
-        [Number(rate) || 0, Number(loomId)]
+        [currentLatestRate, lid]
     );
     return true;
 };

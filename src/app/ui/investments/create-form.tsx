@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Button } from '@/app/ui/button';
+import { Button, Input } from '@/app/ui/common';
 import { currentDate } from '@/app/lib/utils';
 
 export default function InvestmentCreateForm() {
@@ -65,13 +65,12 @@ export default function InvestmentCreateForm() {
             <label htmlFor="date" className="mb-2 block text-sm font-medium text-gray-900">
               Date
             </label>
-            <input
+            <Input
               id="date"
               type="date"
               required
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 bg-white"
             />
           </div>
 
@@ -80,14 +79,13 @@ export default function InvestmentCreateForm() {
             <label htmlFor="investorName" className="mb-2 block text-sm font-medium text-gray-900">
               Investor Name
             </label>
-            <input
+            <Input
               id="investorName"
               type="text"
               required
               placeholder="e.g. Partner Capital, Suresh, etc."
               value={investorName}
               onChange={(e) => setInvestorName(e.target.value)}
-              className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 bg-white"
             />
           </div>
 
@@ -96,7 +94,7 @@ export default function InvestmentCreateForm() {
             <label htmlFor="amount" className="mb-2 block text-sm font-medium text-gray-900">
               Amount (₹)
             </label>
-            <input
+            <Input
               id="amount"
               type="number"
               step="any"
@@ -104,7 +102,6 @@ export default function InvestmentCreateForm() {
               placeholder="0.00"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 bg-white"
             />
           </div>
 

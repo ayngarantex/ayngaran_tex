@@ -171,9 +171,9 @@ export const removeFoldingPayment = async (paymentId: number) => {
     }
 };
 
-export const saveFoldingWageRate = async (loomId: number, rate: number) => {
+export const saveFoldingWageRate = async (loomId: number, rate: number, effectiveFrom?: string) => {
     try {
-        await updateFoldingLoomWageRate(loomId, rate);
+        await updateFoldingLoomWageRate(loomId, rate, effectiveFrom);
         return { success: true };
     } catch (err: any) {
         console.error("saveFoldingWageRate Error:", err);

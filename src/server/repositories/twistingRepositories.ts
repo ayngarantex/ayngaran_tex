@@ -1,94 +1,5 @@
 import db from '../config/db';
-
-let schemaEnsured = false;
-
-export const ensureTwistingSchema = async () => {
-    if (schemaEnsured) return;
-
-    await db.query(`
-        CREATE TABLE IF NOT EXISTS twisting_lots (
-            LotId INT AUTO_INCREMENT PRIMARY KEY,
-            SupplierId INT NOT NULL,
-            LotName VARCHAR(100) NOT NULL,
-            YarnCount VARCHAR(100) NULL,
-            Status VARCHAR(20) NOT NULL DEFAULT 'Active',
-            StartDate DATE NULL,
-            EndDate DATE NULL,
-            Note TEXT NULL,
-            CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    `);
-
-    await db.query(`
-        CREATE TABLE IF NOT EXISTS twisting_inward (
-            TwistingId INT AUTO_INCREMENT PRIMARY KEY,
-            SupplierId INT NOT NULL,
-            LotId INT NULL DEFAULT NULL,
-            InwardDate DATE NOT NULL,
-            DcNumber VARCHAR(100) NULL,
-            YarnType VARCHAR(255) NULL,
-            Bags DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
-            Weight DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
-            WastagePercentage DECIMAL(6, 2) NOT NULL DEFAULT 0.00,
-            Note TEXT NULL,
-            CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    `);
-
-    await db.query(`
-        CREATE TABLE IF NOT EXISTS twisting_penalties (
-            PenaltyId INT AUTO_INCREMENT PRIMARY KEY,
-            SupplierId INT NOT NULL,
-            LotId INT NULL DEFAULT NULL,
-            PenaltyDate DATE NOT NULL,
-            ShortageKg DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
-            RatePerKg DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
-            PenaltyAmount DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
-            Note TEXT NULL,
-            CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    `);
-
-    try {
-        const [lotCols]: any = await db.query(`SHOW COLUMNS FROM twisting_inward LIKE 'LotId'`);
-        if (lotCols.length === 0) {
-            await db.query(`ALTER TABLE twisting_inward ADD COLUMN LotId INT NULL DEFAULT NULL`);
-        }
-    } catch (e) { }
-
-    try {
-        const [invLotCols]: any = await db.query(`SHOW COLUMNS FROM invoice LIKE 'TwistingLotId'`);
-        if (invLotCols.length === 0) {
-            await db.query(`ALTER TABLE invoice ADD COLUMN TwistingLotId INT NULL DEFAULT NULL`);
-        }
-    } catch (e) { }
-
-    try {
-        const [bagsCols]: any = await db.query(`SHOW COLUMNS FROM twisting_inward LIKE 'Bags'`);
-        if (bagsCols.length > 0 && String(bagsCols[0].Type || '').toLowerCase().startsWith('int')) {
-            await db.query(`ALTER TABLE twisting_inward MODIFY COLUMN Bags DECIMAL(12, 2) NOT NULL DEFAULT 0.00`);
-        }
-    } catch (e) { }
-
-    try {
-        const [linkedCols]: any = await db.query(`SHOW COLUMNS FROM suppliers LIKE 'LinkedCustomerId'`);
-        if (linkedCols.length === 0) {
-            await db.query(`ALTER TABLE suppliers ADD COLUMN LinkedCustomerId INT NULL DEFAULT NULL`);
-        }
-    } catch (e) { }
-
-    try {
-        const [openingCols]: any = await db.query(`SHOW COLUMNS FROM suppliers LIKE 'TwistingOpeningKg'`);
-        if (openingCols.length === 0) {
-            await db.query(`ALTER TABLE suppliers ADD COLUMN TwistingOpeningKg DECIMAL(12, 2) NOT NULL DEFAULT 0.00`);
-        }
-    } catch (e) { }
-
-    schemaEnsured = true;
-};
-
 export const getTwistingLots = async (supplierId: number | null = null) => {
-    await ensureTwistingSchema();
     let sql = `
         SELECT
             L.LotId,
@@ -116,7 +27,6 @@ export const getTwistingLots = async (supplierId: number | null = null) => {
 };
 
 export const getTwistingLotsByCustomerId = async (customerId: number) => {
-    await ensureTwistingSchema();
     if (!customerId) return [];
     const [rows]: any = await db.query(
         `SELECT
@@ -144,7 +54,6 @@ export const createTwistingLot = async (data: {
     StartDate?: string;
     Note?: string;
 }) => {
-    await ensureTwistingSchema();
     const [result]: any = await db.query(
         `INSERT INTO twisting_lots (SupplierId, LotName, YarnCount, Status, StartDate, Note)
          VALUES (?, ?, ?, 'Active', ?, ?)`,
@@ -173,7 +82,6 @@ export const updateTwistingLotStatus = async (
     status: 'Active' | 'Completed',
     endDate: string | null = null
 ) => {
-    await ensureTwistingSchema();
     await db.query(
         `UPDATE twisting_lots SET Status = ?, EndDate = ? WHERE LotId = ?`,
         [status, status === 'Completed' ? (endDate || new Date().toISOString().split('T')[0]) : null, Number(lotId)]
@@ -185,7 +93,6 @@ export const updateTwistingLot = async (
     lotId: number,
     data: { LotName: string; YarnCount?: string; Note?: string }
 ) => {
-    await ensureTwistingSchema();
     await db.query(
         `UPDATE twisting_lots SET LotName = ?, YarnCount = ?, Note = ? WHERE LotId = ?`,
         [data.LotName.trim(), data.YarnCount?.trim() || null, data.Note?.trim() || null, Number(lotId)]
@@ -194,7 +101,6 @@ export const updateTwistingLot = async (
 };
 
 export const deleteTwistingLot = async (lotId: number) => {
-    await ensureTwistingSchema();
     const [cntRows]: any = await db.query(
         `SELECT COUNT(*) AS cnt FROM twisting_inward WHERE LotId = ?`,
         [Number(lotId)]
@@ -217,7 +123,6 @@ export const getTwistingInwards = async (
     endDate: string | null = null,
     lotId: number | null = null
 ) => {
-    await ensureTwistingSchema();
 
     let sql = `
         SELECT 
@@ -283,7 +188,6 @@ export const getTwistingListSummary = async (
     endDate: string | null = null,
     lotId: number | null = null
 ) => {
-    await ensureTwistingSchema();
 
     const inwards = await getTwistingInwards(search, supplierId, startDate, endDate, lotId);
     const totalReceivedKg = inwards.reduce((sum: number, r: any) => sum + (Number(r.Weight) || 0), 0);
@@ -392,7 +296,6 @@ export const createTwistingInward = async (data: {
     WastagePercentage?: number;
     Note?: string;
 }) => {
-    await ensureTwistingSchema();
 
     const [result]: any = await db.query(
         `INSERT INTO twisting_inward
@@ -427,7 +330,6 @@ export const updateTwistingInward = async (
         Note?: string;
     }
 ) => {
-    await ensureTwistingSchema();
 
     await db.query(
         `UPDATE twisting_inward SET
@@ -458,7 +360,6 @@ export const updateTwistingInward = async (
 };
 
 export const deleteTwistingInward = async (twistingId: number) => {
-    await ensureTwistingSchema();
     const [result]: any = await db.query(
         `DELETE FROM twisting_inward WHERE TwistingId = ?`,
         [Number(twistingId)]
@@ -475,7 +376,6 @@ export const createTwistingPenalty = async (data: {
     PenaltyAmount: number;
     Note?: string;
 }) => {
-    await ensureTwistingSchema();
     const [result]: any = await db.query(
         `INSERT INTO twisting_penalties
          (SupplierId, LotId, PenaltyDate, ShortageKg, RatePerKg, PenaltyAmount, Note)
@@ -494,7 +394,6 @@ export const createTwistingPenalty = async (data: {
 };
 
 export const deleteTwistingPenalty = async (penaltyId: number) => {
-    await ensureTwistingSchema();
     const [result]: any = await db.query(
         `DELETE FROM twisting_penalties WHERE PenaltyId = ?`,
         [Number(penaltyId)]
@@ -503,7 +402,6 @@ export const deleteTwistingPenalty = async (penaltyId: number) => {
 };
 
 export const assignInvoiceToTwistingLot = async (invoiceId: number, lotId: number | null) => {
-    await ensureTwistingSchema();
     await db.query(
         `UPDATE invoice SET TwistingLotId = ? WHERE InvoiceId = ?`,
         [lotId ? Number(lotId) : null, Number(invoiceId)]
@@ -516,7 +414,6 @@ export const updateSupplierTwistingConfig = async (
     linkedCustomerId: number | null,
     twistingOpeningKg: number
 ) => {
-    await ensureTwistingSchema();
     await db.query(
         `UPDATE suppliers SET LinkedCustomerId = ?, TwistingOpeningKg = ? WHERE SupplierId = ?`,
         [linkedCustomerId ? Number(linkedCustomerId) : null, Number(twistingOpeningKg) || 0, Number(supplierId)]
@@ -525,7 +422,6 @@ export const updateSupplierTwistingConfig = async (
 };
 
 export const createAndLinkCustomerForSupplier = async (supplierId: number) => {
-    await ensureTwistingSchema();
     const [supRows]: any = await db.query(`SELECT * FROM suppliers WHERE SupplierId = ?`, [Number(supplierId)]);
     const supplier = supRows[0];
     if (!supplier) {
@@ -564,7 +460,6 @@ export const getTwistingLedger = async (
     endDate: string | null = null,
     lotId: number | null = null
 ) => {
-    await ensureTwistingSchema();
 
     const [supRows]: any = await db.query(
         `SELECT S.*, C.CustomerName AS LinkedCustomerName

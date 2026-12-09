@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { formatCurrency, formatDate, formatDateNew } from '@/app/lib/utils';
 import { downloadBlobFile } from '@/app/lib/download';
-import { Button } from '@/app/ui/button';
+import { Button } from '@/app/ui/common/button';
 import Link from 'next/link';
 import { ArrowDownTrayIcon } from '@heroicons/react/24/outline';
 import { useSearchParams } from 'next/navigation';

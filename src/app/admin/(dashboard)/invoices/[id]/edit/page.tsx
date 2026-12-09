@@ -8,8 +8,6 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     const invoice = await fetchInvoiceById(InvoiceId);
     const customers = await fetchCustomers('', 0, "", "", null);
 
-    console.log("invoice", invoice)
-
     return (
         <main>
             <Form invoice={invoice || {}} customers={customers} />

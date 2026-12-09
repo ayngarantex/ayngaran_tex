@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link';
 import { UserCircleIcon } from '@heroicons/react/24/outline';
-import { Button } from '@/app/ui/button';
+import { Button, Input } from '@/app/ui/common';
 import { useState, useEffect } from 'react';
 import { redirect } from 'next/navigation';
 import { formatDateToLocal, loomsList } from '@/app/lib/utils';
@@ -119,13 +119,12 @@ export default function EditForm({
               </label>
               <div className="relative mt-2 rounded-md">
                 <div className="relative">
-                  <input
+                  <Input
                     type="text"
                     id="count"
                     name="count"
                     readOnly={true}
                     value={selectedLoom?.Count || ""}
-                    className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
                   />
                 </div>
               </div>
@@ -136,12 +135,11 @@ export default function EditForm({
               </label>
               <div className="relative mt-2 rounded-md">
                 <div className="relative">
-                  <input
+                  <Input
                     id="date"
                     name="date"
                     type="date"
                     placeholder="Date"
-                    className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500"
                     value={date}
                     onChange={(e) => {
                       setDate(e.target.value)
@@ -159,7 +157,7 @@ export default function EditForm({
               </label>
               <div className="relative mt-2 rounded-md">
                 <div className="relative">
-                  <input
+                  <Input
                     type="number"
                     id="loaded"
                     name="loaded"
@@ -180,7 +178,7 @@ export default function EditForm({
                 Running Beem
               </label>
               <div className="relative mt-2 rounded-md">
-                <input
+                <Input
                   id="running"
                   name="running"
                   type="number"
@@ -200,7 +198,7 @@ export default function EditForm({
                 Empty Beem
               </label>
               <div className="relative mt-2 rounded-md">
-                <input
+                <Input
                   id="empty"
                   name="empty"
                   type="number"
@@ -220,7 +218,7 @@ export default function EditForm({
                 Return Beem
               </label>
               <div className="relative mt-2 rounded-md">
-                <input
+                <Input
                   id="return"
                   name="return"
                   type="number"

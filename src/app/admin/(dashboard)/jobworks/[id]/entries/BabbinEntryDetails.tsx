@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import { formatDateToLocalNew } from '@/app/lib/utils';
 import { useRouter } from 'next/navigation';
@@ -86,7 +87,7 @@ export default function BabbinEntryDetails({ looms, entry }: { looms: any[], ent
           <div key={index} className="grid grid-cols-1 gap-2 rounded-lg border border-slate-200 p-4 md:grid-cols-12">
             <div className="md:col-span-2">
               <label className="text-xs font-semibold text-slate-500">Date</label>
-              <input
+              <Input
                 type="date"
                 value={entry.date}
                 onChange={(e) => updateRow(index, 'date', e.target.value)}
@@ -133,7 +134,7 @@ export default function BabbinEntryDetails({ looms, entry }: { looms: any[], ent
 
             <div className={`${entry.type === 'Babbin Given' || entry.type === 'Babbin Return' ? 'md:col-span-3' : 'md:col-span-4'}`}>
               <label className="text-xs font-semibold text-slate-500">Details</label>
-              <input
+              <Input
                 type="text"
                 value={entry.details}
                 onChange={(e) => updateRow(index, 'details', e.target.value)}
@@ -145,7 +146,7 @@ export default function BabbinEntryDetails({ looms, entry }: { looms: any[], ent
             {(entry.type === 'Babbin Given' || entry.type === 'Babbin Return') && (
               <div className="md:col-span-1">
                 <label className="text-xs font-semibold text-slate-500">Babbin</label>
-                <input
+                <Input
                   type="number"
                   step="any"
                   value={entry.babbin}
@@ -158,7 +159,7 @@ export default function BabbinEntryDetails({ looms, entry }: { looms: any[], ent
 
             <div className="md:col-span-1">
               <label className="text-xs font-semibold text-slate-500">Weight</label>
-              <input
+              <Input
                 type="number"
                 step="any"
                 value={entry.weight}

@@ -6,7 +6,7 @@ import { deletePurchase, updatePurchasePayments } from '@/app/api/node/purchases
 import { currentDate, formatDateToLocal, formatCurrency } from '@/app/lib/utils';
 import PaymentForm, { PurchasePaymentRow } from './payment-form';
 import SupplierLumpSumPaymentModal from '@/app/ui/suppliers/supplier-lump-sum-payment-modal';
-import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
+import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/common/crud-buttons';
 
 export { SupplierLumpSumPaymentModal };
 

@@ -2,7 +2,7 @@ import { ProductField } from "@/app/lib/definitions";
 import React, { useEffect, useState, useMemo } from "react";
 import { ProductRow } from '@/app/lib/types';
 import { productType } from "@/app/lib/utils";
-import { Button } from "../button";
+import { Button, Input } from '@/app/ui/common';
 import SearchDropdown from "../search-dropdown";
 import { fetchProductsWithCode } from "@/app/api/node/customers";
 
@@ -17,8 +17,6 @@ export default function ProductForm({ customerId, products, invProducts, setInvP
   const [selectedProducts, setSelectedProducts] = useState<ProductRow[]>(
     [{ pId: 0, product: 0, productName: '', quantity: 0, quantityType: "", price: 0, type: 'Folded' }]
   );
-
-  console.log("invProducts", invProducts)
 
   const dropdownProducts = useMemo(() => {
     return (products || []).map((p) => ({
@@ -172,11 +170,10 @@ export default function ProductForm({ customerId, products, invProducts, setInvP
                 {products.find((p: any) => Number(p.Id) === Number(row.product))?.Name === "Custom" && (
                   <div className="w-full md:w-auto flex flex-col">
                     <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Product Name</span>
-                    <input
+                    <Input
                       type="text"
                       value={row.productName || ""}
                       onChange={(e) => handleChange(rowIndex, "productName", e.target.value)}
-                      className="border border-gray-300 p-2 rounded-lg text-sm bg-white w-full"
                       placeholder="Product Name"
                     />
                   </div>
@@ -202,13 +199,12 @@ export default function ProductForm({ customerId, products, invProducts, setInvP
                 {/* Qty Type */}
                 <div className="w-full md:w-20 lg:w-24 flex flex-col">
                   <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Qty Type</span>
-                  <input
+                  <Input
                     type="text"
                     value={row.quantityType || ""}
                     onChange={(e) =>
                       handleChange(rowIndex, "quantityType", e.target.value)
                     }
-                    className="border border-gray-300 p-2 rounded-lg text-sm bg-white w-full"
                     placeholder="Qty Type"
                   />
                 </div>
@@ -216,13 +212,12 @@ export default function ProductForm({ customerId, products, invProducts, setInvP
                 {/* Quantity */}
                 <div className="w-full md:w-20 lg:w-24 flex flex-col">
                   <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Qty</span>
-                  <input
+                  <Input
                     type="text"
                     value={row.quantity || ""}
                     onChange={(e) =>
                       handleChange(rowIndex, "quantity", Number(e.target.value))
                     }
-                    className="border border-gray-300 p-2 rounded-lg text-sm bg-white w-full"
                     placeholder="Qty"
                   />
                 </div>
@@ -230,14 +225,13 @@ export default function ProductForm({ customerId, products, invProducts, setInvP
                 {/* Price */}
                 <div className="w-full md:w-24 lg:w-28 flex flex-col">
                   <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Price</span>
-                  <input
+                  <Input
                     type="number"
                     step="any"
                     value={row.price !== undefined && row.price !== null ? row.price : ""}
                     onChange={(e) =>
                       handleChange(rowIndex, "price", e.target.value === "" ? "" : Number(e.target.value))
                     }
-                    className="border border-gray-300 p-2 rounded-lg text-sm bg-white w-full"
                     placeholder="Price"
                   />
                 </div>

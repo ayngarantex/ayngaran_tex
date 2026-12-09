@@ -64,36 +64,6 @@ export const updateWarp = async (warpData: any) => {
     return "Warp updated successfully";
 };
 
-export const ensureWarpShortageColumn = async () => {
-    try {
-        await db.query(`
-            CREATE TABLE IF NOT EXISTS warp_shortages (
-                ShortageId INT AUTO_INCREMENT PRIMARY KEY,
-                WarpId INT NOT NULL,
-                SizingId INT NOT NULL,
-                LoomId INT NOT NULL,
-                Type VARCHAR(30) NOT NULL DEFAULT 'Shortage',
-                ShortageDate DATE NULL,
-                Shortage DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-                Note VARCHAR(255) NULL,
-                CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )
-        `);
-        const [cols]: any = await db.query(`SHOW COLUMNS FROM sizing_warp_details LIKE 'Shortage'`);
-        if (cols.length === 0) {
-            await db.query(`ALTER TABLE sizing_warp_details ADD COLUMN Shortage DECIMAL(10, 2) NOT NULL DEFAULT 0.00`);
-        }
-        const [dCols]: any = await db.query(`SHOW COLUMNS FROM sizing_warp_details LIKE 'Damage'`);
-        if (dCols.length === 0) {
-            await db.query(`ALTER TABLE sizing_warp_details ADD COLUMN Damage DECIMAL(10, 2) NOT NULL DEFAULT 0.00`);
-        }
-        const [tCols]: any = await db.query(`SHOW COLUMNS FROM warp_shortages LIKE 'Type'`);
-        if (tCols.length === 0) {
-            await db.query(`ALTER TABLE warp_shortages ADD COLUMN Type VARCHAR(30) NOT NULL DEFAULT 'Shortage'`);
-        }
-    } catch (e) { }
-};
-
 export const getWarpSummary = async (
     search: string | null,
     loomId: any,
@@ -101,7 +71,6 @@ export const getWarpSummary = async (
     page: number | null = null,
     limit: number | null = null
 ) => {
-    await ensureWarpShortageColumn();
     let query = `SELECT         
         S.InvoiceDate,
         S.InvoiceNumber,
@@ -119,6 +88,13 @@ export const getWarpSummary = async (
         L.LoomName,
         L.LoomId,
         COALESCE(NULLIF(MAX(SWD.DhotiMeter), 0), MAX(L.DhotiMeter), 0) AS DhotiMeter,
+        CAST(COALESCE(SUM(FLOOR(
+            COALESCE(SWD.Meters, 0) / NULLIF(COALESCE(
+                NULLIF(SWD.DhotiMeter, 0),
+                NULLIF(L.DhotiMeter, 0),
+                CASE WHEN L.LoomId IN (11, 33) THEN 1.89 ELSE 1.93 END
+            ), 0)
+        )), 0) AS SIGNED) AS TotalDhotiesToBeReceived,
         MAX(T.ReceivedWeight) AS ReceivedWeight,
         MAX(T.ReceivedDhoties) AS ReceivedDhoties,
         MAX(T.IsCompleted) AS IsCompleted,
@@ -223,6 +199,7 @@ export const getWarpSummary = async (
         Weight: row.Weight || 0,
         Piece: row.Piece || 0,
         DhotiMeter: Number(row.DhotiMeter) || 0,
+        TotalDhotiesToBeReceived: Number(row.TotalDhotiesToBeReceived) || 0,
     }));
 };
 
@@ -271,7 +248,6 @@ export const getWarpSummaryCount = async (
 };
 
 export const getWarpSummaryById = async (sizingId: any, loomId: any) => {
-    await ensureWarpShortageColumn();
     const sId = Number(sizingId);
     const lId = Number(loomId);
     const escapedSizingStr = String(sizingId || '').replace(/'/g, "''");
@@ -389,7 +365,7 @@ export const updateWarpSummary = async (summaryData: any) => {
     const dcIdsToDelete = existingDcIds.filter((id: string) => !incomingDcIds.includes(id));
     if (dcIdsToDelete.length > 0) {
         await db.query(
-            "DELETE FROM sizing_summary_details WHERE DcId IN (?)" ,
+            "DELETE FROM sizing_summary_details WHERE DcId IN (?)",
             [dcIdsToDelete]
         );
     }
@@ -480,4 +456,4 @@ export const getWarpDetailsBySizingAndLoomRepo = async (sizingId: any, loomId: a
 
     const [rows]: any = await db.query(query);
     return rows || [];
-};
+};

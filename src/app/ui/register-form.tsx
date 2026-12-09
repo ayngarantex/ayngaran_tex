@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Button } from './button';
+import { Button, Input } from '@/app/ui/common';
 import { UserCircleIcon, KeyIcon, DevicePhoneMobileIcon } from '@heroicons/react/24/outline';
 import { statesList } from '@/app/lib/utils';
 
@@ -85,44 +85,28 @@ export default function RegisterForm() {
         )}
 
         <div className="space-y-4">
-          {/* Username */}
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-gray-700 uppercase" htmlFor="username">
-              Username *
-            </label>
-            <div className="relative">
-              <input
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm placeholder:text-gray-400 bg-white"
-                id="username"
-                type="text"
-                placeholder="Enter username"
-                required
-                value={userName}
-                onChange={(e) => setUserName(e.target.value)}
-              />
-              <UserCircleIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-400" />
-            </div>
-          </div>
+          <Input
+            id="username"
+            type="text"
+            label="Username *"
+            placeholder="Enter username"
+            required
+            value={userName}
+            onChange={(e) => setUserName(e.target.value)}
+            icon={<UserCircleIcon className="h-[18px] w-[18px]" />}
+          />
 
-          {/* Password */}
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-gray-700 uppercase" htmlFor="password">
-              Password *
-            </label>
-            <div className="relative">
-              <input
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm placeholder:text-gray-400 bg-white"
-                id="password"
-                type="password"
-                placeholder="Enter secure password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <KeyIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-400" />
-            </div>
-          </div>
+          <Input
+            id="password"
+            type="password"
+            label="Password *"
+            placeholder="Enter secure password"
+            required
+            minLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            icon={<KeyIcon className="h-[18px] w-[18px]" />}
+          />
 
           {/* UserType Select */}
           <div>
@@ -131,7 +115,7 @@ export default function RegisterForm() {
             </label>
             <select
               id="usertype"
-              className="block w-full rounded-md border border-gray-200 py-2 px-3 text-sm bg-white"
+              className="block w-full rounded-md border border-slate-300 h-10 py-2 px-3 text-sm bg-white"
               value={userType}
               onChange={(e) => setUserType(e.target.value)}
             >
@@ -141,23 +125,15 @@ export default function RegisterForm() {
             </select>
           </div>
 
-          {/* Mobile */}
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-gray-700 uppercase" htmlFor="mobile">
-              Mobile Number
-            </label>
-            <div className="relative">
-              <input
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm placeholder:text-gray-400 bg-white"
-                id="mobile"
-                type="text"
-                placeholder="Enter mobile number"
-                value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
-              />
-              <DevicePhoneMobileIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-400" />
-            </div>
-          </div>
+          <Input
+            id="mobile"
+            type="text"
+            label="Mobile Number"
+            placeholder="Enter mobile number"
+            value={mobile}
+            onChange={(e) => setMobile(e.target.value)}
+            icon={<DevicePhoneMobileIcon className="h-[18px] w-[18px]" />}
+          />
 
           {/* State Select */}
           <div>
@@ -210,7 +186,7 @@ export default function RegisterForm() {
           </div>
         </div>
 
-        <Button type="submit" className="mt-6 w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center justify-center" disabled={isSubmitting}>
+        <Button type="submit" loading={isSubmitting} className="mt-6 w-full">
           {isSubmitting ? 'Registering...' : 'Register Account'}
         </Button>
 

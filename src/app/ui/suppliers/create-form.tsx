@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Button } from '@/app/ui/button';
+import { Button, Input } from '@/app/ui/common';
 import { UserCircleIcon } from '@heroicons/react/24/outline';
 import { statesList, supplierTypes } from '@/app/lib/utils';
 import { createSupplier } from '@/app/api/node/supplier';
@@ -63,7 +63,7 @@ export default function Form() {
               Supplier Name
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="name"
                 name="name"
                 type="text"
@@ -72,7 +72,6 @@ export default function Form() {
                   setSupplierName(e.target.value)
                 }}
                 placeholder="Supplier name"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -103,7 +102,7 @@ export default function Form() {
               GST Number
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="gstNumber"
                 name="gstNumber"
                 type="text"
@@ -112,7 +111,6 @@ export default function Form() {
                   setGstNumber(e.target.value)
                 }}
                 placeholder="GST Number"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -123,7 +121,7 @@ export default function Form() {
               Account Number
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="account number"
                 name="account number"
                 type="text"
@@ -132,7 +130,6 @@ export default function Form() {
                   setAccountNumber(e.target.value)
                 }}
                 placeholder="account number"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -141,7 +138,7 @@ export default function Form() {
               Bank
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="bank"
                 name="bank"
                 type="text"
@@ -150,7 +147,6 @@ export default function Form() {
                   setBank(e.target.value)
                 }}
                 placeholder="Bank"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -159,7 +155,7 @@ export default function Form() {
               IFSC Code
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="ifsc"
                 name="ifsc"
                 type="text"
@@ -168,7 +164,6 @@ export default function Form() {
                   setIFSCode(e.target.value)
                 }}
                 placeholder="IFSC Code"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -236,7 +231,7 @@ export default function Form() {
               Mobile
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="mobile"
                 name="mobile"
                 type="text"
@@ -245,7 +240,6 @@ export default function Form() {
                   setMobile(e.target.value)
                 }}
                 placeholder="Mobile number"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -254,7 +248,7 @@ export default function Form() {
               Phone
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="phone"
                 name="phone"
                 type="text"
@@ -263,7 +257,6 @@ export default function Form() {
                   setPhone(e.target.value)
                 }}
                 placeholder="Phone number"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -274,7 +267,7 @@ export default function Form() {
               Agent
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="agent"
                 name="agent"
                 type="text"
@@ -283,7 +276,6 @@ export default function Form() {
                   setAgent(e.target.value)
                 }}
                 placeholder="Agent"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>

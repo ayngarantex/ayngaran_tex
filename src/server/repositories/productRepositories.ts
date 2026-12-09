@@ -155,12 +155,6 @@ export const updateProduct = async (
     washcare: string | null = null
 ) => {
     // Safely check if OpeningBalance column exists in loom_details
-    try {
-        const [cols]: any = await db.query(`SHOW COLUMNS FROM products LIKE 'Price'`);
-        if (cols.length === 0) {
-            await db.query(`ALTER TABLE products ADD COLUMN Price DECIMAL(12,2) NOT NULL DEFAULT 0.00`);
-        }
-    } catch (e) { }
     const [result]: any = await db.query(
         "UPDATE products SET Name=?, Price=?, Type=?, HSNCode=?, Image=?, Tags=?, Description=?, Details=?, Size=?, Composition=?, WashCare=? WHERE Id=?",
         [name, price, type, hsncode, image, tags, description, details, size, composition, washcare, id]

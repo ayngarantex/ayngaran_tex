@@ -1,6 +1,8 @@
 // app/ui/expenses/expenses-container.tsx
 'use client';
 
+import { Input } from '@/app/ui/common/input';
+
 import { useState, useEffect } from 'react';
 import { CreateExpenses } from '@/app/ui/expenses/buttons';
 import Table from '@/app/ui/expenses/table';
@@ -312,7 +314,7 @@ export default function ExpensesContainer() {
                 <div className="space-y-3.5">
                   <div className="flex justify-between items-center gap-4">
                     <label className="text-sm font-semibold text-gray-600 w-full">Prakash Indusind</label>
-                    <input
+                    <Input wrapperClassName="w-auto"
                       type="number"
                       min="0"
                       value={indusind || ''}
@@ -324,7 +326,7 @@ export default function ExpensesContainer() {
 
                   <div className="flex justify-between items-center gap-4">
                     <label className="text-sm font-semibold text-gray-600 w-full">HDFC Bank</label>
-                    <input
+                    <Input wrapperClassName="w-auto"
                       type="number"
                       min="0"
                       value={hdfc || ''}
@@ -336,7 +338,7 @@ export default function ExpensesContainer() {
 
                   <div className="flex justify-between items-center gap-4">
                     <label className="text-sm font-semibold text-gray-600 w-full">Canara Bank</label>
-                    <input
+                    <Input wrapperClassName="w-auto"
                       type="number"
                       min="0"
                       value={canarabank || ''}
@@ -356,7 +358,7 @@ export default function ExpensesContainer() {
 
                   <div className="flex justify-between items-center gap-4">
                     <label className="text-sm font-semibold text-gray-600 w-full">Govinth</label>
-                    <input
+                    <Input wrapperClassName="w-auto"
                       type="number"
                       min="0"
                       value={govinth || ''}
@@ -368,7 +370,7 @@ export default function ExpensesContainer() {
 
                   <div className="flex justify-between items-center gap-4">
                     <label className="text-sm font-semibold text-gray-600 w-full">Checks in Hand</label>
-                    <input
+                    <Input wrapperClassName="w-auto"
                       type="number"
                       min="0"
                       value={check || ''}
@@ -386,7 +388,7 @@ export default function ExpensesContainer() {
                 <div className="space-y-4">
                   <div className="grid grid-cols-3 gap-3 items-center">
                     <span className="text-sm font-bold text-gray-600 text-right">₹ 500</span>
-                    <input
+                    <Input
                       type="number"
                       min="0"
                       value={denom500 || ''}
@@ -401,7 +403,7 @@ export default function ExpensesContainer() {
 
                   <div className="grid grid-cols-3 gap-3 items-center">
                     <span className="text-sm font-bold text-gray-600 text-right">₹ 200</span>
-                    <input
+                    <Input
                       type="number"
                       min="0"
                       value={denom200 || ''}
@@ -416,7 +418,7 @@ export default function ExpensesContainer() {
 
                   <div className="grid grid-cols-3 gap-3 items-center">
                     <span className="text-sm font-bold text-gray-600 text-right">₹ 100</span>
-                    <input
+                    <Input
                       type="number"
                       min="0"
                       value={denom100 || ''}
@@ -431,7 +433,7 @@ export default function ExpensesContainer() {
 
                   <div className="grid grid-cols-3 gap-3 items-center">
                     <span className="text-sm font-bold text-gray-600 text-right">₹ 50</span>
-                    <input
+                    <Input
                       type="number"
                       min="0"
                       value={denom50 || ''}
@@ -446,7 +448,7 @@ export default function ExpensesContainer() {
 
                   <div className="grid grid-cols-3 gap-3 items-center">
                     <span className="text-sm font-bold text-gray-600 text-right">₹ 20</span>
-                    <input
+                    <Input
                       type="number"
                       min="0"
                       value={denom20 || ''}
@@ -461,7 +463,7 @@ export default function ExpensesContainer() {
 
                   <div className="grid grid-cols-3 gap-3 items-center">
                     <span className="text-sm font-bold text-gray-600 text-right">₹ 10</span>
-                    <input
+                    <Input
                       type="number"
                       min="0"
                       value={denom10 || ''}

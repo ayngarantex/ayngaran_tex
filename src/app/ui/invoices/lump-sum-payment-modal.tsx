@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import { useMemo, useState, useEffect } from 'react';
 import { fetchUnpaidInvoices, processLumpSumPayment } from '@/app/api/node/invoice';
@@ -276,11 +277,10 @@ export default function LumpSumPaymentModal({
                         Customer <span className="text-red-500">*</span>
                       </label>
                       {initialCustomerId && customerName ? (
-                        <input
+                        <Input
                           type="text"
                           readOnly
                           value={customerName}
-                          className="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-slate-100 font-semibold text-slate-800"
                         />
                       ) : (
                         <SearchDropdown
@@ -444,13 +444,12 @@ export default function LumpSumPaymentModal({
                       <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
                         Total Lump-Sum Amount (₹) <span className="text-red-500">*</span>
                       </label>
-                      <input
+                      <Input
                         type="number"
                         step="any"
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
                         placeholder="e.g. 230000"
-                        className="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-white font-bold text-emerald-800 text-base"
                         required
                       />
                     </div>
@@ -458,11 +457,10 @@ export default function LumpSumPaymentModal({
                       <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
                         Payment Date <span className="text-red-500">*</span>
                       </label>
-                      <input
+                      <Input
                         type="date"
                         value={paymentDate}
                         onChange={(e) => setPaymentDate(e.target.value)}
-                        className="w-full border border-slate-300 p-2.5 rounded-xl text-sm bg-white font-medium"
                         required
                       />
                     </div>

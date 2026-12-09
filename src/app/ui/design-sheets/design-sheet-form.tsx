@@ -1,5 +1,7 @@
 "use client";
 
+import { Input } from '@/app/ui/common/input';
+
 import React, { useState, useId } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -340,13 +342,12 @@ export default function DesignSheetForm({
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
               Design Number <span className="text-red-500">*</span>
             </label>
-            <input
+            <Input
               type="text"
               required
               value={designNumber}
               onChange={(e) => setDesignNumber(e.target.value)}
               placeholder="e.g. DS-001"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
           </div>
 
@@ -355,13 +356,12 @@ export default function DesignSheetForm({
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
               Design Name (Tamil & English) <span className="text-red-500">*</span>
             </label>
-            <input
+            <Input
               type="text"
               required
               value={designName}
               onChange={(e) => setDesignName(e.target.value)}
               placeholder="e.g. கருப்பு சலவை பார்டர் வேட்டி (54&quot; Dhoti)"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
           </div>
 
@@ -371,7 +371,7 @@ export default function DesignSheetForm({
               Item Width (உருப்படி அகலம்)
             </label>
             <div className="flex items-center gap-2">
-              <input
+              <Input
                 type="text"
                 value={itemWidth}
                 onChange={(e) => setItemWidth(e.target.value)}
@@ -401,12 +401,11 @@ export default function DesignSheetForm({
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
               Sizing Master Instructions / Notes (Optional)
             </label>
-            <input
+            <Input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Set creel according to bracket grouping. Maintain tension on border white sets."
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
           </div>
         </div>
@@ -526,12 +525,11 @@ export default function DesignSheetForm({
                   {/* Color Selection */}
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <input
+                      <Input
                         type="text"
                         value={row.color}
                         onChange={(e) => updateRow(index, { color: e.target.value })}
                         placeholder="Color / Pattern"
-                        className="w-full sm:w-48 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-blue-500 focus:outline-none"
                       />
                       {/* Color shortcuts */}
                       <div className="hidden sm:flex flex-wrap gap-1">
@@ -556,7 +554,7 @@ export default function DesignSheetForm({
                   <div className="w-32 flex-shrink-0">
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs text-slate-500 font-medium">Ends:</span>
-                      <input
+                      <Input
                         type="number"
                         min="1"
                         value={row.value || ''}
@@ -583,7 +581,7 @@ export default function DesignSheetForm({
                       <div className="flex items-center gap-2 flex-wrap">
                         <div className="flex items-center gap-1">
                           <span className="text-xs font-bold text-amber-900">×</span>
-                          <input
+                          <Input
                             type="number"
                             min="1"
                             value={row.groupRepeat || ''}
@@ -595,7 +593,7 @@ export default function DesignSheetForm({
                           <span className="text-xs text-amber-900 font-medium">sets</span>
                         </div>
 
-                        <input
+                        <Input
                           type="text"
                           value={row.groupDescription || ''}
                           onChange={(e) => updateRow(index, { groupDescription: e.target.value })}

@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { Button } from '@/app/ui/button';
+import { Button, Input } from '@/app/ui/common';
 import { UserCircleIcon } from '@heroicons/react/24/outline';
 import { statesList } from '@/app/lib/utils';
 import { updateCustomer } from '@/app/api/node/customers';
@@ -76,7 +76,7 @@ export default function EditForm({
               Customer Name
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="name"
                 name="name"
                 type="text"
@@ -85,7 +85,6 @@ export default function EditForm({
                   setCustomerName(e.target.value)
                 }}
                 placeholder="Customer name"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -94,7 +93,7 @@ export default function EditForm({
               GST Number
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="gstNumber"
                 name="gstNumber"
                 type="text"
@@ -103,7 +102,6 @@ export default function EditForm({
                   setGstNumber(e.target.value)
                 }}
                 placeholder="GST Number"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -193,7 +191,7 @@ export default function EditForm({
               Mobile
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="mobile"
                 name="mobile"
                 type="text"
@@ -202,7 +200,6 @@ export default function EditForm({
                   setMobile(e.target.value)
                 }}
                 placeholder="Mobile number"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -211,7 +208,7 @@ export default function EditForm({
               Phone
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="phone"
                 name="phone"
                 type="text"
@@ -220,7 +217,6 @@ export default function EditForm({
                   setPhone(e.target.value)
                 }}
                 placeholder="Phone number"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -231,7 +227,7 @@ export default function EditForm({
               Agent
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="agent"
                 name="agent"
                 type="text"
@@ -240,7 +236,6 @@ export default function EditForm({
                   setAgent(e.target.value)
                 }}
                 placeholder="Agent"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>

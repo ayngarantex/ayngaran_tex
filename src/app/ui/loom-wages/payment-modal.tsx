@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import React, { useState } from 'react';
 import { XMarkIcon, CurrencyRupeeIcon, CalendarIcon, DocumentTextIcon, CreditCardIcon } from '@heroicons/react/24/outline';
@@ -131,12 +132,11 @@ export default function PaymentModal({ isOpen, onClose, record, onSuccess }: Pay
                             <CalendarIcon className="h-4 w-4 text-slate-400" />
                             Payment Date <span className="text-red-500">*</span>
                         </label>
-                        <input
+                        <Input
                             type="date"
                             value={paymentDate}
                             onChange={(e) => setPaymentDate(e.target.value)}
                             required
-                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
                         />
                     </div>
 
@@ -146,14 +146,13 @@ export default function PaymentModal({ isOpen, onClose, record, onSuccess }: Pay
                             <CurrencyRupeeIcon className="h-4 w-4 text-slate-400" />
                             Amount (₹) <span className="text-red-500">*</span>
                         </label>
-                        <input
+                        <Input
                             type="number"
                             step="0.01"
                             placeholder="Enter payment amount (e.g. 2500)"
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
                             required
-                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
                         />
                     </div>
 

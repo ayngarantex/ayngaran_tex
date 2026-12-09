@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import React, { useState, useEffect } from 'react';
 import { XMarkIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
@@ -156,12 +157,11 @@ export default function TwistingPenaltyModal({
                             <label className="block text-xs font-semibold text-slate-700 mb-1">
                                 Penalty Date <span className="text-red-500">*</span>
                             </label>
-                            <input
+                            <Input
                                 type="date"
                                 value={penaltyDate}
                                 onChange={(e) => setPenaltyDate(e.target.value)}
                                 required
-                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium outline-none focus:border-red-500"
                             />
                         </div>
 
@@ -169,7 +169,7 @@ export default function TwistingPenaltyModal({
                             <label className="block text-xs font-semibold text-slate-700 mb-1">
                                 Shortage Weight (Kg)
                             </label>
-                            <input
+                            <Input
                                 type="number"
                                 step="0.01"
                                 min="0"
@@ -179,7 +179,6 @@ export default function TwistingPenaltyModal({
                                     setShortageKg(e.target.value);
                                     recalcAmount(e.target.value, ratePerKg);
                                 }}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium outline-none focus:border-red-500"
                             />
                         </div>
 
@@ -187,7 +186,7 @@ export default function TwistingPenaltyModal({
                             <label className="block text-xs font-semibold text-slate-700 mb-1">
                                 Rate / Kg (₹, Optional)
                             </label>
-                            <input
+                            <Input
                                 type="number"
                                 step="0.01"
                                 min="0"
@@ -197,7 +196,6 @@ export default function TwistingPenaltyModal({
                                     setRatePerKg(e.target.value);
                                     recalcAmount(shortageKg, e.target.value);
                                 }}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium outline-none focus:border-red-500"
                             />
                         </div>
 
@@ -205,7 +203,7 @@ export default function TwistingPenaltyModal({
                             <label className="block text-xs font-semibold text-slate-700 mb-1">
                                 Penalty Amount (₹) <span className="text-red-500">*</span>
                             </label>
-                            <input
+                            <Input
                                 type="number"
                                 step="0.01"
                                 min="0.01"
@@ -213,7 +211,6 @@ export default function TwistingPenaltyModal({
                                 value={penaltyAmount}
                                 onChange={(e) => setPenaltyAmount(e.target.value)}
                                 required
-                                className="w-full rounded-lg border border-red-300 bg-red-50/40 px-3 py-2 text-sm font-bold text-red-900 outline-none focus:border-red-500"
                             />
                         </div>
                     </div>
@@ -222,12 +219,11 @@ export default function TwistingPenaltyModal({
                         <label className="block text-xs font-semibold text-slate-700 mb-1">
                             Note
                         </label>
-                        <input
+                        <Input
                             type="text"
                             value={note}
                             onChange={(e) => setNote(e.target.value)}
                             placeholder="Shortage penalty details"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-red-500"
                         />
                     </div>
 

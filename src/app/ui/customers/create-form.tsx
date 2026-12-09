@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { Button } from '@/app/ui/button';
+import { Button, Input } from '@/app/ui/common';
 import { UserCircleIcon } from '@heroicons/react/24/outline';
 import { statesList } from '@/app/lib/utils';
 import { createCustomer } from '@/app/api/node/customers';
@@ -53,45 +53,29 @@ export default function Form() {
 
   return (
     <form>
-      <div className="rounded-md bg-blue-50 p-4 md:p-6">
+      <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm p-4 md:p-6">
         {/* Customer Select */}
         <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
-          <div className="mb-4 w-full">
-            <label htmlFor="name" className="mb-2 block text-sm font-medium">
-              Customer Name
-            </label>
-            <div className="relative mt-2 rounded-md">
-              <input
-                id="name"
-                name="name"
-                type="text"
-                value={customerName}
-                onChange={(e) => {
-                  setCustomerName(e.target.value)
-                }}
-                placeholder="Customer name"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
-              />
-            </div>
-          </div>
-          <div className="mb-4 w-full">
-            <label htmlFor="gstNumber" className="mb-2 block text-sm font-medium">
-              GST Number
-            </label>
-            <div className="relative mt-2 rounded-md">
-              <input
-                id="gstNumber"
-                name="gstNumber"
-                type="text"
-                value={gstNumber}
-                onChange={(e) => {
-                  setGstNumber(e.target.value)
-                }}
-                placeholder="GST Number"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
-              />
-            </div>
-          </div>
+          <Input
+            wrapperClassName="mb-4"
+            id="name"
+            name="name"
+            type="text"
+            label="Customer Name"
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+            placeholder="Customer name"
+          />
+          <Input
+            wrapperClassName="mb-4"
+            id="gstNumber"
+            name="gstNumber"
+            type="text"
+            label="GST Number"
+            value={gstNumber}
+            onChange={(e) => setGstNumber(e.target.value)}
+            placeholder="GST Number"
+          />
         </div>
 
         <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
@@ -172,62 +156,38 @@ export default function Form() {
         </div>
 
         <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
-          <div className="mb-4 w-full">
-            <label htmlFor="mobile" className="mb-2 block text-sm font-medium">
-              Mobile
-            </label>
-            <div className="relative mt-2 rounded-md">
-              <input
-                id="mobile"
-                name="mobile"
-                type="text"
-                value={mobile}
-                onChange={(e) => {
-                  setMobile(e.target.value)
-                }}
-                placeholder="Mobile number"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
-              />
-            </div>
-          </div>
-          <div className="mb-4 w-full">
-            <label htmlFor="phone" className="mb-2 block text-sm font-medium">
-              Phone
-            </label>
-            <div className="relative mt-2 rounded-md">
-              <input
-                id="phone"
-                name="phone"
-                type="text"
-                value={phone}
-                onChange={(e) => {
-                  setPhone(e.target.value)
-                }}
-                placeholder="Phone number"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
-              />
-            </div>
-          </div>
+          <Input
+            wrapperClassName="mb-4"
+            id="mobile"
+            name="mobile"
+            type="text"
+            label="Mobile"
+            value={mobile}
+            onChange={(e) => setMobile(e.target.value)}
+            placeholder="Mobile number"
+          />
+          <Input
+            wrapperClassName="mb-4"
+            id="phone"
+            name="phone"
+            type="text"
+            label="Phone"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="Phone number"
+          />
         </div>
         <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
-          <div className="mb-4 w-full">
-            <label htmlFor="agent" className="mb-2 block text-sm font-medium">
-              Agent
-            </label>
-            <div className="relative mt-2 rounded-md">
-              <input
-                id="agent"
-                name="agent"
-                type="text"
-                value={agent}
-                onChange={(e) => {
-                  setAgent(e.target.value)
-                }}
-                placeholder="Agent"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
-              />
-            </div>
-          </div>
+          <Input
+            wrapperClassName="mb-4"
+            id="agent"
+            name="agent"
+            type="text"
+            label="Agent"
+            value={agent}
+            onChange={(e) => setAgent(e.target.value)}
+            placeholder="Agent"
+          />
         </div>
       </div>
       <div className="mt-6 flex justify-end gap-4">

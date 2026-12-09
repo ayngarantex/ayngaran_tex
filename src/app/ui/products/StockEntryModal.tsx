@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -222,13 +223,12 @@ export default function StockEntryModal({
                 >
                   Entry Date <span className="text-red-500">*</span>
                 </label>
-                <input
+                <Input
                   id={`stock-entryDate-${mode}-${product.Id}-${entry?.Id || 'new'}`}
                   type="date"
                   value={entryDate}
                   onChange={(e) => setEntryDate(e.target.value)}
                   required
-                  className="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-medium text-slate-800"
                 />
               </div>
 
@@ -239,7 +239,7 @@ export default function StockEntryModal({
                 >
                   Quantity (pcs) <span className="text-red-500">*</span>
                 </label>
-                <input
+                <Input
                   id={`stock-quantity-${mode}-${product.Id}-${entry?.Id || 'new'}`}
                   type="number"
                   value={quantity}
@@ -249,7 +249,6 @@ export default function StockEntryModal({
                   }}
                   required
                   placeholder="e.g. 50 (or -5 to deduct)"
-                  className="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-bold text-slate-900"
                 />
                 <p className="text-[11px] text-slate-400 mt-1">
                   Use positive numbers to add stock, negative numbers to remove stock.

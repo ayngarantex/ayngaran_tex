@@ -1,3 +1,4 @@
+import { Input } from '@/app/ui/common/input';
 // "use client";
 
 // import { useEffect, useState } from "react";
@@ -36,10 +37,10 @@
 //     <div>
 //       <div className="flex items-center gap-4 mb-4">
 //         <div className="w-full">
-//           <input
+//           <Input
 //             type="text"
 //             placeholder={'Search Invoice'}
-//             className="peer block w-full rounded-md border border-gray-200 py-[9px] pl-10 text-sm outline-2 placeholder:text-gray-500"
+//
 //             onChange={(e) => setQuery(e.target.value)}
 //           />
 //         </div>

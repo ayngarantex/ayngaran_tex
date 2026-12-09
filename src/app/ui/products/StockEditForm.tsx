@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Button } from '@/app/ui/button';
+import { Button, Input } from '@/app/ui/common';
 import { updateStockEntry } from '@/app/api/node/stock';
 import { formatDateToLocalNew } from '@/app/lib/utils';
 
@@ -94,13 +94,12 @@ export default function StockEditForm({ product, entry }: StockEditFormProps) {
             <label htmlFor="entryDate" className="block text-sm font-semibold text-gray-700">
               Entry Date <span className="text-red-500">*</span>
             </label>
-            <input
+            <Input
               id="entryDate"
               type="date"
               value={entryDate}
               onChange={(e) => setEntryDate(e.target.value)}
               required
-              className="mt-2 block w-full rounded-md border border-gray-300 py-2.5 px-4 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
             />
           </div>
 
@@ -108,7 +107,7 @@ export default function StockEditForm({ product, entry }: StockEditFormProps) {
             <label htmlFor="quantity" className="block text-sm font-semibold text-gray-700">
               Quantity <span className="text-red-500">*</span>
             </label>
-            <input
+            <Input
               id="quantity"
               type="number"
               value={quantity}
@@ -118,7 +117,6 @@ export default function StockEditForm({ product, entry }: StockEditFormProps) {
               }}
               required
               placeholder="e.g. 50 (or -5 if removing stock)"
-              className="mt-2 block w-full rounded-md border border-gray-300 py-2.5 px-4 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
             />
             <p className="text-xs text-gray-400 mt-1">Use positive numbers to add stock, and negative numbers to remove stock.</p>
           </div>

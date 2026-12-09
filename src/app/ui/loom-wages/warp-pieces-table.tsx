@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import React, { useState } from 'react';
 import {
@@ -80,7 +81,7 @@ export default function WarpPiecesTable({
                                     {isEditingWarp ? (
                                         <div className="flex items-center justify-end gap-1">
                                             <span>₹</span>
-                                            <input
+                                            <Input wrapperClassName="w-auto"
                                                 type="number"
                                                 step="0.1"
                                                 value={tempWarpRate}
