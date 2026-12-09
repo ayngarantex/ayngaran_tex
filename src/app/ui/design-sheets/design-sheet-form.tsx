@@ -1,5 +1,6 @@
-import { Input } from '@/app/ui/common/input';
 "use client";
+
+import { Input } from '@/app/ui/common/input';
 
 import React, { useState, useId } from 'react';
 import { useRouter } from 'next/navigation';

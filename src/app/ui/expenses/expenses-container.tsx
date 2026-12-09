@@ -1,6 +1,7 @@
-import { Input } from '@/app/ui/common/input';
 // app/ui/expenses/expenses-container.tsx
 'use client';
+
+import { Input } from '@/app/ui/common/input';
 
 import { useState, useEffect } from 'react';
 import { CreateExpenses } from '@/app/ui/expenses/buttons';
