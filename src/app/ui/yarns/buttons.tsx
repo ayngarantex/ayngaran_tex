@@ -6,7 +6,7 @@ import { deleteYarn, updateYarnPayments } from '@/app/api/node/yarns';
 import PaymentForm from '@/app/ui/yarns/payment-form';
 import { PaymentRow } from '@/app/lib/types';
 import { formatDateToLocal } from '@/app/lib/utils';
-import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
+import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/common/crud-buttons';
 
 export function CreateYarn() {
   return <CreateButton href="/admin/yarns/create" label="Add Yarn" />;

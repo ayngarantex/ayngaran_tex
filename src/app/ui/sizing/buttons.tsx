@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from 'next/navigation';
 import { deleteSizing } from '@/app/api/node/sizing';
-import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
+import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/common/crud-buttons';
 
 export function CreateSizing() {
   return <CreateButton href="/admin/sizing/create" label="Create Sizing" />;

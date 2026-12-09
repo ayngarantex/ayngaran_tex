@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import React, { useState } from "react";
@@ -88,12 +89,11 @@ export default function LoomEntriesList({ entries, loom }: { entries: any[], loo
 
             {/* Search Input */}
             <div className="mb-6">
-                <input
+                <Input
                     type="text"
                     placeholder="Search by Type, Date, or Details..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full max-w-md rounded-md border border-slate-200 px-4 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-slate-50"
                 />
             </div>
 

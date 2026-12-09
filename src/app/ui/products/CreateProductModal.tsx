@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -131,13 +132,12 @@ export default function CreateProductModal() {
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                     Product Name <span className="text-red-500">*</span>
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={productName}
                     onChange={(e) => setProductName(e.target.value)}
                     required
                     placeholder="Enter product name"
-                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-medium text-slate-800"
                   />
                 </div>
 
@@ -145,13 +145,12 @@ export default function CreateProductModal() {
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                     Product Price <span className="text-red-500">*</span>
                   </label>
-                  <input
+                  <Input
                     type="number"
                     value={productPrice}
                     onChange={(e) => setProductPrice(e.target.value)}
                     required
                     placeholder="Enter product price"
-                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-medium text-slate-800"
                   />
                 </div>
               </div>
@@ -161,24 +160,22 @@ export default function CreateProductModal() {
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                     Product Type / Material
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={productType}
                     onChange={(e) => setProductType(e.target.value)}
                     placeholder="e.g. Pure Cotton Woven"
-                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-800"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                     HSN Code
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={hsnCode}
                     onChange={(e) => setHsnCode(e.target.value)}
                     placeholder="e.g. 5208"
-                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-800"
                   />
                 </div>
               </div>
@@ -188,24 +185,22 @@ export default function CreateProductModal() {
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                     Size / Width Specification
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={size}
                     onChange={(e) => setSize(e.target.value)}
                     placeholder="e.g. 44 Inch Width"
-                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-800"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                     Composition
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={composition}
                     onChange={(e) => setComposition(e.target.value)}
                     placeholder="e.g. 100% Cotton"
-                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-800"
                   />
                 </div>
               </div>
@@ -215,12 +210,11 @@ export default function CreateProductModal() {
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                     Tags (Comma separated)
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={tags}
                     onChange={(e) => setTags(e.target.value)}
                     placeholder="e.g. new, cotton, premium"
-                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-800"
                   />
                 </div>
               </div>

@@ -1,6 +1,8 @@
 'use client';
 
 import { createContext, useContext, useTransition, useState, ReactNode, useCallback } from 'react';
+import Image from 'next/image';
+import AyngaranLogo from '@/app/ui/ayngaran-logo.jpeg';
 
 interface LoadingContextType {
   isLoading: boolean;
@@ -53,11 +55,28 @@ export function LoadingProvider({ children }: { children: ReactNode }) {
           </div>
 
           {/* Floating Processing Toast Badge (Very clear on Mobile screens) */}
-          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 sm:bottom-auto sm:top-5 sm:right-6 sm:left-auto sm:translate-x-0 z-[99999] flex items-center gap-2.5 px-4 py-2 bg-gray-900/90 text-white text-xs font-semibold rounded-full shadow-2xl border border-gray-700/80 backdrop-blur-md pointer-events-none transition-all duration-200 animate-in fade-in">
-            <svg className="animate-spin h-3.5 w-3.5 text-blue-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
+          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 sm:bottom-auto sm:top-5 sm:right-6 sm:left-auto sm:translate-x-0 z-[99999] flex items-center gap-2.5 px-4 py-2 bg-white/95 text-slate-800 text-xs font-semibold rounded-full shadow-xl border border-slate-200 backdrop-blur-md pointer-events-none transition-all duration-200 animate-in fade-in">
+            <div className="relative h-5 w-7 shrink-0 overflow-hidden">
+              <Image
+                src={AyngaranLogo}
+                alt="Ayngaran Tex"
+                fill
+                className="object-contain opacity-25 mix-blend-multiply"
+                unoptimized
+              />
+              <div
+                className="absolute inset-0"
+                style={{ animation: 'loading-bar-smooth 1.2s infinite ease-in-out' }}
+              >
+                <Image
+                  src={AyngaranLogo}
+                  alt="Ayngaran Tex"
+                  fill
+                  className="object-contain mix-blend-multiply"
+                  unoptimized
+                />
+              </div>
+            </div>
             <span>Processing...</span>
           </div>
         </>

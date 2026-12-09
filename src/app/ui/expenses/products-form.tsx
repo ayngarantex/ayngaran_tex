@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ExpensesRow } from '@/app/lib/types';
 import { formatDateToLocal, expenseTypeOptions } from "@/app/lib/utils";
-import { Button } from "../button";
+import { Button, Input } from '@/app/ui/common';
 import SearchDropdown from '../search-dropdown';
 
 interface ProductsProps {
@@ -88,7 +88,7 @@ export default function ProductForm({ invProducts, setInvProducts, edit = false 
           >
             <p className="w-16">{rowIndex + 1}</p>
             {/* date */}
-            <input
+            <Input
               type="date"
               value={row.date || ""}
               onChange={(e) =>
@@ -99,7 +99,7 @@ export default function ProductForm({ invProducts, setInvProducts, edit = false 
             />
 
             {/* Quantity */}
-            <input
+            <Input wrapperClassName="w-auto"
               type="text"
               value={row.reason || ""}
               onChange={(e) =>
@@ -124,7 +124,7 @@ export default function ProductForm({ invProducts, setInvProducts, edit = false 
             </div>
 
             {row.type === "Others" && (
-              <input
+              <Input wrapperClassName="w-auto"
                 type="text"
                 value={row.otherType || ""}
                 onChange={(e) =>
@@ -135,7 +135,7 @@ export default function ProductForm({ invProducts, setInvProducts, edit = false 
               />
             )}
 
-            {/* <input
+            {/* <Input wrapperClassName="w-auto"
               type="text"
               value={row.paidBy || ""}
               onChange={(e) =>

@@ -1,7 +1,7 @@
 "use client";
 import { deleteProduct } from '@/app/api/node/product';
 import { redirect } from 'next/navigation';
-import { DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
+import { DeleteIconButton, EditIconButton } from '@/app/ui/common/crud-buttons';
 
 import CreateProductModal from '@/app/ui/products/CreateProductModal';
 

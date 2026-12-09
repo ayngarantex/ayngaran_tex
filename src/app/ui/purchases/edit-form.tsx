@@ -1,7 +1,7 @@
 'use client'
 import { SupplierField } from '@/app/lib/definitions';
 import Link from 'next/link';
-import { Button } from '@/app/ui/button';
+import { Button, Input } from '@/app/ui/common';
 import { useEffect, useState, useMemo } from 'react';
 import ProductForm, { PurchaseProductRow } from './products-form';
 import PaymentForm, { PurchasePaymentRow } from './payment-form';
@@ -229,14 +229,13 @@ export default function EditForm({
               GST Number
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="gstNumber"
                 name="gstNumber"
                 type="text"
                 value={selectedSupplier?.GstNumber || ''}
                 readOnly
                 placeholder="GST Number will appear here"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -250,13 +249,12 @@ export default function EditForm({
             </label>
             <div className="relative mt-2 rounded-md">
               <div className="relative">
-                <input
+                <Input
                   id="invoice"
                   name="invoice"
                   type="text"
                   placeholder="Enter Invoice"
                   value={invoiceNumber}
-                  className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 uppercase bg-white"
                   onChange={(e) => {
                     setInvoiceNumber(e.target.value)
                   }}
@@ -271,12 +269,11 @@ export default function EditForm({
             </label>
             <div className="relative mt-2 rounded-md">
               <div className="relative">
-                <input
+                <Input
                   id="invoiceDate"
                   name="invoiceDate"
                   type="date"
                   placeholder="Date"
-                  className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-white"
                   value={invoiceDate}
                   onChange={(e) => {
                     setInvoiceDate(e.target.value)
@@ -300,14 +297,13 @@ export default function EditForm({
             </label>
             <div className="relative mt-2 rounded-md">
               <div className="relative">
-                <input
+                <Input
                   id="beforeTax"
                   name="beforeTax"
                   type="text"
                   disabled
                   placeholder="Before Tax Amount"
                   value={(beforeTax || 0).toFixed(2)}
-                  className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-base outline-2 placeholder:text-gray-500 bg-blue-100"
                 />
               </div>
             </div>
@@ -367,7 +363,7 @@ export default function EditForm({
                       </label>
                       <div className="relative mt-2 rounded-md">
                         <div className="relative">
-                          <input
+                          <Input
                             id="taxPercentage"
                             name="taxPercentage"
                             type="text"
@@ -376,7 +372,6 @@ export default function EditForm({
                             onChange={(e) => {
                               setTaxPercentage(Number(e.target.value))
                             }}
-                            className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-white"
                           />
                         </div>
                       </div>
@@ -389,13 +384,12 @@ export default function EditForm({
                           </label>
                           <div className="relative mt-2 rounded-md">
                             <div className="relative">
-                              <input
+                              <Input
                                 id="cgst"
                                 name="cgst"
                                 type="text"
                                 disabled
                                 value={(cgstAmount || 0).toFixed(2)}
-                                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
                               />
                             </div>
                           </div>
@@ -407,13 +401,12 @@ export default function EditForm({
                           </label>
                           <div className="relative mt-2 rounded-md">
                             <div className="relative">
-                              <input
+                              <Input
                                 id="sgst"
                                 name="sgst"
                                 type="text"
                                 disabled
                                 value={(sgstAmount || 0).toFixed(2)}
-                                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
                               />
                             </div>
                           </div>
@@ -426,13 +419,12 @@ export default function EditForm({
                         </label>
                         <div className="relative mt-2 rounded-md">
                           <div className="relative">
-                            <input
+                            <Input
                               id="igst"
                               name="igst"
                               type="text"
                               disabled
                               value={(igstAmount || 0).toFixed(2)}
-                              className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
                             />
                           </div>
                         </div>
@@ -452,13 +444,12 @@ export default function EditForm({
             </label>
             <div className="relative mt-2 rounded-md">
               <div className="relative">
-                <input
+                <Input
                   id="afterTax"
                   name="afterTax"
                   type="text"
                   disabled
                   value={(afterTax || 0).toFixed(2)}
-                  className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-base outline-2 placeholder:text-gray-500 bg-blue-100"
                 />
               </div>
             </div>
@@ -470,7 +461,7 @@ export default function EditForm({
             </label>
             <div className="relative mt-2 rounded-md">
               <div className="relative">
-                <input
+                <Input
                   id="roundOff"
                   name="roundOff"
                   type="text"
@@ -479,7 +470,6 @@ export default function EditForm({
                   onChange={(e) =>
                     setRoundOff(e.target.value)
                   }
-                  className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-base outline-2 placeholder:text-gray-500 bg-white"
                 />
               </div>
             </div>
@@ -491,13 +481,12 @@ export default function EditForm({
             </label>
             <div className="relative mt-2 rounded-md">
               <div className="relative">
-                <input
+                <Input
                   id="invoiceAmount"
                   name="invoiceAmount"
                   type="text"
                   disabled
                   value={invoiceAmount || 0}
-                  className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-lg outline-2 placeholder:text-gray-500 bg-blue-100 font-bold"
                 />
               </div>
             </div>

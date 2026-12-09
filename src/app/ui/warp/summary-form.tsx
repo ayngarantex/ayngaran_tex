@@ -1,9 +1,9 @@
 'use client'
 import Link from 'next/link';
-import { Button } from '@/app/ui/button';
+import { Button, Input } from '@/app/ui/common';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { formatDateNew, formatDateToLocalNew } from '@/app/lib/utils';
+import { currentDate, formatDateNew, formatDateToLocalNew } from '@/app/lib/utils';
 import { updateWarpSummary } from '@/app/api/node/warp';
 import { useLoading } from '@/app/ui/loading-context';
 
@@ -115,28 +115,33 @@ export default function EditForm({
     0
   );
 
+  const totalRcvWeight = summaryProducts?.length && summaryProducts.reduce(
+    (sum, row) => sum + parseFloat(row.Weight || "0"),
+    0
+  );
+
   const totalShortage = warpDetails?.length
     ? warpDetails.reduce((sum: number, row: any) => {
-        const list = Array.isArray(row.shortages) ? row.shortages : [];
-        if (list.length > 0) {
-          return sum + list
-            .filter((item: any) => (item.Type || 'Shortage') !== 'Damage')
-            .reduce((s: number, item: any) => s + (Number(item.Shortage) || 0), 0);
-        }
-        return sum + (Number(row.Shortage) || 0);
-      }, 0)
+      const list = Array.isArray(row.shortages) ? row.shortages : [];
+      if (list.length > 0) {
+        return sum + list
+          .filter((item: any) => (item.Type || 'Shortage') !== 'Damage')
+          .reduce((s: number, item: any) => s + (Number(item.Shortage) || 0), 0);
+      }
+      return sum + (Number(row.Shortage) || 0);
+    }, 0)
     : 0;
 
   const totalDamage = warpDetails?.length
     ? warpDetails.reduce((sum: number, row: any) => {
-        const list = Array.isArray(row.shortages) ? row.shortages : [];
-        if (list.length > 0) {
-          return sum + list
-            .filter((item: any) => item.Type === 'Damage')
-            .reduce((s: number, item: any) => s + (Number(item.Shortage) || 0), 0);
-        }
-        return sum + (Number(row.Damage) || 0);
-      }, 0)
+      const list = Array.isArray(row.shortages) ? row.shortages : [];
+      if (list.length > 0) {
+        return sum + list
+          .filter((item: any) => item.Type === 'Damage')
+          .reduce((s: number, item: any) => s + (Number(item.Shortage) || 0), 0);
+      }
+      return sum + (Number(row.Damage) || 0);
+    }, 0)
     : 0;
 
   return (
@@ -202,9 +207,9 @@ export default function EditForm({
                       : Math.floor((totalMeters || 0) / meterPerDhoti)})
                   </span>
                 </p>
+                <p className='font-semibold text-lg w-full'>Weight <span className='ml-2 text-blue-600 font-medium'>({(totalWeight || 0).toFixed(2)})</span></p>
               </div>
               <div className='flex flex-col w-1/2'>
-                <p className='font-semibold text-lg w-full'>Weight <span className='ml-2 text-blue-600 font-medium'>({(totalWeight || 0).toFixed(2)})</span></p>
                 <p className='font-semibold text-lg w-full my-1'>
                   Shortage
                   <span className='ml-2 text-red-600 font-medium'>({Number(totalShortage || 0).toFixed(2)})</span>
@@ -213,6 +218,7 @@ export default function EditForm({
                   Damage
                   <span className='ml-2 text-orange-600 font-medium'>({Number(totalDamage || 0).toFixed(2)})</span>
                 </p>
+                <p className='font-semibold text-lg w-full'>Rcv Weight <span className='ml-2 text-blue-600 font-medium'>({(totalRcvWeight || 0).toFixed(2)})</span></p>
               </div>
             </div>
             {warpDetails?.length ?
@@ -252,7 +258,7 @@ export default function EditForm({
                       {/* Loom Number Input */}
                       <div className="flex items-center gap-2 mb-2 text-xs">
                         <span className="font-semibold text-gray-600">Loom No:</span>
-                        <input
+                        <Input wrapperClassName="w-auto"
                           type="text"
                           value={row.LoomNumber || ''}
                           onChange={(e) => {
@@ -358,7 +364,7 @@ export default function EditForm({
                             <option value="Shortage">Shortage</option>
                             <option value="Damage">Damage</option>
                           </select>
-                          <input
+                          <Input wrapperClassName="w-auto"
                             type="date"
                             value={sItem.ShortageDate ? formatDateToLocalNew(sItem.ShortageDate) : ''}
                             onChange={(e) => {
@@ -375,7 +381,7 @@ export default function EditForm({
                             }}
                             className="border border-gray-300 px-1.5 py-1 rounded text-[11px] bg-white w-[108px]"
                           />
-                          <input
+                          <Input wrapperClassName="w-auto"
                             type="number"
                             step="any"
                             min="0"
@@ -395,7 +401,7 @@ export default function EditForm({
                             className="border border-red-200 px-2 py-1 rounded w-14 text-xs font-semibold text-red-800 bg-white focus:outline-none focus:ring-1 focus:ring-red-400"
                             placeholder="Qty"
                           />
-                          <input
+                          <Input wrapperClassName="w-auto"
                             type="text"
                             value={sItem.Note || ''}
                             onChange={(e) => {
@@ -504,7 +510,7 @@ function PieceReceivedDetails({ summaryDetails, summaryProducts, setSummaryProdu
     e.preventDefault();
     setSummaryProducts((prev) => [
       ...prev,
-      { DcId: undefined, WarpId: null, Dc: "", Date: "", Piece: 0, Count: "", Weight: "" },
+      { DcId: undefined, WarpId: null, Dc: "", Date: currentDate(), Piece: 0, Count: "", Weight: "" },
     ]);
   };
 
@@ -518,7 +524,7 @@ function PieceReceivedDetails({ summaryDetails, summaryProducts, setSummaryProdu
       DcId: undefined,
       WarpId: w.WarpId,
       Dc: "",
-      Date: "",
+      Date: currentDate(),
       Piece: 0,
       Count: "",
       Weight: ""
@@ -586,7 +592,7 @@ function PieceReceivedDetails({ summaryDetails, summaryProducts, setSummaryProdu
                 onChange={(e) =>
                   handleChange(rowIndex, "WarpId", e.target.value ? Number(e.target.value) : null)
                 }
-                className={`border p-2 rounded w-[20%] text-xs ${!row.WarpId || activeWarps.map(w => w.WarpId).includes(row.WarpId) ? 'bg-white' : 'bg-green-300'}`}
+                className={`border p-2 rounded w-[180px] text-xs ${!row.WarpId || activeWarps.map(w => w.WarpId).includes(row.WarpId) ? 'bg-white' : 'bg-green-300'}`}
                 disabled={row.WarpId && !activeWarps.map(w => w.WarpId).includes(row.WarpId)}
               >
                 <option value="">General / Unassigned</option>
@@ -598,7 +604,7 @@ function PieceReceivedDetails({ summaryDetails, summaryProducts, setSummaryProdu
               </select>
 
               {/* Date */}
-              <input
+              <Input wrapperClassName="w-auto"
                 type="date"
                 value={row.Date ? formatDateToLocalNew(row.Date) : ""}
                 onChange={(e) =>
@@ -608,7 +614,7 @@ function PieceReceivedDetails({ summaryDetails, summaryProducts, setSummaryProdu
               />
 
               {/* Dc */}
-              <input
+              <Input wrapperClassName="w-auto"
                 type="text"
                 value={row.Dc || ""}
                 onChange={(e) =>
@@ -619,7 +625,7 @@ function PieceReceivedDetails({ summaryDetails, summaryProducts, setSummaryProdu
               />
 
               {/* piece */}
-              <input
+              <Input wrapperClassName="w-auto"
                 type="number"
                 value={row.Piece || ''}
                 onChange={(e) =>
@@ -630,7 +636,7 @@ function PieceReceivedDetails({ summaryDetails, summaryProducts, setSummaryProdu
               />
 
               {/* Count */}
-              <input
+              <Input wrapperClassName="w-auto"
                 type="text"
                 value={row.Count || ""}
                 onChange={(e) =>
@@ -641,7 +647,7 @@ function PieceReceivedDetails({ summaryDetails, summaryProducts, setSummaryProdu
               />
 
               {/* weight */}
-              <input
+              <Input wrapperClassName="w-auto"
                 type="text"
                 value={row.Weight || ""}
                 onChange={(e) =>

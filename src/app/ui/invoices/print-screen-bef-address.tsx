@@ -6,7 +6,7 @@ import AyngaranLogo from '@/app/ui/ayngaran-logo.jpeg';
 import { formatNewDate, statesList } from '@/app/lib/utils';
 import PrintProduct from './print-products';
 import Link from 'next/link';
-import { Button } from '../button';
+import { Button } from '@/app/ui/common/button';
 
 export default function PrintScreen({
     invoice,

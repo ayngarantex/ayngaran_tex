@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import React, { useState, useTransition } from 'react';
 import Link from 'next/link';
@@ -174,7 +175,7 @@ export default function TwistingClient({ initialRecords, initialSummary, supplie
             <div className="rounded-2xl bg-white p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center gap-3">
                 <div className="relative min-w-[220px] flex-1">
                     <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
+                    <Input
                         type="text"
                         placeholder="Search Supplier, Lot #, DC #, Yarn Type..."
                         value={searchQuery}
@@ -183,7 +184,6 @@ export default function TwistingClient({ initialRecords, initialSummary, supplie
                             setSearchQuery(val);
                             loadRecords(val, selectedSupplierId, startDate, endDate);
                         }}
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-9 pr-4 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white outline-none"
                     />
                 </div>
 
@@ -212,7 +212,7 @@ export default function TwistingClient({ initialRecords, initialSummary, supplie
 
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
                     <span>From:</span>
-                    <input
+                    <Input
                         type="date"
                         value={startDate}
                         onChange={(e) => {
@@ -224,7 +224,7 @@ export default function TwistingClient({ initialRecords, initialSummary, supplie
                         className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-800 outline-none"
                     />
                     <span>To:</span>
-                    <input
+                    <Input
                         type="date"
                         value={endDate}
                         onChange={(e) => {

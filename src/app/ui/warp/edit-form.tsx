@@ -2,7 +2,7 @@
 import { WarpDhotieRow } from '@/app/lib/types';
 import Link from 'next/link';
 import { UserCircleIcon } from '@heroicons/react/24/outline';
-import { Button } from '@/app/ui/button';
+import { Button, Input } from '@/app/ui/common';
 import { useState, useEffect, useMemo } from 'react';
 import WarpProductForm from './products-form';
 import { useRouter } from 'next/navigation';
@@ -81,13 +81,12 @@ export default function EditForm({
             </label>
             <div className="relative mt-2 rounded-md">
               <div className="relative">
-                <input
+                <Input
                   id="color"
                   name="color"
                   type="text"
                   value={warpDetails?.Color || ""}
                   placeholder="Enter color"
-                  className="peer block w-full rounded-md bg-blue-200 bg-blue-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500"
                   disabled
                 />
               </div>
@@ -100,12 +99,11 @@ export default function EditForm({
             </label>
             <div className="relative mt-2 rounded-md">
               <div className="relative">
-                <input
+                <Input
                   id="meters"
                   name="meters"
                   type="meters"
                   placeholder="meters"
-                  className="peer block w-full rounded-md bg-blue-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500"
                   value={warpDetails?.Meters}
                   disabled
                 />
@@ -119,13 +117,12 @@ export default function EditForm({
             </label>
             <div className="relative mt-2 rounded-md">
               <div className="relative">
-                <input
+                <Input
                   id="weight"
                   name="weight"
                   type="text"
                   value={warpDetails?.Weight || ''}
                   placeholder="Enter weight"
-                  className="peer block w-full rounded-md bg-blue-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500"
                   disabled
                 />
               </div>
@@ -138,7 +135,7 @@ export default function EditForm({
               Start Date
             </label>
             <div className="relative">
-              <input
+              <Input
                 type="date"
                 value={startDate || ""}
                 onChange={(e) =>
@@ -154,7 +151,7 @@ export default function EditForm({
               Completed Date
             </label>
             <div className="relative">
-              <input
+              <Input
                 type="date"
                 value={endDate || ""}
                 onChange={(e) =>
@@ -190,12 +187,11 @@ export default function EditForm({
             </label>
             <div className="relative mt-2 rounded-md">
               <div className="relative">
-                <input
+                <Input
                   id="loom number"
                   name="loom number"
                   type="text"
                   placeholder="loom number"
-                  className="peer block w-full rounded-md py-2 pl-4 text-sm outline-2 placeholder:text-gray-500"
                   value={loomNumber || ""}
                   onChange={(e) => {
                     setLoomNumber(e.target.value)

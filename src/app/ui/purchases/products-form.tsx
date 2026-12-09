@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Button } from "../button";
+import { Button, Input } from '@/app/ui/common';
 import SearchDropdown from "../search-dropdown";
 
 export interface PurchaseProductRow {
@@ -138,11 +138,10 @@ export default function ProductForm({ products, productsList, setProductsList }:
                   {isCustom && (
                     <div className="w-full md:w-auto flex flex-col">
                       <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Product Name</span>
-                      <input
+                      <Input
                         type="text"
                         value={row.itemName || ""}
                         onChange={(e) => handleChange(row.pId, "itemName", e.target.value)}
-                        className="border border-gray-300 p-2 rounded-lg text-sm bg-white w-full"
                         placeholder="Product Name"
                         required
                       />
@@ -152,12 +151,11 @@ export default function ProductForm({ products, productsList, setProductsList }:
                   {/* Quantity */}
                   <div className="w-full md:w-auto flex flex-col">
                     <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Qty</span>
-                    <input
+                    <Input
                       type="number"
                       step="any"
                       value={row.quantity || ""}
                       onChange={(e) => handleChange(row.pId, "quantity", parseFloat(e.target.value) || 0)}
-                      className="border border-gray-300 p-2 rounded-lg text-sm bg-white w-full"
                       placeholder="Qty"
                       required
                     />
@@ -182,12 +180,11 @@ export default function ProductForm({ products, productsList, setProductsList }:
                   {/* Price */}
                   <div className="w-full md:w-auto flex flex-col">
                     <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Price</span>
-                    <input
+                    <Input
                       type="number"
                       step="any"
                       value={row.price || ""}
                       onChange={(e) => handleChange(row.pId, "price", parseFloat(e.target.value) || 0)}
-                      className="border border-gray-300 p-2 rounded-lg text-sm bg-white w-full"
                       placeholder="Price"
                       required
                     />

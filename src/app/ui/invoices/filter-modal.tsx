@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import { useEffect, useState, useTransition, useMemo } from 'react';
 import { getFinancialYears, getFinancialYear } from '@/app/lib/utils';
@@ -325,7 +326,7 @@ export default function InvoiceFilterModal({ products = [], customers = [] }: { 
                   <label htmlFor="startDate" className="text-sm font-semibold text-gray-700">
                     Start Date
                   </label>
-                  <input
+                  <Input
                     type="date"
                     id="startDate"
                     value={localStartDate}
@@ -334,14 +335,13 @@ export default function InvoiceFilterModal({ products = [], customers = [] }: { 
                       setLocalFY(''); // custom user override
                       setLocalQuickPeriod('custom');
                     }}
-                    className="w-full rounded-lg border border-gray-300 p-2.5 text-sm bg-white outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="endDate" className="text-sm font-semibold text-gray-700">
                     End Date
                   </label>
-                  <input
+                  <Input
                     type="date"
                     id="endDate"
                     value={localEndDate}
@@ -350,7 +350,6 @@ export default function InvoiceFilterModal({ products = [], customers = [] }: { 
                       setLocalFY(''); // custom user override
                       setLocalQuickPeriod('custom');
                     }}
-                    className="w-full rounded-lg border border-gray-300 p-2.5 text-sm bg-white outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
               </div>

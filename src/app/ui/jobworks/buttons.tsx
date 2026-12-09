@@ -2,8 +2,8 @@
 import { deleteLoom } from '@/app/api/node/looms';
 import { ListBulletIcon } from '@heroicons/react/24/outline';
 import { redirect } from 'next/navigation';
-import { ActionLink } from '@/app/ui/action-button';
-import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
+import { ActionLink } from '@/app/ui/common/action-button';
+import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/common/crud-buttons';
 
 export function CreateLoom() {
   return <CreateButton href="/admin/jobworks/create" label="Create Loom" />;

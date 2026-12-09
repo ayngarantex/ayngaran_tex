@@ -1,4 +1,5 @@
 'use client'
+import { Input } from '@/app/ui/common/input';
 import Link from 'next/link';
 import { useEffect, useRef, useState, useMemo, memo } from 'react';
 import { UserCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
@@ -153,7 +154,7 @@ function SearchDropdown({
                     {showUserIcon && (
                         <UserCircleIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 z-10" />
                     )}
-                    <input
+                    <Input
                         ref={inputRef}
                         id="searchDropdownInput"
                         type="text"

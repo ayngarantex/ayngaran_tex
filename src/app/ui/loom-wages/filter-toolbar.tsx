@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import React, { useState } from 'react';
 import {
@@ -92,7 +93,7 @@ export default function FilterToolbar({
                 <div className="flex items-center gap-2">
                     <div className="relative flex-1 min-w-0">
                         <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                        <input
+                        <Input
                             type="text"
                             placeholder="Search Loom, DC #, Color..."
                             value={searchQuery}
@@ -101,7 +102,6 @@ export default function FilterToolbar({
                                 setSearchQuery(val);
                                 onFilterChange(val, undefined, undefined);
                             }}
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-9 pr-4 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
                         />
                     </div>
                     <button
@@ -162,7 +162,7 @@ export default function FilterToolbar({
                                 <div className="flex items-center gap-2 bg-slate-50/80 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">
                                     <CalendarIcon className="h-4 w-4 text-slate-400" />
                                     <span>After:</span>
-                                    <input
+                                    <Input
                                         type="date"
                                         value={startDateFilter}
                                         onChange={(e) => {
@@ -202,7 +202,7 @@ export default function FilterToolbar({
                     {/* Search */}
                     <div className="relative min-w-[240px] flex-1">
                         <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                        <input
+                        <Input
                             type="text"
                             placeholder="Search Loom, DC #, Color..."
                             value={searchQuery}
@@ -211,7 +211,6 @@ export default function FilterToolbar({
                                 setSearchQuery(val);
                                 onFilterChange(val, undefined, undefined);
                             }}
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-9 pr-4 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
                         />
                     </div>
 
@@ -243,7 +242,7 @@ export default function FilterToolbar({
                     <div className="flex items-center gap-2 bg-slate-50/80 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">
                         <CalendarIcon className="h-4 w-4 text-slate-400" />
                         <span>After:</span>
-                        <input
+                        <Input
                             type="date"
                             value={startDateFilter}
                             onChange={(e) => {
@@ -281,7 +280,7 @@ export default function FilterToolbar({
                         {isEditingRate ? (
                             <div className="flex items-center gap-1.5">
                                 <span className="font-bold">₹</span>
-                                <input
+                                <Input wrapperClassName="w-auto"
                                     type="number"
                                     step="0.1"
                                     value={tempLoomRate}
@@ -328,7 +327,7 @@ export default function FilterToolbar({
                         {isEditingOpeningBal ? (
                             <div className="flex items-center gap-1.5">
                                 <span className="font-bold">₹</span>
-                                <input
+                                <Input wrapperClassName="w-auto"
                                     type="number"
                                     step="0.01"
                                     value={tempOpeningBalance}

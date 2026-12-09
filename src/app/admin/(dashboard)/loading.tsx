@@ -1,22 +1,51 @@
+import Image from 'next/image';
+import AyngaranLogo from '@/app/ui/ayngaran-logo.jpeg';
+
 export default function Loading() {
   return (
-    <div className="flex h-[70vh] w-full flex-col items-center justify-center gap-6 rounded-2xl bg-white/40 backdrop-blur-md border border-slate-100/50 shadow-xs">
-      {/* Outer spinning ring with gradient-like colors */}
-      <div className="relative flex items-center justify-center">
-        <div className="h-16 w-16 animate-spin rounded-full border-4 border-slate-100 border-t-red-600 border-r-amber-500"></div>
-        {/* Inner pulsing core dot */}
-        <div className="absolute h-4 w-4 animate-pulse rounded-full bg-slate-900"></div>
+    <div className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-4">
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            @keyframes logo-reveal-ltr {
+              0% { clip-path: inset(0 100% 0 0); opacity: 0.4; }
+              55% { clip-path: inset(0 0% 0 0); opacity: 1; }
+              85% { clip-path: inset(0 0% 0 0); opacity: 1; }
+              100% { clip-path: inset(0 0% 0 100%); opacity: 0.4; }
+            }
+          `,
+        }}
+      />
+
+      <div className="relative h-20 w-28 sm:h-24 sm:w-32 select-none">
+        {/* Faded base logo */}
+        <Image
+          src={AyngaranLogo}
+          alt="Ayngaran Tex"
+          fill
+          className="object-contain opacity-25 mix-blend-multiply"
+          priority
+          unoptimized
+        />
+        {/* Left-to-right full-opacity reveal */}
+        <div
+          className="absolute inset-0"
+          style={{ animation: 'logo-reveal-ltr 1.4s infinite ease-in-out' }}
+        >
+          <Image
+            src={AyngaranLogo}
+            alt="Ayngaran Tex"
+            fill
+            className="object-contain mix-blend-multiply"
+            priority
+            unoptimized
+          />
+        </div>
       </div>
 
-      {/* Loading message */}
-      <div className="text-center">
-        <h3 className="text-base font-extrabold text-slate-800 tracking-wider animate-pulse">
-          Loading Content
-        </h3>
-        <p className="text-xs text-slate-500 font-medium mt-1">
-          Fetching latest workspace records...
-        </p>
-      </div>
+      {/* <span className="text-xs font-semibold tracking-widest uppercase text-slate-500">
+        Loading...
+      </span> */}
     </div>
   );
 }

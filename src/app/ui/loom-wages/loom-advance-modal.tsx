@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import React, { useState } from 'react';
 import {
@@ -167,12 +168,11 @@ export default function LoomAdvanceModal({
                                     <CalendarIcon className="h-4 w-4 text-slate-400" />
                                     Advance Date <span className="text-red-500">*</span>
                                 </label>
-                                <input
+                                <Input
                                     type="date"
                                     value={paymentDate}
                                     onChange={(e) => setPaymentDate(e.target.value)}
                                     required
-                                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-800 focus:border-amber-500 focus:ring-2 focus:ring-amber-100 outline-none"
                                 />
                             </div>
 
@@ -182,14 +182,13 @@ export default function LoomAdvanceModal({
                                     <CurrencyRupeeIcon className="h-4 w-4 text-slate-400" />
                                     Advance Amount (₹) <span className="text-red-500">*</span>
                                 </label>
-                                <input
+                                <Input
                                     type="number"
                                     step="0.01"
                                     placeholder="e.g. 5000"
                                     value={amount}
                                     onChange={(e) => setAmount(e.target.value)}
                                     required
-                                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-900 focus:border-amber-500 focus:ring-2 focus:ring-amber-100 outline-none"
                                 />
                             </div>
 
@@ -199,12 +198,11 @@ export default function LoomAdvanceModal({
                                     <DocumentTextIcon className="h-4 w-4 text-slate-400" />
                                     Note
                                 </label>
-                                <input
+                                <Input
                                     type="text"
                                     placeholder="Advance details or mode (Cash / GPay)"
                                     value={note}
                                     onChange={(e) => setNote(e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-amber-500 focus:ring-2 focus:ring-amber-100 outline-none"
                                 />
                             </div>
 

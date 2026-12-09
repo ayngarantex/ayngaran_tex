@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import { useState, useEffect, useMemo } from 'react';
 import { fetchUnpaidSupplierBills, processUnifiedSupplierLumpSumPayment } from '@/app/api/node/supplier';
@@ -449,7 +450,7 @@ export default function SupplierLumpSumPaymentModal({
                       <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                         Lump-Sum Payment Amount (₹) <span className="text-red-500">*</span>
                       </label>
-                      <input
+                      <Input
                         type="number"
                         step="0.01"
                         min="0.01"
@@ -457,7 +458,6 @@ export default function SupplierLumpSumPaymentModal({
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
                         required
-                        className="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-bold text-slate-900"
                       />
                     </div>
 
@@ -466,12 +466,11 @@ export default function SupplierLumpSumPaymentModal({
                       <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                         Payment Date <span className="text-red-500">*</span>
                       </label>
-                      <input
+                      <Input
                         type="date"
                         value={paymentDate}
                         onChange={(e) => setPaymentDate(e.target.value)}
                         required
-                        className="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium text-slate-800"
                       />
                     </div>
                   </div>

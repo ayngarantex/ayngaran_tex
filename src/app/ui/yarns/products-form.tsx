@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { YarnRow } from '@/app/lib/types';
 import { yarnCountList } from "@/app/lib/utils";
-import { Button } from "../button";
+import { Button, Input } from '@/app/ui/common';
 
 interface YarnProps {
   yrnProducts: any;
@@ -138,13 +138,12 @@ export default function ProductForm({ yrnProducts, setYrnProducts }: YarnProps) 
                 {/* Color */}
                 <div className="w-full md:w-auto flex flex-col">
                   <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Color</span>
-                  <input
+                  <Input
                     type="text"
                     value={row.color || ""}
                     onChange={(e) =>
                       handleChange(rowIndex, "color", e.target.value)
                     }
-                    className="border border-gray-300 p-2 rounded-lg text-sm bg-white w-full"
                     placeholder="Color"
                   />
                 </div>
@@ -168,13 +167,12 @@ export default function ProductForm({ yrnProducts, setYrnProducts }: YarnProps) 
                 {/* Bag */}
                 <div className="w-full md:w-auto flex flex-col">
                   <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Bag</span>
-                  <input
+                  <Input
                     type="text"
                     value={row.bag || ""}
                     onChange={(e) =>
                       handleChange(rowIndex, "bag", e.target.value)
                     }
-                    className="border border-gray-300 p-2 rounded-lg text-sm bg-white w-full"
                     placeholder="Bag"
                   />
                 </div>
@@ -182,14 +180,13 @@ export default function ProductForm({ yrnProducts, setYrnProducts }: YarnProps) 
                 {/* Quantity */}
                 <div className="w-full md:w-auto flex flex-col">
                   <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Qty</span>
-                  <input
+                  <Input
                     type="number"
                     step="0.001"
                     value={row.quantity || ""}
                     onChange={(e) =>
                       handleChange(rowIndex, "quantity", parseFloat(e.target.value) || 0)
                     }
-                    className="border border-gray-300 p-2 rounded-lg text-sm bg-white w-full"
                     placeholder="Qty"
                   />
                 </div>
@@ -197,13 +194,12 @@ export default function ProductForm({ yrnProducts, setYrnProducts }: YarnProps) 
                 {/* Price */}
                 <div className="w-full md:w-auto flex flex-col">
                   <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Price</span>
-                  <input
+                  <Input
                     type="text"
                     value={row.price || ""}
                     onChange={(e) =>
                       handleChange(rowIndex, "price", e.target.value)
                     }
-                    className="border border-gray-300 p-2 rounded-lg text-sm bg-white w-full"
                     placeholder="Price"
                   />
                 </div>

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { Button } from '@/app/ui/button';
+import { Button, Input } from '@/app/ui/common';
 import { createProduct } from '@/app/api/node/product';
 
 export default function Form() {
@@ -85,14 +85,13 @@ export default function Form() {
               <label htmlFor="name" className="block text-sm font-semibold text-gray-700">
                 Product Name <span className="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 id="name"
                 name="name"
                 type="text"
                 value={productName}
                 onChange={(e) => setProductName(e.target.value)}
                 placeholder="Enter product name"
-                className="mt-2 block w-full rounded-md border border-gray-300 py-2.5 px-4 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
               />
             </div>
 
@@ -100,14 +99,13 @@ export default function Form() {
               <label htmlFor="type" className="block text-sm font-semibold text-gray-700">
                 Product Type / Material Type
               </label>
-              <input
+              <Input
                 id="type"
                 name="type"
                 type="text"
                 value={productType}
                 onChange={(e) => setProductType(e.target.value)}
                 placeholder="e.g. Pure Cotton Woven"
-                className="mt-2 block w-full rounded-md border border-gray-300 py-2.5 px-4 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
               />
             </div>
 
@@ -115,14 +113,13 @@ export default function Form() {
               <label htmlFor="hsn" className="block text-sm font-semibold text-gray-700">
                 HSN Code
               </label>
-              <input
+              <Input
                 id="hsn"
                 name="hsn"
                 type="text"
                 value={hsnCode}
                 onChange={(e) => setHsnCode(e.target.value)}
                 placeholder="Enter HSN code"
-                className="mt-2 block w-full rounded-md border border-gray-300 py-2.5 px-4 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
               />
             </div>
 
@@ -130,14 +127,13 @@ export default function Form() {
               <label htmlFor="size" className="block text-sm font-semibold text-gray-700">
                 Size / Width Specification
               </label>
-              <input
+              <Input
                 id="size"
                 name="size"
                 type="text"
                 value={size}
                 onChange={(e) => setSize(e.target.value)}
                 placeholder="e.g. 44\ Width (Sold by Meter)"
-                className="mt-2 block w-full rounded-md border border-gray-300 py-2.5 px-4 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
               />
             </div>
 
@@ -145,14 +141,13 @@ export default function Form() {
               <label htmlFor="composition" className="block text-sm font-semibold text-gray-700">
                 Material Composition
               </label>
-              <input
+              <Input
                 id="composition"
                 name="composition"
                 type="text"
                 value={composition}
                 onChange={(e) => setComposition(e.target.value)}
                 placeholder="e.g. 100% Combed Cotton"
-                className="mt-2 block w-full rounded-md border border-gray-300 py-2.5 px-4 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
               />
             </div>
 
@@ -160,14 +155,13 @@ export default function Form() {
               <label htmlFor="washcare" className="block text-sm font-semibold text-gray-700">
                 Wash Care instructions
               </label>
-              <input
+              <Input
                 id="washcare"
                 name="washcare"
                 type="text"
                 value={washCare}
                 onChange={(e) => setWashCare(e.target.value)}
                 placeholder="e.g. Gentle Hand Wash / Machine Wash cold"
-                className="mt-2 block w-full rounded-md border border-gray-300 py-2.5 px-4 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
               />
             </div>
 
@@ -175,14 +169,13 @@ export default function Form() {
               <label htmlFor="tags" className="block text-sm font-semibold text-gray-700">
                 Tags (Comma separated)
               </label>
-              <input
+              <Input
                 id="tags"
                 name="tags"
                 type="text"
                 value={tags}
                 onChange={(e) => setTags(e.target.value)}
                 placeholder="e.g. new, cotton, premium"
-                className="mt-2 block w-full rounded-md border border-gray-300 py-2.5 px-4 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
               />
             </div>
           </div>

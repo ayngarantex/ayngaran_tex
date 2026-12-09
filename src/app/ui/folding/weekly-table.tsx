@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import React, { useState, useEffect, useTransition, useMemo } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -116,8 +117,9 @@ export default function WeeklyFoldingTable({
     const [topViewMode, setTopViewMode] = useState<'both' | 'metrics' | 'products'>('metrics');
 
     // Editing Rate state
-    const [editingLoomId, setEditingLoomId] = useState<number | null>(null);
+    const [editingRateKey, setEditingRateKey] = useState<string | null>(null);
     const [tempRate, setTempRate] = useState<string>('');
+    const [tempEffectiveDate, setTempEffectiveDate] = useState<string>('');
 
     // Editing Opening Balance state
     const [editingBalanceLoomId, setEditingBalanceLoomId] = useState<number | null>(null);
@@ -149,10 +151,14 @@ export default function WeeklyFoldingTable({
             alert('Please enter a valid wage rate');
             return;
         }
+        if (!tempEffectiveDate) {
+            alert('Please select an effective from date');
+            return;
+        }
 
-        const res = await saveFoldingWageRate(loomId, rate);
+        const res = await saveFoldingWageRate(loomId, rate, tempEffectiveDate);
         if (res.success) {
-            setEditingLoomId(null);
+            setEditingRateKey(null);
             window.location.reload();
         } else {
             alert(res.error || 'Failed to save wage rate');
@@ -392,38 +398,50 @@ export default function WeeklyFoldingTable({
 
                                             {/* Folding Wage Rate (Editable) */}
                                             <td className="px-3 py-3 text-right whitespace-nowrap">
-                                                {editingLoomId === rec.LoomId ? (
-                                                    <div className="inline-flex items-center gap-1">
-                                                        <input
-                                                            type="number"
-                                                            step="0.05"
-                                                            className="w-16 px-1 py-0.5 text-right text-xs rounded border border-emerald-500 focus:outline-none"
-                                                            value={tempRate}
-                                                            onChange={(e) => setTempRate(e.target.value)}
-                                                            autoFocus
-                                                        />
-                                                        <button
-                                                            onClick={() => handleSaveRate(rec.LoomId)}
-                                                            className="text-emerald-600 hover:text-emerald-800 p-0.5 cursor-pointer"
-                                                            title="Save rate"
-                                                        >
-                                                            <CheckIcon className="h-4 w-4" />
-                                                        </button>
-                                                        <button
-                                                            onClick={() => setEditingLoomId(null)}
-                                                            className="text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
-                                                            title="Cancel"
-                                                        >
-                                                            <XMarkIcon className="h-4 w-4" />
-                                                        </button>
+                                                {editingRateKey === rowKey ? (
+                                                    <div className="inline-flex flex-col items-end gap-1">
+                                                        <div className="inline-flex items-center gap-1">
+                                                            <Input wrapperClassName="w-auto"
+                                                                type="number"
+                                                                step="0.05"
+                                                                className="w-16 px-1 py-0.5 text-right text-xs rounded border border-emerald-500 focus:outline-none"
+                                                                value={tempRate}
+                                                                onChange={(e) => setTempRate(e.target.value)}
+                                                                autoFocus
+                                                            />
+                                                            <button
+                                                                onClick={() => handleSaveRate(rec.LoomId)}
+                                                                className="text-emerald-600 hover:text-emerald-800 p-0.5 cursor-pointer"
+                                                                title="Save rate"
+                                                            >
+                                                                <CheckIcon className="h-4 w-4" />
+                                                            </button>
+                                                            <button
+                                                                onClick={() => setEditingRateKey(null)}
+                                                                className="text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                                                                title="Cancel"
+                                                            >
+                                                                <XMarkIcon className="h-4 w-4" />
+                                                            </button>
+                                                        </div>
+                                                        <div className="inline-flex items-center gap-1 text-[10px] text-slate-500">
+                                                            <span>From:</span>
+                                                            <Input wrapperClassName="w-auto"
+                                                                type="date"
+                                                                className="px-1 py-0.5 text-[10px] rounded border border-slate-300 h-7"
+                                                                value={tempEffectiveDate}
+                                                                onChange={(e) => setTempEffectiveDate(e.target.value)}
+                                                            />
+                                                        </div>
                                                     </div>
                                                 ) : (
                                                     <div className="inline-flex items-center gap-1 group font-bold text-slate-800">
                                                         <span>₹ {rec.WageRate.toFixed(2)}</span>
                                                         <button
                                                             onClick={() => {
-                                                                setEditingLoomId(rec.LoomId);
+                                                                setEditingRateKey(rowKey);
                                                                 setTempRate(String(rec.WageRate));
+                                                                setTempEffectiveDate(rec.WeekStartDate);
                                                             }}
                                                             className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 text-slate-400 hover:text-emerald-600 transition-opacity p-0.5 cursor-pointer"
                                                             title="Edit folding wage rate"
@@ -438,7 +456,7 @@ export default function WeeklyFoldingTable({
                                             <td className="px-3 py-3 text-right whitespace-nowrap font-medium text-slate-600">
                                                 {editingBalanceLoomId === rec.LoomId ? (
                                                     <div className="inline-flex items-center gap-1">
-                                                        <input
+                                                        <Input wrapperClassName="w-auto"
                                                             type="number"
                                                             step="1"
                                                             className="w-18 px-1 py-0.5 text-right text-xs rounded border border-emerald-500 focus:outline-none"

@@ -1,6 +1,6 @@
 "use client";
 import { redirect } from 'next/navigation';
-import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
+import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/common/crud-buttons';
 
 export function CreateExpenses() {
   return <CreateButton href="/admin/expenses/create" label="Add Expenses" />;

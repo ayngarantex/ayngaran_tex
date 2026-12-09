@@ -82,10 +82,16 @@ export default function WeeklyDcDetails({
                                     <span
                                         className={`inline-flex items-center text-[10px] font-extrabold rounded-md px-2 py-0.5 ${entry.Type === 'Given' && entry.FoldedStatus?.toLowerCase() === 'folded'
                                             ? 'bg-purple-100 text-purple-900 border border-purple-200'
-                                            : entry.FoldedStatus?.toLowerCase() === 'damage' ? 'bg-slate-100 text-slate-700 border border-slate-200' : ''
+                                            : entry.FoldedStatus?.toLowerCase() === 'without_folding'
+                                                ? 'bg-amber-100 text-amber-900 border border-amber-200'
+                                                : entry.FoldedStatus?.toLowerCase() === 'damage' ? 'bg-slate-100 text-slate-700 border border-slate-200' : ''
                                             }`}
                                     >
-                                        {entry.Type === 'Given' && entry.FoldedStatus?.toLowerCase() === 'folded' ? 'Folded' : (entry.FoldedStatus?.toLowerCase() === 'damage' ? 'Damage' : '')}
+                                        {entry.Type === 'Given' && entry.FoldedStatus?.toLowerCase() === 'folded'
+                                            ? 'Folded'
+                                            : entry.FoldedStatus?.toLowerCase() === 'without_folding'
+                                                ? 'Without Folding (No Wage)'
+                                                : (entry.FoldedStatus?.toLowerCase() === 'damage' ? 'Damage' : '')}
                                     </span>
                                     {entry.Notes && (
                                         <span className="text-slate-500 italic max-w-xs truncate">
@@ -111,7 +117,7 @@ export default function WeeklyDcDetails({
                                         )}
                                     </div>
 
-                                    {isReturn && (
+                                    {isReturn && entry.FoldedStatus?.toLowerCase() !== 'without_folding' && (
                                         <span
                                             className={`font-extrabold text-xs px-2 py-0.5 rounded-md border text-purple-700 bg-purple-50 border-purple-200`}
                                             title={entry.FoldedStatus?.toLowerCase() === 'folded' ? 'Folded - No wage calculated' : undefined}

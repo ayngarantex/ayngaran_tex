@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Button } from '@/app/ui/button';
+import { Button, Input } from '@/app/ui/common';
 import { updateLoom } from '@/app/api/node/looms';
 
 export default function EditForm({
@@ -60,7 +60,7 @@ export default function EditForm({
               Loom Name
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="name"
                 name="name"
                 type="text"
@@ -69,7 +69,6 @@ export default function EditForm({
                   setLoomName(e.target.value)
                 }}
                 placeholder="Loom name"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -101,7 +100,7 @@ export default function EditForm({
               Contact Number
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="contact"
                 name="contact"
                 type="text"
@@ -110,7 +109,6 @@ export default function EditForm({
                   setContactNumber(e.target.value)
                 }}
                 placeholder="Enter contact number"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -120,7 +118,7 @@ export default function EditForm({
               Total Looms
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="count"
                 name="count"
                 type="number"
@@ -129,7 +127,6 @@ export default function EditForm({
                   setCount(e.target.value)
                 }}
                 placeholder="Enter count"
-                className="peer block w-full rounded-md border border-gray-200 py-2 pl-4 text-sm outline-2 placeholder:text-gray-500 bg-blue-100"
               />
             </div>
           </div>
@@ -139,7 +136,7 @@ export default function EditForm({
               Opening Balance before 2026-09-27 (₹)
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="openingBalance"
                 name="openingBalance"
                 type="number"
@@ -147,7 +144,6 @@ export default function EditForm({
                 value={openingBalance}
                 onChange={(e) => setOpeningBalance(e.target.value)}
                 placeholder="e.g. 1500.00"
-                className="peer block w-full rounded-md border border-amber-200 py-2 pl-4 text-sm font-bold text-amber-900 outline-2 placeholder:text-gray-400 bg-blue-100 focus:bg-white"
               />
             </div>
           </div>
@@ -157,7 +153,7 @@ export default function EditForm({
               Wage Rate per Dhoti (₹)
             </label>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="wageRate"
                 name="wageRate"
                 type="number"
@@ -165,7 +161,6 @@ export default function EditForm({
                 value={wageRate}
                 onChange={(e) => setWageRate(e.target.value)}
                 placeholder="e.g. 25.00"
-                className="peer block w-full rounded-md border border-indigo-200 py-2 pl-4 text-sm font-bold text-indigo-900 outline-2 placeholder:text-gray-400 bg-blue-100 focus:bg-white"
               />
             </div>
           </div>
@@ -182,7 +177,7 @@ export default function EditForm({
               ) : null}
             </div>
             <div className="relative mt-2 rounded-md">
-              <input
+              <Input
                 id="dhotiMeter"
                 name="dhotiMeter"
                 type="number"
@@ -190,7 +185,6 @@ export default function EditForm({
                 value={dhotiMeter}
                 onChange={(e) => setDhotiMeter(e.target.value)}
                 placeholder="e.g. 1.89"
-                className="peer block w-full rounded-md border border-emerald-200 py-2 pl-4 pr-16 text-sm font-bold text-emerald-900 outline-2 placeholder:text-gray-400 bg-blue-100 focus:bg-white"
               />
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
                 <span className="text-xs font-semibold text-emerald-700">

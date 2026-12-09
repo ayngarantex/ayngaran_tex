@@ -1,5 +1,5 @@
 import React from "react";
-import { Button } from "../button";
+import { Button, Input } from '@/app/ui/common';
 
 const paymentType = ["Bank", "Cash", "Check", "Gpay", "PhonePay", "Purchase"];
 
@@ -64,7 +64,7 @@ export default function PaymentForm({ paymentsList, invoiceAmount, setPaymentsLi
           <p className="w-16">{rowIndex + 1}</p>
 
           {/* Date */}
-          <input
+          <Input
             type="date"
             value={row.date === "date" ? "" : row.date}
             onChange={(e) => handleChange(rowIndex, "date", e.target.value)}
@@ -72,7 +72,7 @@ export default function PaymentForm({ paymentsList, invoiceAmount, setPaymentsLi
           />
 
           {/* Amount */}
-          <input
+          <Input
             type="text"
             value={row.amount || ""}
             onChange={(e) => handleChange(rowIndex, "amount", e.target.value)}
@@ -95,7 +95,7 @@ export default function PaymentForm({ paymentsList, invoiceAmount, setPaymentsLi
           </select>
 
           {/* Paid To */}
-          <input
+          <Input
             type="text"
             value={row.to || ""}
             onChange={(e) => handleChange(rowIndex, "to", e.target.value)}

@@ -4,8 +4,8 @@ import { deleteCustomer } from '@/app/api/node/customers';
 import { BookOpenIcon, EyeIcon, PrinterIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ActionLink, ActionButton } from '@/app/ui/action-button';
-import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/crud-buttons';
+import { ActionLink, ActionButton } from '@/app/ui/common/action-button';
+import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/common/crud-buttons';
 
 export function CreateCustomer() {
   return <CreateButton href="/admin/customers/create" label="Create Customer" />;

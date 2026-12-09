@@ -5,7 +5,7 @@ import {
   KeyIcon,
 } from '@heroicons/react/24/outline';
 import { ArrowRightIcon } from '@heroicons/react/20/solid';
-import { Button } from './button';
+import { Button, Input } from '@/app/ui/common';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -67,56 +67,35 @@ export default function LoginForm() {
           </div>
         )}
 
-        <div className="w-full">
-          <div>
-            <label
-              className="mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-700"
-              htmlFor="username"
-            >
-              Username
-            </label>
-            <div className="relative">
-              <input
-                className="peer block w-full rounded-md border border-gray-200 py-[9px] pl-10 text-sm outline-2 placeholder:text-gray-400 bg-white"
-                id="username"
-                type="text"
-                name="username"
-                placeholder="Enter your username"
-                value={userName}
-                required
-                onChange={(e) => setUserName(e.target.value)}
-              />
-              <AtSymbolIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-400 peer-focus:text-gray-900" />
-            </div>
-          </div>
+        <div className="w-full space-y-4">
+          <Input
+            id="username"
+            name="username"
+            type="text"
+            label="Username"
+            placeholder="Enter your username"
+            value={userName}
+            required
+            onChange={(e) => setUserName(e.target.value)}
+            icon={<AtSymbolIcon className="h-[18px] w-[18px]" />}
+          />
 
-          <div className="mt-4">
-            <label
-              className="mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-700"
-              htmlFor="password"
-            >
-              Password
-            </label>
-            <div className="relative">
-              <input
-                className="peer block w-full rounded-md border border-gray-200 py-[9px] pl-10 text-sm outline-2 placeholder:text-gray-400 bg-white"
-                id="password"
-                type="password"
-                name="password"
-                placeholder="Enter password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <KeyIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-400 peer-focus:text-gray-900" />
-            </div>
-          </div>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            label="Password"
+            placeholder="Enter password"
+            value={password}
+            required
+            onChange={(e) => setPassword(e.target.value)}
+            icon={<KeyIcon className="h-[18px] w-[18px]" />}
+          />
         </div>
 
-        <Button type="submit" className="mt-6 w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium items-center  gap-2" disabled={isSubmitting}>
-          <div className='flex w-full justify-center'>
-            {isSubmitting ? 'Logging in...' : 'Log in'} <ArrowRightIcon className="h-5 w-5" />
-          </div>
+        <Button type="submit" loading={isSubmitting} className="mt-6 w-full">
+          {isSubmitting ? 'Logging in...' : 'Log in'}
+          <ArrowRightIcon className="h-5 w-5" />
         </Button>
       </div>
     </form>

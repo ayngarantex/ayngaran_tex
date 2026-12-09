@@ -1,5 +1,5 @@
 "use client";
-import { CreateButton, EditIconButton } from '@/app/ui/crud-buttons';
+import { CreateButton, EditIconButton } from '@/app/ui/common/crud-buttons';
 
 export function BeemDetails() {
   return <CreateButton href="/admin/beem/create" label="Create" />;

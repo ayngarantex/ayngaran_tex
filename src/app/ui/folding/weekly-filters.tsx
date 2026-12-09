@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/app/ui/common/input';
 
 import React from 'react';
 import {
@@ -43,12 +44,11 @@ export default function WeeklyFilters({
                 <div className="flex items-center gap-2">
                     <div className="relative flex-1 min-w-0">
                         <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                        <input
+                        <Input
                             type="text"
                             placeholder="Search DC #, folder, notes..."
                             value={searchQuery}
                             onChange={(e) => onSearchChange(e.target.value)}
-                            className="w-full pl-9 pr-3 py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none transition-all"
                         />
                     </div>
                     <button
@@ -105,7 +105,7 @@ export default function WeeklyFilters({
                                 <div className="flex items-center gap-2 bg-slate-50/80 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">
                                     <CalendarIcon className="h-4 w-4 text-slate-400" />
                                     <span>From:</span>
-                                    <input
+                                    <Input
                                         type="date"
                                         value={startDateFilter}
                                         onChange={(e) => onStartDateChange(e.target.value)}
@@ -138,12 +138,11 @@ export default function WeeklyFilters({
                     {/* Search */}
                     <div className="relative min-w-[220px]">
                         <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                        <input
+                        <Input
                             type="text"
                             placeholder="Search DC #, folder, notes..."
                             value={searchQuery}
                             onChange={(e) => onSearchChange(e.target.value)}
-                            className="w-full pl-9 pr-3 py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none transition-all"
                         />
                     </div>
 
@@ -171,7 +170,7 @@ export default function WeeklyFilters({
                     <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
                         <CalendarIcon className="h-4 w-4 text-slate-400" />
                         <span>From:</span>
-                        <input
+                        <Input
                             type="date"
                             value={startDateFilter}
                             onChange={(e) => onStartDateChange(e.target.value)}
