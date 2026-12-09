@@ -25,7 +25,7 @@ function PaginationInner({ totalPages }: { totalPages: number }) {
     <>
       {/*  NOTE: Uncomment this code in Chapter 11 */}
 
-      <div className="inline-flex">
+      <div className="inline-flex max-w-full overflow-x-auto py-0.5">
         <PaginationArrow
           direction="left"
           href={createPageURL(currentPage - 1)}

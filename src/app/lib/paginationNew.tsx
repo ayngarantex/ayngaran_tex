@@ -18,7 +18,7 @@ export default function PaginationNew({
   const allPages = generatePagination(currentPage, totalPages);
 
   return (
-    <div className="inline-flex">
+    <div className="inline-flex max-w-full overflow-x-auto py-0.5">
       <PaginationArrow
         direction="left"
         onClick={() => onPageChange(currentPage - 1)}
