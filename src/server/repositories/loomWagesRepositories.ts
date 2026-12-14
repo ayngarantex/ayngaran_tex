@@ -442,10 +442,9 @@ export const getLoomWagesConsolidated = async (
     const loomPendingAdvanceMap: Record<number, number> = {};
     for (const lidStr of Object.keys(loomOpeningBalanceMap)) {
         const lid = Number(lidStr);
-        const openingAdv = loomOpeningBalanceMap[lid] || 0;
         const advGiven = loomAdvanceGivenMap[lid] || 0;
         const advCut = loomAdvanceDeductedMap[lid] || 0;
-        loomPendingAdvanceMap[lid] = Number(Math.max(0, openingAdv + advGiven - advCut).toFixed(2));
+        loomPendingAdvanceMap[lid] = Number(Math.max(0, advGiven - advCut).toFixed(2));
     }
 
     // Format consolidated list
@@ -474,6 +473,7 @@ export const getLoomWagesConsolidated = async (
             })
             .reduce((sum, p) => sum + p.Amount, 0);
 
+
         const advancePaidAmount = itemPayments
             .filter(p => {
                 const pt = (p.PaymentType || '').toLowerCase();
@@ -501,7 +501,7 @@ export const getLoomWagesConsolidated = async (
         const cashPaidAmount = paidInAmount;
 
         // Effective Paid Amount for the week = Cash Paid + Advance Paid (excludes Advance Deduction to avoid double-counting)
-        const effectivePaidAmount = Number((cashPaidAmount + advancePaidAmount).toFixed(2));
+        const effectivePaidAmount = Number((cashPaidAmount + advanceDeductedAmount).toFixed(2));
 
         // Add opening balance ONLY ONCE per loom (applied to its earliest week row)
         const isEarliestWeekForLoom = loomEarliestWeekMap[group.LoomId] === group.WeekStartDate;

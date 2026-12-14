@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { TrashIcon } from '@heroicons/react/24/outline';
 import { removeLoomWagePayment } from '@/app/api/node/loom-wages';
 import { formatDateNew } from '@/app/lib/utils';
@@ -13,14 +14,27 @@ interface PaymentsTabProps {
 }
 
 export default function PaymentsTab({ record, onReload }: PaymentsTabProps) {
+    const router = useRouter();
+    const [deletingId, setDeletingId] = useState<number | null>(null);
+
     const handleDeletePayment = async (paymentId: number) => {
+        if (deletingId !== null) return;
         if (!confirm('Are you sure you want to delete this payment record?')) return;
 
-        const res = await removeLoomWagePayment(paymentId);
-        if (res.success) {
-            onReload();
-        } else {
-            alert(res.error || 'Failed to delete payment');
+        setDeletingId(paymentId);
+        try {
+            const res = await removeLoomWagePayment(Number(paymentId));
+            if (res?.success) {
+                router.refresh();
+                onReload();
+            } else {
+                alert(res?.error || 'Failed to delete payment');
+            }
+        } catch (err: any) {
+            console.error('Delete payment error:', err);
+            alert(err?.message || 'Failed to delete payment');
+        } finally {
+            setDeletingId(null);
         }
     };
 
@@ -59,9 +73,11 @@ export default function PaymentsTab({ record, onReload }: PaymentsTabProps) {
                                     ₹ {p.Amount.toFixed(2)}
                                 </span>
                                 <button
+                                    type="button"
+                                    disabled={deletingId === p.PaymentId}
                                     onClick={() => handleDeletePayment(p.PaymentId)}
                                     title="Delete payment entry"
-                                    className="rounded-md p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
+                                    className="rounded-md p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer disabled:opacity-50"
                                 >
                                     <TrashIcon className="h-4 w-4" />
                                 </button>

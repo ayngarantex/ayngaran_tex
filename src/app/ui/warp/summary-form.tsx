@@ -244,7 +244,7 @@ export default function EditForm({
                 return (
                   <div
                     key={`selP_${rowIndex}`}
-                    className={`flex flex-col mb-3 p-3 rounded-lg border text-sm ${isWarpCompleted ? 'bg-green-200 border-green-200' : 'bg-gray-50 border-gray-200'}`}
+                    className={`flex flex-col mb-3 p-3 rounded-lg border text-sm ${((Array.isArray(row.shortages) ? row.shortages : []).filter((i: any) => (i.Type || 'Shortage') !== 'Damage').reduce((s: number, item: any) => s + (Number(item.Shortage) || 0), 0)) > 0 ? 'bg-orange-200 border-orange-200' : (isWarpCompleted ? 'bg-green-200 border-green-200' : 'bg-gray-50 border-gray-200')}`}
                   >
                     <div className="flex justify-between items-center font-medium text-gray-800 mb-2">
                       <div className="flex items-center gap-1.5">

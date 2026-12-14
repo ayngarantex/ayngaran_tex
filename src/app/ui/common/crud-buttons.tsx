@@ -18,7 +18,7 @@ export function CreateButton({
       href={href}
       title={label}
       className={clsx(
-        'inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 sm:px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 no-print',
+        'inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3 sm:px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 no-print',
         className,
       )}
     >
