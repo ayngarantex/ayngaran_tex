@@ -60,7 +60,7 @@ export default function WarpSummaryTable({
                 summary.map((row: any, index: number) => (
                   <tr
                     key={`sum-${index}`}
-                    className={`w-full border-b py-3 text-sm last-of-type:border-none [&:first-child>td:first-child]:rounded-tl-lg [&:first-child>td:last-child]:rounded-tr-lg [&:last-child>td:first-child]:rounded-bl-lg [&:last-child>td:last-child]:rounded-br-lg ${row.IsCompleted === 1 ? 'bg-red-300' : ''}`}
+                    className={`w-full border-b py-3 text-sm last-of-type:border-none [&:first-child>td:first-child]:rounded-tl-lg [&:first-child>td:last-child]:rounded-tr-lg [&:last-child>td:first-child]:rounded-bl-lg [&:last-child>td:last-child]:rounded-br-lg ${row.TotalShortage > 0 ? 'bg-orange-300' : (row.IsCompleted > 0 ? 'bg-green-300' : '')}`}
                   >
                     <td className="whitespace-nowrap py-4 pl-6 pr-3 font-semibold text-gray-800">
                       <div className="flex items-center gap-2">

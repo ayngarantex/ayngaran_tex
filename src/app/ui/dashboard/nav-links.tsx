@@ -50,6 +50,7 @@ const linkGroups = [
     icon: WrenchScrewdriverIcon,
     items: [
       { name: 'Yarns', href: '/admin/yarns', icon: NumberedListIcon },
+      { name: 'Babbin', href: '/admin/babbin', icon: ArrowPathRoundedSquareIcon },
       { name: 'Sizing', href: '/admin/sizing', icon: AdjustmentsVerticalIcon },
       { name: 'Job Works', href: '/admin/jobworks', icon: UserGroupIcon },
       { name: 'Products', href: '/admin/products', icon: CubeIcon },
