@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react';
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button, Input } from '@/app/ui/common';
 import { UserCircleIcon } from '@heroicons/react/24/outline';
@@ -9,9 +9,14 @@ import { updateCustomer } from '@/app/api/node/customers';
 
 export default function EditForm({
   customer,
+  onSuccess,
+  onCancel,
 }: {
   customer: any;
+  onSuccess?: () => void;
+  onCancel?: () => void;
 }) {
+  const router = useRouter();
   const [customerName, setCustomerName] = useState("");
   const [state, setState] = useState("TamilNadu");
   const [phone, setPhone] = useState("");
@@ -48,7 +53,12 @@ export default function EditForm({
 
     const res = await updateCustomer(customerData);
     if (res) {
-      window.location.href = '/admin/customers';
+      if (onSuccess) {
+        onSuccess();
+        router.refresh();
+      } else {
+        window.location.href = '/admin/customers';
+      }
     }
 
     // const jsonBody = JSON.stringify({
@@ -70,7 +80,7 @@ export default function EditForm({
     <form>
       <div className="rounded-md bg-blue-50 p-4 md:p-6">
         {/* Customer Select */}
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <div className="mb-4 w-full">
             <label htmlFor="name" className="mb-2 block text-sm font-medium">
               Customer Name
@@ -107,7 +117,7 @@ export default function EditForm({
           </div>
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <div className="mb-4 w-full">
             <label htmlFor="customer" className="mb-2 block text-sm font-medium">
               State
@@ -139,9 +149,9 @@ export default function EditForm({
           </div>
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 gap-6'>
           {/* Invoice Number */}
-          <div className="mb-4 w-1/2">
+          <div className="mb-4">
             <label htmlFor="address" className="mb-2 block text-sm font-medium">
               Address Line 1
             </label>
@@ -163,8 +173,8 @@ export default function EditForm({
           </div>
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
-          <div className="mb-4 w-1/2">
+        <div className='grid grid-cols-1 sm:grid-cols-2 gap-6'>
+          <div className="mb-4">
             <label htmlFor="address2" className="mb-2 block text-sm font-medium">
               Address line 2
             </label>
@@ -185,7 +195,7 @@ export default function EditForm({
           </div>
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <div className="mb-4 w-full">
             <label htmlFor="mobile" className="mb-2 block text-sm font-medium">
               Mobile
@@ -221,7 +231,7 @@ export default function EditForm({
             </div>
           </div>
         </div>
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <div className="mb-4 w-full">
             <label htmlFor="agent" className="mb-2 block text-sm font-medium">
               Agent
@@ -242,12 +252,16 @@ export default function EditForm({
         </div>
       </div>
       <div className="mt-6 flex justify-end gap-4">
-        <Link
-          href="/admin/customers"
-          className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-blue-200"
-        >
-          Cancel
-        </Link>
+        {onCancel ? (
+          <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
+        ) : (
+          <Link
+            href="/admin/customers"
+            className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-blue-200"
+          >
+            Cancel
+          </Link>
+        )}
         <Button type="button" onClick={handleSubmit}>Update Customer</Button>
       </div>
     </form>

@@ -12,9 +12,13 @@ import { fetchAllProducts } from '@/app/api/node/product';
 import SearchDropdown from '@/app/ui/search-dropdown';
 
 export default function Form({
-  suppliers
+  suppliers,
+  onSuccess,
+  onCancel,
 }: {
   suppliers: SupplierField[];
+  onSuccess?: () => void;
+  onCancel?: () => void;
 }) {
   const router = useRouter();
   const [selectedSupplier, setSelectedSupplier] = useState<SupplierField | null>(null);
@@ -108,7 +112,12 @@ export default function Form({
       });
 
       if (data?.PurchaseId) {
-        router.push('/admin/purchases');
+        if (onSuccess) {
+          onSuccess();
+          router.refresh();
+        } else {
+          router.push('/admin/purchases');
+        }
       } else {
         setSubmitLoading(false);
       }
@@ -273,8 +282,8 @@ export default function Form({
               Bill Type
             </legend>
             <div className="rounded-lg border border-gray-500 px-[14px] py-3">
-              <div className="flex gap-3">
-                <div className={`flex items-center ${billType === 'gst' ? "" : "my-6"}`}>
+              <div className="flex flex-wrap gap-3">
+                <div className="flex items-center py-1">
                   <input
                     id="gst"
                     name="billType"
@@ -293,7 +302,7 @@ export default function Form({
                     Gst
                   </label>
                 </div>
-                <div className={`flex items-center ${billType === 'gst' ? "" : "my-6"}`}>
+                <div className="flex items-center py-1">
                   <input
                     id="normal"
                     name="billType"
@@ -313,7 +322,7 @@ export default function Form({
                   </label>
                 </div>
                 {billType === 'gst' ?
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 ml-6">
+                  <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200">
                     <div>
                       <label htmlFor="taxPercentage" className="mb-2 block text-sm font-medium">
                         Tax Percentage
@@ -458,12 +467,18 @@ export default function Form({
 
       </div>
       <div className="mt-6 flex justify-end gap-4">
-        <Link
-          href="/admin/purchases"
-          className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-base font-medium text-gray-600 transition-colors hover:bg-blue-200"
-        >
-          Cancel
-        </Link>
+        {onCancel ? (
+          <Button type="button" variant="secondary" onClick={onCancel}>
+            Cancel
+          </Button>
+        ) : (
+          <Link
+            href="/admin/purchases"
+            className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-base font-medium text-gray-600 transition-colors hover:bg-blue-200"
+          >
+            Cancel
+          </Link>
+        )}
         <Button type="button" onClick={() => {
           setSubmitLoading(true)
           if (!submitLoading) {

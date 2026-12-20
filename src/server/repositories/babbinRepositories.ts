@@ -1,38 +1,5 @@
 import db from '../config/db';
 
-let tableInitialized = false;
-
-/**
- * Ensures the babbin_entries table exists before running queries.
- */
-export async function ensureBabbinTable() {
-    if (tableInitialized) return;
-    await db.query(`
-        CREATE TABLE IF NOT EXISTS babbin_entries (
-            Id INT AUTO_INCREMENT PRIMARY KEY,
-            EntryDate DATE NOT NULL,
-            LoomId INT NULL,
-            ItemType VARCHAR(20) NOT NULL,
-            BabbinState VARCHAR(20) NULL,
-            ActionType VARCHAR(20) NOT NULL,
-            BabbinCount INT NULL DEFAULT 0,
-            Color VARCHAR(100) NULL,
-            Weight DECIMAL(10, 2) NULL DEFAULT 0,
-            FromStock TINYINT(1) NOT NULL DEFAULT 0,
-            Notes VARCHAR(255) NULL,
-            LoomEntryId INT NULL,
-            CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    `);
-    const [cols]: any = await db.query(
-        `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'babbin_entries' AND COLUMN_NAME = 'LoomEntryId'`
-    );
-    if (!cols || cols.length === 0) {
-        await db.query(`ALTER TABLE babbin_entries ADD COLUMN LoomEntryId INT NULL`);
-    }
-    tableInitialized = true;
-}
-
 export interface BabbinEntryFilter {
     query?: string;
     loomId?: string;
@@ -74,6 +41,8 @@ function buildFilterWhere(filter: BabbinEntryFilter) {
     if (filter.actionType && filter.actionType !== '') {
         conditions.push('b.ActionType = ?');
         params.push(filter.actionType);
+    } else {
+        conditions.push("b.ActionType <> 'opening'");
     }
     if (filter.color && filter.color.trim() !== '') {
         conditions.push('LOWER(TRIM(COALESCE(b.Color, \'\'))) = ?');
@@ -93,7 +62,6 @@ function buildFilterWhere(filter: BabbinEntryFilter) {
 }
 
 export async function getBabbinEntries(filter: BabbinEntryFilter = {}) {
-    await ensureBabbinTable();
     const { whereClause, params } = buildFilterWhere(filter);
     let sql = `
         SELECT b.*, l.LoomName, l.LoomType
@@ -113,7 +81,6 @@ export async function getBabbinEntries(filter: BabbinEntryFilter = {}) {
 }
 
 export async function getBabbinEntriesCount(filter: BabbinEntryFilter = {}) {
-    await ensureBabbinTable();
     const { whereClause, params } = buildFilterWhere(filter);
     const [rows]: any = await db.query(
         `SELECT COUNT(*) AS count FROM babbin_entries b LEFT JOIN loom_details l ON b.LoomId = l.LoomId ${whereClause}`,
@@ -123,7 +90,6 @@ export async function getBabbinEntriesCount(filter: BabbinEntryFilter = {}) {
 }
 
 export async function getBabbinEntryById(id: number | string) {
-    await ensureBabbinTable();
     const [rows]: any = await db.query(
         `SELECT b.*, l.LoomName, l.LoomType
          FROM babbin_entries b
@@ -152,7 +118,6 @@ function buildLoomEntryDetails(babbinState: string | null, babbinCount: number, 
 }
 
 export async function createBabbinEntry(data: any) {
-    await ensureBabbinTable();
     const loomId = data.LoomId && Number(data.LoomId) > 0 ? Number(data.LoomId) : null;
     const itemType = data.ItemType === 'yarn' ? 'yarn' : 'babbin';
     const babbinState = itemType === 'babbin' ? (data.BabbinState === 'full' ? 'full' : 'empty') : null;
@@ -182,7 +147,6 @@ export async function createBabbinEntry(data: any) {
 }
 
 export async function createBabbinEntriesBatch(entries: any[]) {
-    await ensureBabbinTable();
     const insertedIds: number[] = [];
     for (const data of entries) {
         const res = await createBabbinEntry(data);
@@ -192,7 +156,6 @@ export async function createBabbinEntriesBatch(entries: any[]) {
 }
 
 export async function updateBabbinEntry(id: number | string, data: any) {
-    await ensureBabbinTable();
     const existing = await getBabbinEntryById(id);
     const loomId = data.LoomId && Number(data.LoomId) > 0 ? Number(data.LoomId) : null;
     const itemType = data.ItemType === 'yarn' ? 'yarn' : 'babbin';
@@ -236,7 +199,6 @@ export async function updateBabbinEntry(id: number | string, data: any) {
 }
 
 export async function deleteBabbinEntry(id: number | string) {
-    await ensureBabbinTable();
     const existing = await getBabbinEntryById(id);
     if (existing?.LoomEntryId) {
         await db.query('DELETE FROM loom_entries WHERE LoomEntryId = ?', [existing.LoomEntryId]);
@@ -250,14 +212,139 @@ export async function deleteBabbinEntry(id: number | string) {
  * and Loom-wise Empty/Full Babbins & Color-wise Yarn Balance for all looms.
  */
 export async function getBabbinStockAndLoomBalances() {
-    await ensureBabbinTable();
 
-    const [emptyRows]: any = await db.query(`
-        SELECT ActionType, COALESCE(BabbinCount, 0) AS BabbinCount
-        FROM babbin_entries
-        WHERE ItemType = 'babbin' AND BabbinState = 'empty'
-        ORDER BY EntryDate ASC, Id ASC
-    `);
+    const [
+        [emptyRows],
+        [colorStockRows],
+        [inHandStockItemRows],
+        [loomRows],
+        [loomColorRows],
+        [babbinColorRows],
+    ]: any = await Promise.all([
+        db.query(`
+            SELECT ActionType, COALESCE(BabbinCount, 0) AS BabbinCount
+            FROM babbin_entries
+            WHERE ItemType = 'babbin' AND BabbinState = 'empty'
+            ORDER BY EntryDate ASC, Id ASC
+        `),
+        db.query(`
+            SELECT
+                MAX(TRIM(Color)) AS Color,
+                LOWER(TRIM(Color)) AS ColorKey,
+                COALESCE(SUM(
+                    CASE
+                        WHEN ItemType = 'babbin' AND BabbinState = 'full' AND ActionType IN ('opening', 'return') THEN COALESCE(BabbinCount, 0)
+                        WHEN ItemType = 'babbin' AND BabbinState = 'full' AND ActionType = 'given' THEN -COALESCE(BabbinCount, 0)
+                        ELSE 0
+                    END
+                ), 0) AS BabbinCount,
+                COALESCE(SUM(
+                    CASE
+                        WHEN ItemType = 'babbin' AND BabbinState = 'full' AND ActionType IN ('opening', 'return') THEN COALESCE(Weight, 0)
+                        WHEN ItemType = 'babbin' AND BabbinState = 'full' AND ActionType = 'given' THEN -COALESCE(Weight, 0)
+                        WHEN ItemType = 'yarn' AND ActionType = 'given' AND FromStock = 1 THEN -COALESCE(Weight, 0)
+                        ELSE 0
+                    END
+                ), 0) AS YarnWeight
+            FROM babbin_entries
+            WHERE Color IS NOT NULL AND TRIM(Color) <> ''
+            GROUP BY LOWER(TRIM(Color))
+            HAVING BabbinCount <> 0 OR YarnWeight <> 0
+            ORDER BY Color ASC
+        `),
+        db.query(`
+            SELECT
+                b.Id,
+                b.EntryDate,
+                TRIM(b.Color) AS Color,
+                COALESCE(b.BabbinCount, 0) AS BabbinCount,
+                COALESCE(b.Weight, 0) AS YarnWeight,
+                b.Notes,
+                l.LoomName
+            FROM babbin_entries b
+            LEFT JOIN loom_details l ON b.LoomId = l.LoomId
+            WHERE b.ItemType = 'babbin'
+              AND b.BabbinState = 'full'
+              AND b.ActionType IN ('opening', 'return')
+              AND b.Color IS NOT NULL
+              AND TRIM(b.Color) <> ''
+            ORDER BY b.EntryDate DESC, b.Id DESC
+        `),
+        db.query(`
+            SELECT
+                l.LoomId,
+                l.LoomName,
+                l.LoomType,
+                COALESCE(SUM(
+                    CASE
+                        WHEN b.ItemType = 'babbin' AND b.BabbinState = 'empty' AND b.ActionType = 'given' THEN COALESCE(b.BabbinCount, 0)
+                        WHEN b.ItemType = 'babbin' AND b.BabbinState = 'empty' AND b.ActionType = 'return' THEN -COALESCE(b.BabbinCount, 0)
+                        ELSE 0
+                    END
+                ), 0) AS EmptyBabbins,
+                COALESCE(SUM(
+                    CASE
+                        WHEN b.ItemType = 'babbin' AND b.BabbinState = 'full' AND b.ActionType = 'given' THEN COALESCE(b.BabbinCount, 0)
+                        WHEN b.ItemType = 'babbin' AND b.BabbinState = 'full' AND b.ActionType = 'return' THEN -COALESCE(b.BabbinCount, 0)
+                        ELSE 0
+                    END
+                ), 0) AS FullBabbins,
+                COALESCE(SUM(
+                    CASE
+                        WHEN b.ActionType = 'given' AND (b.ItemType = 'yarn' OR (b.ItemType = 'babbin' AND b.BabbinState = 'full')) THEN COALESCE(b.Weight, 0)
+                        WHEN b.ActionType = 'return' AND (b.ItemType = 'yarn' OR (b.ItemType = 'babbin' AND b.BabbinState = 'full')) THEN -COALESCE(b.Weight, 0)
+                        ELSE 0
+                    END
+                ), 0) AS TotalYarnBalance
+            FROM loom_details l
+            LEFT JOIN babbin_entries b ON l.LoomId = b.LoomId
+            GROUP BY l.LoomId, l.LoomName, l.LoomType
+            ORDER BY l.LoomType ASC, l.LoomName ASC
+        `),
+        db.query(`
+            SELECT
+                b.LoomId,
+                MAX(
+                    CASE
+                        WHEN LOWER(TRIM(b.Color)) LIKE '% mokku'
+                            THEN TRIM(SUBSTRING(TRIM(b.Color), 1, CHAR_LENGTH(TRIM(b.Color)) - 6))
+                        ELSE TRIM(b.Color)
+                    END
+                ) AS Color,
+                COALESCE(SUM(
+                    CASE
+                        WHEN b.ItemType = 'babbin' AND b.BabbinState = 'full' AND b.ActionType = 'given' THEN COALESCE(b.BabbinCount, 0)
+                        WHEN b.ItemType = 'babbin' AND b.BabbinState = 'full' AND b.ActionType = 'return' THEN -COALESCE(b.BabbinCount, 0)
+                        ELSE 0
+                    END
+                ), 0) AS FullBabbins,
+                COALESCE(SUM(
+                    CASE
+                        WHEN b.ActionType = 'given' AND (b.ItemType = 'yarn' OR (b.ItemType = 'babbin' AND b.BabbinState = 'full')) THEN COALESCE(b.Weight, 0)
+                        WHEN b.ActionType = 'return' AND (b.ItemType = 'yarn' OR (b.ItemType = 'babbin' AND b.BabbinState = 'full')) THEN -COALESCE(b.Weight, 0)
+                        ELSE 0
+                    END
+                ), 0) AS YarnBalance
+            FROM babbin_entries b
+            WHERE b.LoomId IS NOT NULL AND b.Color IS NOT NULL AND TRIM(b.Color) <> ''
+            GROUP BY b.LoomId, LOWER(
+                CASE
+                    WHEN LOWER(TRIM(b.Color)) LIKE '% mokku'
+                        THEN TRIM(SUBSTRING(TRIM(b.Color), 1, CHAR_LENGTH(TRIM(b.Color)) - 6))
+                    ELSE TRIM(b.Color)
+                END
+            )
+            HAVING FullBabbins <> 0 OR YarnBalance <> 0
+            ORDER BY Color ASC
+        `),
+        db.query(`
+            SELECT DISTINCT TRIM(Color) AS Color
+            FROM babbin_entries
+            WHERE Color IS NOT NULL AND TRIM(Color) <> ''
+            ORDER BY Color ASC
+        `),
+    ]);
+
     let emptyBabbinsInHand = 0;
     for (const row of emptyRows) {
         if (row.ActionType === 'opening' || row.ActionType === 'return') {
@@ -266,108 +353,6 @@ export async function getBabbinStockAndLoomBalances() {
             emptyBabbinsInHand = Math.max(0, emptyBabbinsInHand - Number(row.BabbinCount || 0));
         }
     }
-
-    const [colorStockRows]: any = await db.query(`
-        SELECT
-            MAX(TRIM(Color)) AS Color,
-            LOWER(TRIM(Color)) AS ColorKey,
-            COALESCE(SUM(
-                CASE
-                    WHEN ItemType = 'babbin' AND BabbinState = 'full' AND ActionType IN ('opening', 'return') THEN COALESCE(BabbinCount, 0)
-                    WHEN ItemType = 'babbin' AND BabbinState = 'full' AND ActionType = 'given' THEN -COALESCE(BabbinCount, 0)
-                    ELSE 0
-                END
-            ), 0) AS BabbinCount,
-            COALESCE(SUM(
-                CASE
-                    WHEN ItemType = 'babbin' AND BabbinState = 'full' AND ActionType IN ('opening', 'return') THEN COALESCE(Weight, 0)
-                    WHEN ItemType = 'babbin' AND BabbinState = 'full' AND ActionType = 'given' THEN -COALESCE(Weight, 0)
-                    WHEN ItemType = 'yarn' AND ActionType = 'given' AND FromStock = 1 THEN -COALESCE(Weight, 0)
-                    ELSE 0
-                END
-            ), 0) AS YarnWeight
-        FROM babbin_entries
-        WHERE Color IS NOT NULL AND TRIM(Color) <> ''
-        GROUP BY LOWER(TRIM(Color))
-        HAVING BabbinCount <> 0 OR YarnWeight <> 0
-        ORDER BY Color ASC
-    `);
-
-    const [inHandStockItemRows]: any = await db.query(`
-        SELECT
-            b.Id,
-            b.EntryDate,
-            TRIM(b.Color) AS Color,
-            COALESCE(b.BabbinCount, 0) AS BabbinCount,
-            COALESCE(b.Weight, 0) AS YarnWeight,
-            b.Notes,
-            l.LoomName
-        FROM babbin_entries b
-        LEFT JOIN loom_details l ON b.LoomId = l.LoomId
-        WHERE b.ItemType = 'babbin'
-          AND b.BabbinState = 'full'
-          AND b.ActionType IN ('opening', 'return')
-          AND b.Color IS NOT NULL
-          AND TRIM(b.Color) <> ''
-        ORDER BY b.EntryDate DESC, b.Id DESC
-    `);
-
-    const [loomRows]: any = await db.query(`
-        SELECT
-            l.LoomId,
-            l.LoomName,
-            l.LoomType,
-            COALESCE(SUM(
-                CASE
-                    WHEN b.ItemType = 'babbin' AND b.BabbinState = 'empty' AND b.ActionType = 'given' THEN COALESCE(b.BabbinCount, 0)
-                    WHEN b.ItemType = 'babbin' AND b.BabbinState = 'empty' AND b.ActionType = 'return' THEN -COALESCE(b.BabbinCount, 0)
-                    ELSE 0
-                END
-            ), 0) AS EmptyBabbins,
-            COALESCE(SUM(
-                CASE
-                    WHEN b.ItemType = 'babbin' AND b.BabbinState = 'full' AND b.ActionType = 'given' THEN COALESCE(b.BabbinCount, 0)
-                    WHEN b.ItemType = 'babbin' AND b.BabbinState = 'full' AND b.ActionType = 'return' THEN -COALESCE(b.BabbinCount, 0)
-                    ELSE 0
-                END
-            ), 0) AS FullBabbins,
-            COALESCE(SUM(
-                CASE
-                    WHEN b.ActionType = 'given' AND (b.ItemType = 'yarn' OR (b.ItemType = 'babbin' AND b.BabbinState = 'full')) THEN COALESCE(b.Weight, 0)
-                    WHEN b.ActionType = 'return' AND (b.ItemType = 'yarn' OR (b.ItemType = 'babbin' AND b.BabbinState = 'full')) THEN -COALESCE(b.Weight, 0)
-                    ELSE 0
-                END
-            ), 0) AS TotalYarnBalance
-        FROM loom_details l
-        LEFT JOIN babbin_entries b ON l.LoomId = b.LoomId
-        GROUP BY l.LoomId, l.LoomName, l.LoomType
-        ORDER BY l.LoomType ASC, l.LoomName ASC
-    `);
-
-    const [loomColorRows]: any = await db.query(`
-        SELECT
-            b.LoomId,
-            MAX(TRIM(b.Color)) AS Color,
-            COALESCE(SUM(
-                CASE
-                    WHEN b.ItemType = 'babbin' AND b.BabbinState = 'full' AND b.ActionType = 'given' THEN COALESCE(b.BabbinCount, 0)
-                    WHEN b.ItemType = 'babbin' AND b.BabbinState = 'full' AND b.ActionType = 'return' THEN -COALESCE(b.BabbinCount, 0)
-                    ELSE 0
-                END
-            ), 0) AS FullBabbins,
-            COALESCE(SUM(
-                CASE
-                    WHEN b.ActionType = 'given' AND (b.ItemType = 'yarn' OR (b.ItemType = 'babbin' AND b.BabbinState = 'full')) THEN COALESCE(b.Weight, 0)
-                    WHEN b.ActionType = 'return' AND (b.ItemType = 'yarn' OR (b.ItemType = 'babbin' AND b.BabbinState = 'full')) THEN -COALESCE(b.Weight, 0)
-                    ELSE 0
-                END
-            ), 0) AS YarnBalance
-        FROM babbin_entries b
-        WHERE b.LoomId IS NOT NULL AND b.Color IS NOT NULL AND TRIM(b.Color) <> ''
-        GROUP BY b.LoomId, LOWER(TRIM(b.Color))
-        HAVING FullBabbins <> 0 OR YarnBalance <> 0
-        ORDER BY Color ASC
-    `);
 
     const colorMap = new Map<number, any[]>();
     for (const row of loomColorRows) {
@@ -390,22 +375,54 @@ export async function getBabbinStockAndLoomBalances() {
         ColorBalances: colorMap.get(l.LoomId) || [],
     }));
 
-    return {
-        emptyBabbinsInHand,
-        colorStocks: colorStockRows.map((r: any) => ({
+    const normalizedColorStocks = colorStockRows
+        .map((r: any) => ({
             Color: r.Color,
             BabbinCount: Number(r.BabbinCount || 0),
             YarnWeight: Number(Number(r.YarnWeight || 0).toFixed(2)),
-        })),
-        inHandStockItems: inHandStockItemRows.map((r: any) => ({
+        }))
+        .filter((c: any) => c.BabbinCount > 0 || c.YarnWeight > 0);
+
+    const remainingByColor = new Map<string, { count: number; weight: number }>();
+    for (const c of normalizedColorStocks) {
+        remainingByColor.set(String(c.Color).trim().toLowerCase(), {
+            count: Math.max(0, c.BabbinCount),
+            weight: Math.max(0, c.YarnWeight),
+        });
+    }
+
+    const availableInHandItems: any[] = [];
+    for (const r of inHandStockItemRows) {
+        const key = String(r.Color || '').trim().toLowerCase();
+        const rem = remainingByColor.get(key);
+        if (!rem || (rem.count <= 0 && rem.weight <= 0)) continue;
+
+        const rowCount = Number(r.BabbinCount || 0);
+        const rowWeight = Number(Number(r.YarnWeight || 0).toFixed(2));
+        const availCount = rem.count > 0 ? Math.min(rowCount, rem.count) : 0;
+        const availWeight = rem.weight > 0 ? Number(Math.min(rowWeight, rem.weight).toFixed(2)) : 0;
+
+        if (availCount <= 0 && availWeight <= 0) continue;
+
+        rem.count = Math.max(0, rem.count - availCount);
+        rem.weight = Number(Math.max(0, rem.weight - availWeight).toFixed(2));
+
+        availableInHandItems.push({
             Id: r.Id,
             EntryDate: r.EntryDate,
             Color: r.Color,
-            BabbinCount: Number(r.BabbinCount || 0),
-            YarnWeight: Number(Number(r.YarnWeight || 0).toFixed(2)),
+            BabbinCount: availCount,
+            YarnWeight: availWeight,
             Notes: r.Notes || '',
             LoomName: r.LoomName || '',
-        })),
+        });
+    }
+
+    return {
+        emptyBabbinsInHand,
+        colorStocks: normalizedColorStocks,
+        babbinColors: (babbinColorRows || []).map((r: any) => String(r.Color)).filter(Boolean),
+        inHandStockItems: availableInHandItems,
         loomBalances,
     };
 }

@@ -148,7 +148,7 @@ export default function EditForm({
     <form>
       <div className="rounded-md bg-blue-50 p-4 md:p-6">
         {/* Customer Select */}
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <div className="mb-4 w-full">
             <label htmlFor="color" className="mb-2 block text-sm font-medium">
               Date

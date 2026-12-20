@@ -14,11 +14,47 @@ export const getWeekRange = (dateStr: string) => {
     return { weekStart, weekEnd };
 };
 
+function buildFoldingEntriesWhere(
+    search: string | null = null,
+    entryType: string | null = null,
+    productItem: string | null = null
+) {
+    const conditions: string[] = [];
+    const params: any[] = [];
+
+    if (search && search.trim() !== '') {
+        const searchEscaped = `%${search.trim().toLowerCase()}%`;
+        conditions.push(
+            `(LOWER(FE.DcNumber) LIKE ? OR LOWER(FE.Notes) LIKE ? OR LOWER(FE.Folder) LIKE ? OR LOWER(L.LoomName) LIKE ? OR LOWER(FE.Type) LIKE ? OR DATE_FORMAT(FE.Date, '%Y-%m-%d') LIKE ?)`
+        );
+        params.push(searchEscaped, searchEscaped, searchEscaped, searchEscaped, searchEscaped, searchEscaped);
+    }
+
+    if (entryType === 'Given') {
+        conditions.push(`(FE.Type IS NULL OR FE.Type <> 'Return')`);
+    } else if (entryType === 'Return' || entryType === 'Taken') {
+        conditions.push(`FE.Type = 'Return'`);
+    }
+
+    if (productItem && productItem.trim() !== '') {
+        conditions.push(
+            `COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(FE.Items, CONCAT('$."', REPLACE(?, '"', '\\"'), '"'))) AS DECIMAL(10,2)), 0) > 0`
+        );
+        params.push(productItem.trim());
+    }
+
+    const whereClause = conditions.length > 0 ? ` WHERE ${conditions.join(' AND ')}` : '';
+    return { whereClause, params };
+}
+
 export const getFoldingEntries = async (
     search: string | null = null,
     page: number | null = 1,
-    limit: number | null = 20
+    limit: number | null = 20,
+    entryType: string | null = null,
+    productItem: string | null = null
 ) => {
+    const { whereClause, params } = buildFoldingEntriesWhere(search, entryType, productItem);
 
     let sql = `
         SELECT 
@@ -35,16 +71,9 @@ export const getFoldingEntries = async (
             FE.CreatedAt
         FROM folding_entries FE
         LEFT JOIN loom_details L ON FE.LoomId = L.LoomId
+        ${whereClause}
+        ORDER BY FE.Date DESC, FE.FoldingId DESC
     `;
-    const params: any[] = [];
-
-    if (search && search.trim() !== '') {
-        const searchEscaped = `%${search.trim().toLowerCase()}%`;
-        sql += ` WHERE (LOWER(FE.DcNumber) LIKE ? OR LOWER(FE.Notes) LIKE ? OR LOWER(FE.Folder) LIKE ? OR LOWER(L.LoomName) LIKE ? OR LOWER(FE.Type) LIKE ? OR DATE_FORMAT(FE.Date, '%Y-%m-%d') LIKE ?)`;
-        params.push(searchEscaped, searchEscaped, searchEscaped, searchEscaped, searchEscaped, searchEscaped);
-    }
-
-    sql += ` ORDER BY FE.Date DESC, FE.FoldingId DESC`;
 
     if (page && limit) {
         sql += ` LIMIT ? OFFSET ?`;
@@ -72,20 +101,19 @@ export const getFoldingEntries = async (
     });
 };
 
-export const getFoldingCount = async (search: string | null = null) => {
+export const getFoldingCount = async (
+    search: string | null = null,
+    entryType: string | null = null,
+    productItem: string | null = null
+) => {
+    const { whereClause, params } = buildFoldingEntriesWhere(search, entryType, productItem);
 
-    let sql = `
+    const sql = `
         SELECT COUNT(*) AS count 
         FROM folding_entries FE
         LEFT JOIN loom_details L ON FE.LoomId = L.LoomId
+        ${whereClause}
     `;
-    const params: any[] = [];
-
-    if (search && search.trim() !== '') {
-        const searchEscaped = `%${search.trim().toLowerCase()}%`;
-        sql += ` WHERE (LOWER(FE.DcNumber) LIKE ? OR LOWER(FE.Notes) LIKE ? OR LOWER(FE.Folder) LIKE ? OR LOWER(L.LoomName) LIKE ? OR LOWER(FE.Type) LIKE ? OR DATE_FORMAT(FE.Date, '%Y-%m-%d') LIKE ?)`;
-        params.push(searchEscaped, searchEscaped, searchEscaped, searchEscaped, searchEscaped, searchEscaped);
-    }
 
     const [rows]: any = await db.query(sql, params);
     return rows[0]?.count || 0;

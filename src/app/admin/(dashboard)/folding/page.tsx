@@ -1,12 +1,14 @@
 import { CreateFolding } from "@/app/ui/folding/buttons";
 import Table from "@/app/ui/folding/table";
 import WeeklyFoldingTable from "@/app/ui/folding/weekly-table";
+import EntriesFilters from "@/app/ui/folding/entries-filters";
 import Search from "@/app/ui/search";
 import Pagination from "@/app/lib/pagination";
 import { fetchFoldingCount, fetchFoldingWagesConsolidated } from "@/app/api/node/folding";
 import { fetchLooms } from "@/app/api/node/looms";
 import FoldingLumpSumPaymentModal from "@/app/ui/folding/folding-lump-sum-payment-modal";
-import { pageLimit } from "@/app/lib/utils";
+import StockReconciliationModal from "@/app/ui/stock-reconciliation/StockReconciliationModal";
+import { FoldingItems, pageLimit } from "@/app/lib/utils";
 import { Suspense } from "react";
 import Link from "next/link";
 import { CalendarDaysIcon, TableCellsIcon } from "@heroicons/react/24/outline";
@@ -18,6 +20,8 @@ export default async function Page(props: {
     loomId?: string;
     startDate?: string;
     view?: string;
+    entryType?: string;
+    product?: string;
   }>;
 }) {
   const searchParams = await props.searchParams;
@@ -26,11 +30,13 @@ export default async function Page(props: {
   const loomId = searchParams?.loomId || '';
   const startDate = searchParams?.startDate || '2026-09-27';
   const currentView = searchParams?.view || 'weekly';
+  const entryType = searchParams?.entryType || '';
+  const product = searchParams?.product || '';
 
   const [looms, weeklyRecords, totalCount] = await Promise.all([
     fetchLooms('folding', 0),
     fetchFoldingWagesConsolidated(query, loomId, startDate),
-    fetchFoldingCount(query),
+    fetchFoldingCount(query, entryType, product),
   ]);
   const totalPages = Math.ceil(Number(totalCount) / pageLimit) || 1;
 
@@ -44,7 +50,8 @@ export default async function Page(props: {
             Weekly consolidation by folder/loom with piece tracking (Given/Return), folding wages &amp; payments
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <StockReconciliationModal />
           <FoldingLumpSumPaymentModal looms={looms || []} />
           <CreateFolding type="Given" looms={looms || []} />
           <CreateFolding type="Return" looms={looms || []} />
@@ -88,15 +95,23 @@ export default async function Page(props: {
       {/* Tab Content */}
       {currentView === 'entries' ? (
         <div className="mt-2">
-          <div className="flex w-full items-center justify-between gap-3 border-b border-slate-200 pb-2 pt-2">
+          <div className="flex flex-wrap w-full items-center justify-between gap-3 border-b border-slate-200 pb-3 pt-2">
             <div className="w-full sm:w-80">
               <Search placeholder="Search DC #, date, notes..." />
             </div>
+            <Suspense fallback={null}>
+              <EntriesFilters items={FoldingItems()} />
+            </Suspense>
           </div>
 
           <div className="mt-2 flow-root">
-            <Suspense key={query + currentPage}>
-              <Table query={query} currentPage={currentPage} />
+            <Suspense key={`${query}-${currentPage}-${entryType}-${product}`}>
+              <Table
+                query={query}
+                currentPage={currentPage}
+                entryType={entryType}
+                product={product}
+              />
             </Suspense>
           </div>
 

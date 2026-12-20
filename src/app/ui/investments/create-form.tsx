@@ -5,7 +5,13 @@ import Link from 'next/link';
 import { Button, Input } from '@/app/ui/common';
 import { currentDate } from '@/app/lib/utils';
 
-export default function InvestmentCreateForm() {
+export default function InvestmentCreateForm({
+  onSuccess,
+  onCancel,
+}: {
+  onSuccess?: () => void;
+  onCancel?: () => void;
+} = {}) {
   const [date, setDate] = useState(currentDate());
   const [investorName, setInvestorName] = useState("");
   const [type, setType] = useState("Cash");
@@ -42,7 +48,11 @@ export default function InvestmentCreateForm() {
       });
 
       if (res.ok) {
-        window.location.href = '/admin/investments';
+        if (onSuccess) {
+          onSuccess();
+        } else {
+          window.location.href = '/admin/investments';
+        }
       } else {
         alert("Failed to save investment record");
       }
@@ -143,12 +153,18 @@ export default function InvestmentCreateForm() {
 
       {/* Buttons */}
       <div className="mt-6 flex justify-end gap-4">
-        <Link
-          href="/admin/investments"
-          className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-blue-200"
-        >
-          Cancel
-        </Link>
+        {onCancel ? (
+          <Button type="button" variant="secondary" onClick={onCancel}>
+            Cancel
+          </Button>
+        ) : (
+          <Link
+            href="/admin/investments"
+            className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-blue-200"
+          >
+            Cancel
+          </Link>
+        )}
         <Button type="submit" disabled={submitting}>
           {submitting ? "Saving..." : "Create Investment"}
         </Button>

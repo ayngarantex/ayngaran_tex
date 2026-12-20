@@ -409,13 +409,12 @@ export default function WeeklyProductSummary({
                                                             {formatDateNew(row.Date)}
                                                         </td>
                                                         <td className="px-3 py-2 whitespace-nowrap">
-                                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                                                isReturn
-                                                                    ? isShortage
-                                                                        ? 'bg-rose-100 text-rose-800'
-                                                                        : 'bg-amber-100 text-amber-800'
-                                                                    : 'bg-blue-100 text-blue-800'
-                                                            }`}>
+                                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isReturn
+                                                                ? isShortage
+                                                                    ? 'bg-rose-100 text-rose-800'
+                                                                    : 'bg-amber-100 text-amber-800'
+                                                                : 'bg-blue-100 text-blue-800'
+                                                                }`}>
                                                                 {isReturn ? (isShortage ? 'Shortage' : 'Return') : 'Given'}
                                                             </span>
                                                             {row.FoldedStatus !== 'unfolded' && !isShortage && (
@@ -431,9 +430,8 @@ export default function WeeklyProductSummary({
                                                         <td className="px-3 py-2 text-right font-extrabold text-blue-700 whitespace-nowrap">
                                                             {!isReturn ? `+${row.Qty.toLocaleString()}` : '-'}
                                                         </td>
-                                                        <td className={`px-3 py-2 text-right font-extrabold whitespace-nowrap ${
-                                                            isReturn && isShortage ? 'text-rose-700' : 'text-amber-700'
-                                                        }`}>
+                                                        <td className={`px-3 py-2 text-right font-extrabold whitespace-nowrap ${isReturn && isShortage ? 'text-rose-700' : 'text-amber-700'
+                                                            }`}>
                                                             {isReturn
                                                                 ? isShortage
                                                                     ? `${row.Qty.toLocaleString()} (Short)`

@@ -38,6 +38,7 @@ interface BabbinEntryModalProps {
   onClose: () => void;
   looms: any[];
   colorStocks: { Color: string; BabbinCount: number; YarnWeight: number }[];
+  babbinColors?: string[];
   entry?: any | null;
 }
 
@@ -46,6 +47,7 @@ export default function BabbinEntryModal({
   onClose,
   looms,
   colorStocks,
+  babbinColors = [],
   entry,
 }: BabbinEntryModalProps) {
   const router = useRouter();
@@ -373,8 +375,8 @@ export default function BabbinEntryModal({
                           required
                         />
                         <datalist id={`modal-colors-${idx}`}>
-                          {colorStocks.map((c) => (
-                            <option key={c.Color} value={c.Color} />
+                          {(babbinColors.length > 0 ? babbinColors : colorStocks.map((c) => c.Color)).map((colorName) => (
+                            <option key={colorName} value={colorName} />
                           ))}
                         </datalist>
                       </div>

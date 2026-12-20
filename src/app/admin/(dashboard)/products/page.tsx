@@ -2,6 +2,7 @@ import Pagination from '@/app/lib/pagination';
 import Search from '@/app/ui/search';
 import ListFilterBar from '@/app/ui/list-filter-bar';
 import { CreateProduct } from '@/app/ui/products/buttons';
+import StockReconciliationModal from '@/app/ui/stock-reconciliation/StockReconciliationModal';
 import Table from '@/app/ui/products/table';
 import { fetchProductCount, fetchProductTotals } from '@/app/api/node/product'; //node query
 import { pageLimit } from '@/app/lib/utils';
@@ -87,6 +88,7 @@ export default async function Page(props: {
         search={<Search placeholder="Search products..." />}
         actions={
           <>
+            <StockReconciliationModal />
             <Link
               href="/admin/products/stocks"
               className="flex h-10 items-center rounded-lg bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"

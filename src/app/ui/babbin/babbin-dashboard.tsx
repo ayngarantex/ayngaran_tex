@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { PlusIcon } from '@heroicons/react/24/outline';
+import { PlusIcon, ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { Button } from '@/app/ui/common';
 import { InHandStockModal, QuickBabbinModal } from './babbin-modals';
 import BabbinEntryModal from './babbin-entry-modal';
@@ -12,6 +12,7 @@ interface BabbinDashboardProps {
   summary: {
     emptyBabbinsInHand: number;
     colorStocks: { Color: string; BabbinCount: number; YarnWeight: number }[];
+    babbinColors?: string[];
     inHandStockItems?: {
       Id: number;
       EntryDate: string;
@@ -43,6 +44,7 @@ export default function BabbinDashboard({ looms, summary }: BabbinDashboardProps
   const [showQuickModal, setShowQuickModal] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showColorStock, setShowColorStock] = useState(true);
+  const [showBabbinYarnLeft, setShowBabbinYarnLeft] = useState(true);
   const [loomTypeFilter, setLoomTypeFilter] = useState<'all' | 'babbin' | 'loom'>('all');
   const [onlyNonZeroLooms, setOnlyNonZeroLooms] = useState(true);
 
@@ -155,11 +157,10 @@ export default function BabbinDashboard({ looms, summary }: BabbinDashboardProps
                     key={c.Color}
                     type="button"
                     onClick={() => handleColorCardClick(c.Color)}
-                    className={`rounded-lg border p-3 flex flex-col text-left transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-200'
-                        : 'border-slate-200 bg-slate-50 hover:border-indigo-300 hover:bg-indigo-50/40'
-                    }`}
+                    className={`rounded-lg border p-3 flex flex-col text-left transition-all cursor-pointer ${isSelected
+                      ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-200'
+                      : 'border-slate-200 bg-slate-50 hover:border-indigo-300 hover:bg-indigo-50/40'
+                      }`}
                   >
                     <div className="flex items-center justify-between w-full gap-1">
                       <span className="text-sm font-bold text-slate-800 truncate">{c.Color}</span>
@@ -185,6 +186,85 @@ export default function BabbinDashboard({ looms, summary }: BabbinDashboardProps
           )}
         </div>
       )}
+
+      {/* Separate Collapsible Block: Color-wise Yarn Left with Babbin Looms */}
+      {(() => {
+        const babbinLoomsWithYarn = summary.loomBalances.filter(
+          (l) =>
+            String(l.LoomType || '').toLowerCase() === 'babbin' &&
+            (l.ColorBalances || []).some((cb) => Number(cb.YarnBalance || 0) !== 0)
+        );
+        return (
+          <div className="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowBabbinYarnLeft((v) => !v)}
+              className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-slate-100/80 transition-colors cursor-pointer text-left"
+            >
+              <div className="flex items-center gap-2">
+                {showBabbinYarnLeft ? (
+                  <ChevronDownIcon className="h-4 w-4 text-slate-600 shrink-0" />
+                ) : (
+                  <ChevronRightIcon className="h-4 w-4 text-slate-600 shrink-0" />
+                )}
+                <h2 className="text-sm font-bold text-slate-800">
+                  Yarn Left with Babbin Looms (Color-wise)
+                </h2>
+                <span className="rounded-full bg-indigo-100 text-indigo-800 px-2 py-0.5 text-xs font-bold">
+                  {babbinLoomsWithYarn.length}
+                </span>
+              </div>
+              <span className="text-xs font-semibold text-indigo-700">
+                {showBabbinYarnLeft ? 'Hide' : 'Show'}
+              </span>
+            </button>
+
+            {showBabbinYarnLeft && (
+              <div className="p-4 border-t border-slate-200">
+                {babbinLoomsWithYarn.length === 0 ? (
+                  <p className="text-xs text-slate-500">No yarn balance left with any babbin loom.</p>
+                ) : (
+                  <div className="grid grid-cols-1 gap-3">
+                    {babbinLoomsWithYarn.map((l) => {
+                      const nonZeroColors = (l.ColorBalances || []).filter(
+                        (cb) => Number(cb.YarnBalance || 0) !== 0
+                      );
+                      return (
+                        <div
+                          key={l.LoomId}
+                          className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-base font-bold text-slate-900">{l.LoomName}</span>
+                            <span className="text-sm font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
+                              Total: {l.TotalYarnBalance.toFixed(2)} kg
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-4 gap-2">
+                            {nonZeroColors.map((cb) => (
+                              <div
+                                key={cb.Color}
+                                className="rounded-lg bg-white border border-slate-200 px-3 py-2 flex flex-col"
+                              >
+                                <span className="text-xs sm:text-sm font-bold text-slate-700 truncate">
+                                  {cb.Color}
+                                </span>
+                                <span className="text-base sm:text-lg font-extrabold text-indigo-700 mt-0.5">
+                                  {cb.YarnBalance.toFixed(2)} kg
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* Loom-wise Babbin & Yarn Balance */}
       <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-sm">
@@ -295,6 +375,7 @@ export default function BabbinDashboard({ looms, summary }: BabbinDashboardProps
         onClose={() => setShowAddModal(false)}
         looms={looms}
         colorStocks={summary.colorStocks}
+        babbinColors={summary.babbinColors || []}
       />
     </div>
   );

@@ -20,10 +20,12 @@ import { pageLimit } from "@/app/lib/utils";
 export const fetchFoldingEntries = async (
     search: string = "",
     page: number = 1,
-    limit: number = pageLimit
+    limit: number = pageLimit,
+    entryType: string = "",
+    productItem: string = ""
 ) => {
     try {
-        const rows = await getFoldingEntries(search || null, page, limit);
+        const rows = await getFoldingEntries(search || null, page, limit, entryType || null, productItem || null);
         return JSON.parse(JSON.stringify(rows));
     } catch (err) {
         console.error("fetchFoldingEntries Error:", err);
@@ -31,9 +33,13 @@ export const fetchFoldingEntries = async (
     }
 };
 
-export const fetchFoldingCount = async (search: string = "") => {
+export const fetchFoldingCount = async (
+    search: string = "",
+    entryType: string = "",
+    productItem: string = ""
+) => {
     try {
-        const count = await getFoldingCount(search || null);
+        const count = await getFoldingCount(search || null, entryType || null, productItem || null);
         return Number(count) || 0;
     } catch (err) {
         console.error("fetchFoldingCount Error:", err);

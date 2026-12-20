@@ -1,21 +1,113 @@
 "use client";
 import { useState, useEffect } from 'react';
-import { BanknotesIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { BanknotesIcon, PencilIcon, PlusIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
-import { deletePurchase, updatePurchasePayments } from '@/app/api/node/purchases';
+import { deletePurchase, fetchPurchaseById, updatePurchasePayments } from '@/app/api/node/purchases';
+import { fetchAllSuppliers } from '@/app/api/node/supplier';
 import { currentDate, formatDateToLocal, formatCurrency } from '@/app/lib/utils';
 import PaymentForm, { PurchasePaymentRow } from './payment-form';
 import SupplierLumpSumPaymentModal from '@/app/ui/suppliers/supplier-lump-sum-payment-modal';
-import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/common/crud-buttons';
+import { Button, Modal } from '@/app/ui/common';
+import { DeleteIconButton } from '@/app/ui/common/crud-buttons';
+import CreatePurchaseForm from '@/app/ui/purchases/create-form';
+import EditPurchaseForm from '@/app/ui/purchases/edit-form';
 
 export { SupplierLumpSumPaymentModal };
 
 export function CreatePurchase() {
-  return <CreateButton href="/admin/purchases/create" label="Add Purchase" />;
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [suppliers, setSuppliers] = useState<any[]>([]);
+
+  const handleOpen = async () => {
+    setOpen(true);
+    if (suppliers.length === 0) {
+      setLoading(true);
+      try {
+        const sups = await fetchAllSuppliers('All');
+        setSuppliers(sups || []);
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  return (
+    <>
+      <Button type="button" onClick={handleOpen} className="no-print">
+        <span className="md:inline">Add Purchase</span>
+        <PlusIcon className="h-5 w-5 shrink-0" />
+      </Button>
+      <Modal
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title="Add Purchase"
+        size="5xl"
+      >
+        {loading ? (
+          <div className="py-12 text-center text-sm text-slate-500">Loading suppliers...</div>
+        ) : (
+          <CreatePurchaseForm
+            suppliers={suppliers}
+            onSuccess={() => setOpen(false)}
+            onCancel={() => setOpen(false)}
+          />
+        )}
+      </Modal>
+    </>
+  );
 }
 
 export function UpdatePurchase({ id }: { id: string }) {
-  return <EditIconButton href={`/admin/purchases/${id}/edit`} />;
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [purchase, setPurchase] = useState<any>(null);
+  const [suppliers, setSuppliers] = useState<any[]>([]);
+
+  const handleOpen = async () => {
+    setOpen(true);
+    setLoading(true);
+    try {
+      const [pData, sups] = await Promise.all([
+        fetchPurchaseById(Number(id)),
+        fetchAllSuppliers('All'),
+      ]);
+      setPurchase(pData || {});
+      setSuppliers(sups || []);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={handleOpen}
+        title="Edit Purchase"
+        className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 cursor-pointer"
+      >
+        <PencilIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+      </button>
+      <Modal
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title="Edit Purchase"
+        size="5xl"
+      >
+        {loading || !purchase ? (
+          <div className="py-12 text-center text-sm text-slate-500">Loading purchase details...</div>
+        ) : (
+          <EditPurchaseForm
+            purchase={purchase}
+            suppliers={suppliers}
+            onSuccess={() => setOpen(false)}
+            onCancel={() => setOpen(false)}
+          />
+        )}
+      </Modal>
+    </>
+  );
 }
 
 export function DeletePurchase({ id }: { id: number }) {

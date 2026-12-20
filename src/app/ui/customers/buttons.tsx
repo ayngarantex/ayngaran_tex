@@ -1,18 +1,82 @@
 "use client";
 import { useState } from 'react';
-import { deleteCustomer } from '@/app/api/node/customers';
-import { BookOpenIcon, EyeIcon, PrinterIcon } from '@heroicons/react/24/outline';
+import { deleteCustomer, fetchCustomerById } from '@/app/api/node/customers';
+import { BookOpenIcon, EyeIcon, PencilIcon, PlusIcon, PrinterIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ActionLink, ActionButton } from '@/app/ui/common/action-button';
-import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/common/crud-buttons';
+import { Button, Modal } from '@/app/ui/common';
+import { DeleteIconButton } from '@/app/ui/common/crud-buttons';
+import CreateCustomerForm from '@/app/ui/customers/create-form';
+import EditCustomerForm from '@/app/ui/customers/edit-form';
 
 export function CreateCustomer() {
-  return <CreateButton href="/admin/customers/create" label="Create Customer" />;
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button type="button" onClick={() => setOpen(true)} className="no-print">
+        <span className="md:inline">Create Customer</span>
+        <PlusIcon className="h-5 w-5 shrink-0" />
+      </Button>
+      <Modal
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title="Create Customer"
+        size="4xl"
+      >
+        <CreateCustomerForm
+          onSuccess={() => setOpen(false)}
+          onCancel={() => setOpen(false)}
+        />
+      </Modal>
+    </>
+  );
 }
 
 export function UpdateCustomer({ id }: { id: string }) {
-  return <EditIconButton href={`/admin/customers/${id}/edit`} />;
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [customer, setCustomer] = useState<any>(null);
+
+  const handleOpen = async () => {
+    setOpen(true);
+    setLoading(true);
+    try {
+      const data = await fetchCustomerById(String(id));
+      setCustomer(data || {});
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={handleOpen}
+        title="Edit Customer"
+        className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 cursor-pointer"
+      >
+        <PencilIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+      </button>
+      <Modal
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title="Edit Customer"
+        size="4xl"
+      >
+        {loading || !customer ? (
+          <div className="py-12 text-center text-sm text-slate-500">Loading customer details...</div>
+        ) : (
+          <EditCustomerForm
+            customer={customer}
+            onSuccess={() => setOpen(false)}
+            onCancel={() => setOpen(false)}
+          />
+        )}
+      </Modal>
+    </>
+  );
 }
 
 export function CustomerLeader({ id, startDate, endDate, billType }: { id: string, startDate: string, endDate: string, billType: string }) {

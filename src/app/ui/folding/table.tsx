@@ -1,18 +1,26 @@
 import React from 'react';
-import { FoldingItems, formatDate } from "@/app/lib/utils";
+import { FoldingItems, formatDate, pageLimit } from "@/app/lib/utils";
 import { fetchFoldingEntries } from "@/app/api/node/folding";
 import { UpdateFolding, DeleteFolding } from "./buttons";
 import { CalendarIcon, DocumentTextIcon } from "@heroicons/react/24/outline";
 
 export default async function Table({
   query,
-  currentPage
+  currentPage,
+  entryType = '',
+  product = '',
 }: {
   query: string;
   currentPage: number;
+  entryType?: string;
+  product?: string;
 }) {
-  const foldingItemList = FoldingItems();
-  const entries = await fetchFoldingEntries(query, currentPage);
+  const allItems = FoldingItems();
+  const foldingItemList = product && allItems.includes(product) ? [product] : allItems;
+  const entries = await fetchFoldingEntries(query, currentPage, pageLimit, entryType, product);
+
+  const getRowTotal = (entry: any) =>
+    product ? Number(entry.Items?.[product] || 0) : Number(entry.TotalCount || 0);
 
   // Compute column totals for current page (Given adds, Return reduces)
   const columnTotals: Record<string, { given: number; return: number; net: number; folded: number }> = {};
@@ -35,13 +43,13 @@ export default async function Table({
   });
 
   const totalPageGiven = entries.reduce((sum: number, entry: any) => {
-    return sum + (entry.Type !== 'Return' ? Number(entry.TotalCount || 0) : 0);
+    return sum + (entry.Type !== 'Return' ? getRowTotal(entry) : 0);
   }, 0);
   const totalPageReturn = entries.reduce((sum: number, entry: any) => {
-    return sum + (entry.Type === 'Return' ? Number(entry.TotalCount || 0) : 0);
+    return sum + (entry.Type === 'Return' ? getRowTotal(entry) : 0);
   }, 0);
   const totalPageFolded = entries.reduce((sum: number, entry: any) => {
-    return sum + (entry.FoldedStatus?.toLowerCase() === 'folded' ? Number(entry.TotalCount || 0) : 0);
+    return sum + (entry.FoldedStatus?.toLowerCase() === 'folded' ? getRowTotal(entry) : 0);
   }, 0);
   const grandTotalPieces = totalPageGiven - totalPageReturn;
 
@@ -179,11 +187,11 @@ export default async function Table({
                   <td className="px-4 py-3 text-right font-extrabold whitespace-nowrap bg-emerald-50/30">
                     <div className="flex flex-col items-end">
                       <span className={`font-black ${entry.Type === 'Return' ? 'text-amber-800' : 'text-blue-800'}`}>
-                        {entry.Type === 'Return' ? '-' : '+'}{(Number(entry.TotalCount) || 0).toLocaleString()} <span className="text-[10px] font-normal text-slate-400">Pcs</span>
+                        {entry.Type === 'Return' ? '-' : '+'}{getRowTotal(entry).toLocaleString()} <span className="text-[10px] font-normal text-slate-400">Pcs</span>
                       </span>
                       {entry.Type !== 'Return' && entry.FoldedStatus?.toLowerCase() === 'folded' && (
                         <span className="inline-flex items-center text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-200 mt-0.5">
-                          F (No Wage): {(Number(entry.TotalCount) || 0).toLocaleString()} Pcs
+                          F (No Wage): {getRowTotal(entry).toLocaleString()} Pcs
                         </span>
                       )}
                     </div>

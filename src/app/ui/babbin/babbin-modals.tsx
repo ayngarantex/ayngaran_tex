@@ -97,6 +97,8 @@ export function InHandStockModal({ isOpen, onClose, colorStocks = [] }: ModalPro
     }
   };
 
+  console.log("rows", rows)
+
   return (
     <Modal
       isOpen={isOpen}
@@ -454,7 +456,7 @@ export function QuickBabbinModal({
           </div>
         </div>
 
-        {babbinState === 'full' && (
+        {babbinState === 'full' ? (
           <div className="space-y-3">
             <div>
               <SearchDropdown
@@ -494,7 +496,18 @@ export function QuickBabbinModal({
               />
             </div>
           </div>
-        )}
+        ) :
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">Count</label>
+            <Input
+              type="text"
+              placeholder="e.g. Black"
+              value={babbinCount}
+              onChange={(e) => setBabbinCount(e.target.value)}
+              required
+            />
+          </div>
+        }
 
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="secondary" onClick={onClose}>

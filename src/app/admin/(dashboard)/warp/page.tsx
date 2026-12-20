@@ -45,7 +45,7 @@ export default async function Page(props: {
 
   return (
     <div className="w-full">
-      <div className="flex w-full items-center justify-between border-b border-gray-200 pb-4">
+      <div className="flex flex-wrap gap-3 w-full items-center justify-between border-b border-gray-200 pb-4">
         <h1 className="text-2xl font-bold text-gray-800">Warps ({totalCount || 0})</h1>
         <div className="flex gap-2">
           <Link

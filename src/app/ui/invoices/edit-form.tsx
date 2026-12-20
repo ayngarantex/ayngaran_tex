@@ -506,8 +506,8 @@ export default function EditForm({
               Bill Type
             </legend>
             <div className="rounded-lg border border-gray-500 px-[14px] py-3">
-              <div className="flex gap-3">
-                <div className={`flex items-center ${billType === 'gst' ? "" : "my-6"}`}>
+              <div className="flex flex-wrap gap-3">
+                <div className="flex items-center py-1">
                   <input
                     id="gst"
                     name="billType"
@@ -526,7 +526,7 @@ export default function EditForm({
                     Gst
                   </label>
                 </div>
-                <div className={`flex items-center ${billType === 'gst' ? "" : "my-6"}`}>
+                <div className="flex items-center py-1">
                   <input
                     id="normal"
                     name="billType"
@@ -546,7 +546,7 @@ export default function EditForm({
                   </label>
                 </div>
                 {billType === 'gst' ?
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 ml-6">
+                  <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200">
                     <div>
                       <label htmlFor="tax percentage" className="mb-2 block text-sm font-medium">
                         Tax Percentage

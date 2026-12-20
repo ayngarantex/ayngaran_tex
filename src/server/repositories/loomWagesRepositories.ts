@@ -1,7 +1,12 @@
 import db from '../config/db';
 
-// Helper function to calculate Sunday-to-Saturday week range
+// Helper function to calculate Sunday-to-Saturday week range (memoized per date string)
+const weekRangeCache = new Map<string, { weekStart: string; weekEnd: string }>();
+
 export const getWeekRange = (dateStr: string) => {
+    const cached = weekRangeCache.get(dateStr);
+    if (cached) return cached;
+
     const d = new Date(dateStr);
     const day = d.getDay(); // 0 = Sunday, 1 = Monday... 6 = Saturday
     const sunday = new Date(d);
@@ -12,7 +17,9 @@ export const getWeekRange = (dateStr: string) => {
 
     const weekStart = sunday.toISOString().split('T')[0];
     const weekEnd = saturday.toISOString().split('T')[0];
-    return { weekStart, weekEnd };
+    const range = { weekStart, weekEnd };
+    if (weekRangeCache.size < 2000) weekRangeCache.set(dateStr, range);
+    return range;
 };
 
 // Save or Update default wage rate for a Loom
@@ -67,32 +74,7 @@ export const getLoomWagesConsolidated = async (
     loomId: any = null,
     startDate: string = '2026-09-27'
 ) => {
-    // Fetch loom default wage rates & opening balances
-    const [loomsList]: any = await db.query(`SELECT LoomId, LoomName, COALESCE(WageRate, 0) AS DefaultWageRate, COALESCE(OpeningBalance, 0) AS OpeningBalance FROM loom_details`);
-    const loomNameMap: Record<number, string> = {};
-    const loomDefaultWageMap: Record<number, number> = {};
-    const loomOpeningBalanceMap: Record<number, number> = {};
-    for (const l of loomsList) {
-        loomNameMap[l.LoomId] = l.LoomName;
-        loomDefaultWageMap[l.LoomId] = parseFloat(l.DefaultWageRate) || 0;
-        loomOpeningBalanceMap[l.LoomId] = parseFloat(l.OpeningBalance) || 0;
-    }
-
-    // Map custom warp wage rates per WarpId and per (SizingId + LoomId)
-    // A warp assigned to different looms must use the rate specific to that warp/loom!
-    const warpWageMap: Record<number, number> = {};
-    const sizingLoomWageMap: Record<string, number> = {};
-
-    const [swdRates]: any = await db.query(
-        `SELECT WarpId, SizingId, LoomId, WageRate FROM sizing_warp_details WHERE WageRate > 0`
-    );
-    for (const w of swdRates) {
-        const rate = parseFloat(w.WageRate) || 0;
-        if (w.WarpId) warpWageMap[w.WarpId] = rate;
-        if (w.SizingId && w.LoomId) sizingLoomWageMap[`${w.SizingId}_${w.LoomId}`] = rate;
-    }
-
-    // Direct 1:1 SELECT on sizing_summary_details with exact warp wage rate (No Cartesian product joins!)
+    // Build main DC details query
     let sql = `
         SELECT 
             SSD.DcId,
@@ -113,23 +95,98 @@ export const getLoomWagesConsolidated = async (
         LEFT JOIN sizing_warp_details SWD ON SSD.WarpId = SWD.WarpId
         WHERE SSD.Date >= ?
     `;
-
     const params: any[] = [startDate];
-
     if (loomId) {
         sql += ` AND SSD.LoomId = ?`;
         params.push(Number(loomId));
     }
-
     if (search && search.trim() !== '') {
         const searchEscaped = `%${search.trim().toLowerCase()}%`;
         sql += ` AND (LOWER(L.LoomName) LIKE ? OR LOWER(SSD.Dc) LIKE ? OR LOWER(S.Color) LIKE ?)`;
         params.push(searchEscaped, searchEscaped, searchEscaped);
     }
-
     sql += ` ORDER BY SSD.Date DESC, SSD.Dc DESC, SSD.DcId ASC`;
 
-    const [detailRows]: any = await db.query(sql, params);
+    // Build warp shortages query
+    let wsSql = `
+        SELECT
+            WS.ShortageId,
+            WS.WarpId,
+            WS.SizingId,
+            WS.LoomId,
+            L.LoomName,
+            S.Color,
+            DATE_FORMAT(WS.ShortageDate, '%Y-%m-%d') AS ShortageDate,
+            COALESCE(WS.Type, 'Shortage') AS ShortageType,
+            WS.Shortage,
+            WS.Note,
+            SWD.WageRate AS DirectWarpWageRate
+        FROM warp_shortages WS
+        LEFT JOIN loom_details L ON WS.LoomId = L.LoomId
+        LEFT JOIN sizing S ON WS.SizingId = S.SizingId
+        LEFT JOIN sizing_warp_details SWD ON WS.WarpId = SWD.WarpId
+        WHERE WS.Shortage > 0
+          AND WS.ShortageDate IS NOT NULL
+          AND WS.ShortageDate >= ?
+    `;
+    const wsParams: any[] = [startDate];
+    if (loomId) {
+        wsSql += ` AND WS.LoomId = ?`;
+        wsParams.push(Number(loomId));
+    }
+    if (search && search.trim() !== '') {
+        const searchEscaped = `%${search.trim().toLowerCase()}%`;
+        wsSql += ` AND (LOWER(COALESCE(L.LoomName, '')) LIKE ? OR LOWER(COALESCE(S.Color, '')) LIKE ?)`;
+        wsParams.push(searchEscaped, searchEscaped);
+    }
+
+    // Run all 5 independent DB queries in parallel to minimize round-trip latency
+    const [
+        [loomsList],
+        [swdRates],
+        [detailRows],
+        [shortageRows],
+        [payments],
+    ]: any = await Promise.all([
+        db.query(`SELECT LoomId, LoomName, COALESCE(WageRate, 0) AS DefaultWageRate, COALESCE(OpeningBalance, 0) AS OpeningBalance FROM loom_details`),
+        db.query(`SELECT WarpId, SizingId, LoomId, WageRate FROM sizing_warp_details WHERE WageRate > 0`),
+        db.query(sql, params),
+        db.query(wsSql, wsParams).catch(() => [[]]),
+        db.query(
+            `SELECT 
+                PaymentId,
+                LoomId,
+                DATE_FORMAT(WeekStartDate, '%Y-%m-%d') AS WeekStartDate,
+                Dc,
+                DATE_FORMAT(DcDate, '%Y-%m-%d') AS DcDate,
+                SizingId,
+                DATE_FORMAT(PaymentDate, '%Y-%m-%d') AS PaymentDate,
+                Amount,
+                PaymentType,
+                Note,
+                CreatedAt
+             FROM loom_wages_payments
+             ORDER BY PaymentDate DESC, PaymentId DESC`
+        ),
+    ]);
+
+    const loomNameMap: Record<number, string> = {};
+    const loomDefaultWageMap: Record<number, number> = {};
+    const loomOpeningBalanceMap: Record<number, number> = {};
+    for (const l of loomsList) {
+        loomNameMap[l.LoomId] = l.LoomName;
+        loomDefaultWageMap[l.LoomId] = parseFloat(l.DefaultWageRate) || 0;
+        loomOpeningBalanceMap[l.LoomId] = parseFloat(l.OpeningBalance) || 0;
+    }
+
+    // Map custom warp wage rates per WarpId and per (SizingId + LoomId)
+    const warpWageMap: Record<number, number> = {};
+    const sizingLoomWageMap: Record<string, number> = {};
+    for (const w of swdRates) {
+        const rate = parseFloat(w.WageRate) || 0;
+        if (w.WarpId) warpWageMap[w.WarpId] = rate;
+        if (w.SizingId && w.LoomId) sizingLoomWageMap[`${w.SizingId}_${w.LoomId}`] = rate;
+    }
 
     // Group rows by LoomId + WeekStartDate
     const weeklyGroupMap: Record<string, {
@@ -252,109 +309,56 @@ export const getLoomWagesConsolidated = async (
     }
 
     // Apply Warp Shortages (from warp_shortages) into the week of ShortageDate
-    try {
-        let wsSql = `
-            SELECT
-                WS.ShortageId,
-                WS.WarpId,
-                WS.SizingId,
-                WS.LoomId,
-                L.LoomName,
-                S.Color,
-                DATE_FORMAT(WS.ShortageDate, '%Y-%m-%d') AS ShortageDate,
-                COALESCE(WS.Type, 'Shortage') AS ShortageType,
-                WS.Shortage,
-                WS.Note,
-                SWD.WageRate AS DirectWarpWageRate
-            FROM warp_shortages WS
-            LEFT JOIN loom_details L ON WS.LoomId = L.LoomId
-            LEFT JOIN sizing S ON WS.SizingId = S.SizingId
-            LEFT JOIN sizing_warp_details SWD ON WS.WarpId = SWD.WarpId
-            WHERE WS.Shortage > 0
-              AND WS.ShortageDate IS NOT NULL
-              AND WS.ShortageDate >= ?
-        `;
-        const wsParams: any[] = [startDate];
-        if (loomId) {
-            wsSql += ` AND WS.LoomId = ?`;
-            wsParams.push(Number(loomId));
+    for (const sr of shortageRows || []) {
+        const { weekStart, weekEnd } = getWeekRange(sr.ShortageDate);
+        const weekKey = `${sr.LoomId}_${weekStart}`;
+        const loomDefaultRate = loomDefaultWageMap[sr.LoomId] || 0;
+
+        const directWarpRate = (sr.DirectWarpWageRate !== null && sr.DirectWarpWageRate !== undefined)
+            ? parseFloat(sr.DirectWarpWageRate)
+            : 0;
+        const warpLookupRate = sr.WarpId ? (warpWageMap[sr.WarpId] || 0) : 0;
+        const sizingLoomKey = (sr.SizingId && sr.LoomId) ? `${sr.SizingId}_${sr.LoomId}` : '';
+        const sizingLoomRate = sizingLoomKey ? (sizingLoomWageMap[sizingLoomKey] || 0) : 0;
+
+        let customRate: number | undefined = undefined;
+        if (directWarpRate > 0) customRate = directWarpRate;
+        else if (warpLookupRate > 0) customRate = warpLookupRate;
+        else if (sizingLoomRate > 0) customRate = sizingLoomRate;
+
+        const effectiveWageRate = (customRate !== undefined && customRate > 0) ? customRate : loomDefaultRate;
+        const shortageQty = Number(sr.Shortage) || 0;
+        const shortageDeduction = shortageQty * effectiveWageRate;
+
+        if (!weeklyGroupMap[weekKey]) {
+            weeklyGroupMap[weekKey] = {
+                LoomId: sr.LoomId,
+                LoomName: sr.LoomName || loomNameMap[sr.LoomId] || 'Unassigned',
+                DefaultWageRate: loomDefaultRate,
+                WeekStartDate: weekStart,
+                WeekEndDate: weekEnd,
+                TotalCount: 0,
+                TotalWeight: 0,
+                TotalCalculatedWages: 0,
+                ShortageCount: 0,
+                ShortageDeduction: 0,
+                DamageCount: 0,
+                DamageDeduction: 0,
+                DcMap: {}
+            };
         }
-        if (search && search.trim() !== '') {
-            const searchEscaped = `%${search.trim().toLowerCase()}%`;
-            wsSql += ` AND (LOWER(COALESCE(L.LoomName, '')) LIKE ? OR LOWER(COALESCE(S.Color, '')) LIKE ?)`;
-            wsParams.push(searchEscaped, searchEscaped);
+
+        const weekGroup = weeklyGroupMap[weekKey];
+        if ((sr.ShortageType || 'Shortage') === 'Damage') {
+            weekGroup.DamageCount = Number(((weekGroup.DamageCount || 0) + shortageQty).toFixed(2));
+            weekGroup.DamageDeduction = Number(((weekGroup.DamageDeduction || 0) + shortageDeduction).toFixed(2));
+        } else {
+            weekGroup.ShortageCount = Number(((weekGroup.ShortageCount || 0) + shortageQty).toFixed(2));
+            weekGroup.ShortageDeduction = Number(((weekGroup.ShortageDeduction || 0) + shortageDeduction).toFixed(2));
         }
-        const [shortageRows]: any = await db.query(wsSql, wsParams);
-
-        for (const sr of shortageRows || []) {
-            const { weekStart, weekEnd } = getWeekRange(sr.ShortageDate);
-            const weekKey = `${sr.LoomId}_${weekStart}`;
-            const loomDefaultRate = loomDefaultWageMap[sr.LoomId] || 0;
-
-            const directWarpRate = (sr.DirectWarpWageRate !== null && sr.DirectWarpWageRate !== undefined)
-                ? parseFloat(sr.DirectWarpWageRate)
-                : 0;
-            const warpLookupRate = sr.WarpId ? (warpWageMap[sr.WarpId] || 0) : 0;
-            const sizingLoomKey = (sr.SizingId && sr.LoomId) ? `${sr.SizingId}_${sr.LoomId}` : '';
-            const sizingLoomRate = sizingLoomKey ? (sizingLoomWageMap[sizingLoomKey] || 0) : 0;
-
-            let customRate: number | undefined = undefined;
-            if (directWarpRate > 0) customRate = directWarpRate;
-            else if (warpLookupRate > 0) customRate = warpLookupRate;
-            else if (sizingLoomRate > 0) customRate = sizingLoomRate;
-
-            const effectiveWageRate = (customRate !== undefined && customRate > 0) ? customRate : loomDefaultRate;
-            const shortageQty = Number(sr.Shortage) || 0;
-            const shortageDeduction = shortageQty * effectiveWageRate;
-
-            if (!weeklyGroupMap[weekKey]) {
-                weeklyGroupMap[weekKey] = {
-                    LoomId: sr.LoomId,
-                    LoomName: sr.LoomName || loomNameMap[sr.LoomId] || 'Unassigned',
-                    DefaultWageRate: loomDefaultRate,
-                    WeekStartDate: weekStart,
-                    WeekEndDate: weekEnd,
-                    TotalCount: 0,
-                    TotalWeight: 0,
-                    TotalCalculatedWages: 0,
-                    ShortageCount: 0,
-                    ShortageDeduction: 0,
-                    DamageCount: 0,
-                    DamageDeduction: 0,
-                    DcMap: {}
-                };
-            }
-
-            const weekGroup = weeklyGroupMap[weekKey];
-            if ((sr.ShortageType || 'Shortage') === 'Damage') {
-                weekGroup.DamageCount = Number(((weekGroup.DamageCount || 0) + shortageQty).toFixed(2));
-                weekGroup.DamageDeduction = Number(((weekGroup.DamageDeduction || 0) + shortageDeduction).toFixed(2));
-            } else {
-                weekGroup.ShortageCount = Number(((weekGroup.ShortageCount || 0) + shortageQty).toFixed(2));
-                weekGroup.ShortageDeduction = Number(((weekGroup.ShortageDeduction || 0) + shortageDeduction).toFixed(2));
-            }
-            weekGroup.TotalCount = Number((weekGroup.TotalCount - shortageQty).toFixed(2));
-            weekGroup.TotalCalculatedWages -= shortageDeduction;
-        }
-    } catch (e) { }
-
-    // Fetch payments
-    const [payments]: any = await db.query(
-        `SELECT 
-            PaymentId,
-            LoomId,
-            DATE_FORMAT(WeekStartDate, '%Y-%m-%d') AS WeekStartDate,
-            Dc,
-            DATE_FORMAT(DcDate, '%Y-%m-%d') AS DcDate,
-            SizingId,
-            DATE_FORMAT(PaymentDate, '%Y-%m-%d') AS PaymentDate,
-            Amount,
-            PaymentType,
-            Note,
-            CreatedAt
-         FROM loom_wages_payments
-         ORDER BY PaymentDate DESC, PaymentId DESC`
-    );
+        weekGroup.TotalCount = Number((weekGroup.TotalCount - shortageQty).toFixed(2));
+        weekGroup.TotalCalculatedWages -= shortageDeduction;
+    }
 
     const weeklyPaymentsMap: Record<string, any[]> = {};
     for (const p of payments) {

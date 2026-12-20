@@ -50,7 +50,7 @@ export const fetchBabbinStockSummary = async () => {
         return JSON.parse(JSON.stringify(data));
     } catch (err) {
         console.error("fetchBabbinStockSummary Error:", err);
-        return { emptyBabbinsInHand: 0, colorStocks: [], inHandStockItems: [], loomBalances: [] };
+        return { emptyBabbinsInHand: 0, colorStocks: [], babbinColors: [], inHandStockItems: [], loomBalances: [] };
     }
 };
 

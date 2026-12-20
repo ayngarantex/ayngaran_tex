@@ -72,6 +72,7 @@ export default async function Page(props: {
         entries={entries || []}
         looms={looms || []}
         colorStocks={summary?.colorStocks || []}
+        babbinColors={summary?.babbinColors || []}
       />
 
       {totalPages > 1 && (

@@ -12,9 +12,10 @@ interface BabbinTableProps {
   entries: any[];
   looms: any[];
   colorStocks: { Color: string; BabbinCount: number; YarnWeight: number }[];
+  babbinColors?: string[];
 }
 
-export default function BabbinTable({ entries, looms, colorStocks }: BabbinTableProps) {
+export default function BabbinTable({ entries, looms, colorStocks, babbinColors = [] }: BabbinTableProps) {
   const router = useRouter();
   const [editingEntry, setEditingEntry] = useState<any | null>(null);
 
@@ -120,6 +121,7 @@ export default function BabbinTable({ entries, looms, colorStocks }: BabbinTable
         onClose={() => setEditingEntry(null)}
         looms={looms}
         colorStocks={colorStocks}
+        babbinColors={babbinColors}
         entry={editingEntry}
       />
     </>

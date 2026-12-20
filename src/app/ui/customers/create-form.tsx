@@ -1,13 +1,21 @@
 'use client'
 
 import { useState } from 'react';
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button, Input } from '@/app/ui/common';
 import { UserCircleIcon } from '@heroicons/react/24/outline';
 import { statesList } from '@/app/lib/utils';
 import { createCustomer } from '@/app/api/node/customers';
-export default function Form() {
+
+export default function Form({
+  onSuccess,
+  onCancel,
+}: {
+  onSuccess?: () => void;
+  onCancel?: () => void;
+} = {}) {
+  const router = useRouter();
   const [customerName, setCustomerName] = useState("");
   const [state, setState] = useState("TamilNadu");
   const [phone, setPhone] = useState("");
@@ -32,7 +40,12 @@ export default function Form() {
     const res = await createCustomer(customerData);
 
     if (res) {
-      window.location.href = '/admin/customers';
+      if (onSuccess) {
+        onSuccess();
+        router.refresh();
+      } else {
+        window.location.href = '/admin/customers';
+      }
     }
 
     // const jsonBody = JSON.stringify({
@@ -55,7 +68,7 @@ export default function Form() {
     <form>
       <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm p-4 md:p-6">
         {/* Customer Select */}
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <Input
             wrapperClassName="mb-4"
             id="name"
@@ -78,7 +91,7 @@ export default function Form() {
           />
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <div className="mb-4 w-full">
             <label htmlFor="customer" className="mb-2 block text-sm font-medium">
               State
@@ -110,7 +123,7 @@ export default function Form() {
           </div>
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 gap-6'>
           {/* Invoice Number */}
           <div className="mb-4 w-full">
             <label htmlFor="address" className="mb-2 block text-sm font-medium">
@@ -133,7 +146,7 @@ export default function Form() {
             </div>
           </div>
         </div>
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 gap-6'>
           <div className="mb-4 w-full">
             <label htmlFor="address2" className="mb-2 block text-sm font-medium">
               Address line 2
@@ -155,7 +168,7 @@ export default function Form() {
           </div>
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <Input
             wrapperClassName="mb-4"
             id="mobile"
@@ -177,7 +190,7 @@ export default function Form() {
             placeholder="Phone number"
           />
         </div>
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <Input
             wrapperClassName="mb-4"
             id="agent"
@@ -191,12 +204,16 @@ export default function Form() {
         </div>
       </div>
       <div className="mt-6 flex justify-end gap-4">
-        <Link
-          href="/admin/customers"
-          className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-blue-200"
-        >
-          Cancel
-        </Link>
+        {onCancel ? (
+          <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
+        ) : (
+          <Link
+            href="/admin/customers"
+            className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-blue-200"
+          >
+            Cancel
+          </Link>
+        )}
         <Button type="button" onClick={handleSubmit}>Create Customer</Button>
       </div>
     </form>

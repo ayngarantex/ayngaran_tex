@@ -1,19 +1,111 @@
 "use client";
 import { useState } from 'react';
-import { BanknotesIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { BanknotesIcon, PencilIcon, PlusIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
-import { deleteYarn, updateYarnPayments } from '@/app/api/node/yarns';
+import { deleteYarn, fetchYarnById, updateYarnPayments } from '@/app/api/node/yarns';
+import { fetchAllSuppliers } from '@/app/api/node/supplier';
 import PaymentForm from '@/app/ui/yarns/payment-form';
 import { PaymentRow } from '@/app/lib/types';
 import { formatDateToLocal } from '@/app/lib/utils';
-import { CreateButton, DeleteIconButton, EditIconButton } from '@/app/ui/common/crud-buttons';
+import { Button, Modal } from '@/app/ui/common';
+import { DeleteIconButton } from '@/app/ui/common/crud-buttons';
+import CreateYarnForm from '@/app/ui/yarns/create-form';
+import EditYarnForm from '@/app/ui/yarns/edit-form';
 
 export function CreateYarn() {
-  return <CreateButton href="/admin/yarns/create" label="Add Yarn" />;
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [suppliers, setSuppliers] = useState<any[]>([]);
+
+  const handleOpen = async () => {
+    setOpen(true);
+    if (suppliers.length === 0) {
+      setLoading(true);
+      try {
+        const sups = await fetchAllSuppliers('Yarn');
+        setSuppliers(sups || []);
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  return (
+    <>
+      <Button type="button" onClick={handleOpen} className="no-print">
+        <span className="md:inline">Add Yarn</span>
+        <PlusIcon className="h-5 w-5 shrink-0" />
+      </Button>
+      <Modal
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title="Add Yarn"
+        size="5xl"
+      >
+        {loading ? (
+          <div className="py-12 text-center text-sm text-slate-500">Loading suppliers...</div>
+        ) : (
+          <CreateYarnForm
+            suppliers={suppliers}
+            onSuccess={() => setOpen(false)}
+            onCancel={() => setOpen(false)}
+          />
+        )}
+      </Modal>
+    </>
+  );
 }
 
 export function UpdateYarn({ id }: { id: string }) {
-  return <EditIconButton href={`/admin/yarns/${id}/edit`} />;
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [yarn, setYarn] = useState<any>(null);
+  const [suppliers, setSuppliers] = useState<any[]>([]);
+
+  const handleOpen = async () => {
+    setOpen(true);
+    setLoading(true);
+    try {
+      const [yData, sups] = await Promise.all([
+        fetchYarnById(Number(id)),
+        fetchAllSuppliers('Yarn'),
+      ]);
+      setYarn(yData || {});
+      setSuppliers(sups || []);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={handleOpen}
+        title="Edit Yarn"
+        className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 cursor-pointer"
+      >
+        <PencilIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+      </button>
+      <Modal
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title="Edit Yarn"
+        size="5xl"
+      >
+        {loading || !yarn ? (
+          <div className="py-12 text-center text-sm text-slate-500">Loading yarn details...</div>
+        ) : (
+          <EditYarnForm
+            yarns={yarn}
+            suppliers={suppliers}
+            onSuccess={() => setOpen(false)}
+            onCancel={() => setOpen(false)}
+          />
+        )}
+      </Modal>
+    </>
+  );
 }
 
 export function DeleteYarn({ id }: { id: number }) {

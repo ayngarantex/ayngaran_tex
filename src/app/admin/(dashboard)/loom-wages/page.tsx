@@ -23,14 +23,14 @@ export default async function Page(props: {
 
     return (
         <div className="w-full">
-            <div className="flex w-full items-center justify-between border-b border-slate-200 pb-4">
+            <div className="flex flex-wrap gap-3 w-full items-center justify-between border-b border-slate-200 pb-4">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800">Loom Wages & DC Reconciliation</h1>
                     <p className="text-xs text-slate-500 mt-1">
                         Consolidated wages based on received dhoties from warp summary (after {startDate})
                     </p>
                 </div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
                     <LoomLumpSumPaymentModal looms={looms || []} />
                     <Link
                         href="/admin/payments?type=loom"
