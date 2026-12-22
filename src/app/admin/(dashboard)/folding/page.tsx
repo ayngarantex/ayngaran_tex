@@ -1,4 +1,4 @@
-import { CreateFolding } from "@/app/ui/folding/buttons";
+import { CreateFolding, TransferFolding } from "@/app/ui/folding/buttons";
 import Table from "@/app/ui/folding/table";
 import WeeklyFoldingTable from "@/app/ui/folding/weekly-table";
 import EntriesFilters from "@/app/ui/folding/entries-filters";
@@ -55,6 +55,7 @@ export default async function Page(props: {
           <FoldingLumpSumPaymentModal looms={looms || []} />
           <CreateFolding type="Given" looms={looms || []} />
           <CreateFolding type="Return" looms={looms || []} />
+          <TransferFolding looms={looms || []} />
         </div>
       </div>
 
@@ -111,6 +112,7 @@ export default async function Page(props: {
                 currentPage={currentPage}
                 entryType={entryType}
                 product={product}
+                looms={looms || []}
               />
             </Suspense>
           </div>

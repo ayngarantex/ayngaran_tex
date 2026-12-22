@@ -33,6 +33,7 @@ export default function EntriesFilters({ items }: { items: string[] }) {
         <option value="">All (Given &amp; Taken)</option>
         <option value="Given">Given</option>
         <option value="Return">Taken (Return)</option>
+        <option value="Transfer">Transfer</option>
       </select>
 
       <select

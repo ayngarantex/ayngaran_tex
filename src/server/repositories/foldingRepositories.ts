@@ -31,14 +31,16 @@ function buildFoldingEntriesWhere(
     }
 
     if (entryType === 'Given') {
-        conditions.push(`(FE.Type IS NULL OR FE.Type <> 'Return')`);
+        conditions.push(`(FE.Type IS NULL OR (FE.Type <> 'Return' AND FE.Type <> 'Transfer'))`);
     } else if (entryType === 'Return' || entryType === 'Taken') {
         conditions.push(`FE.Type = 'Return'`);
+    } else if (entryType === 'Transfer') {
+        conditions.push(`FE.Type = 'Transfer'`);
     }
 
     if (productItem && productItem.trim() !== '') {
         conditions.push(
-            `COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(FE.Items, CONCAT('$."', REPLACE(?, '"', '\\"'), '"'))) AS DECIMAL(10,2)), 0) > 0`
+            `COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(FE.Items, CONCAT('$."', REPLACE(?, '"', '\\"'), '"'))) AS DECIMAL(10,2)), 0) <> 0`
         );
         params.push(productItem.trim());
     }
@@ -342,7 +344,7 @@ export const getFoldingWagesConsolidated = async (
         TotalFoldedCount: number;
         NetPieces: number;
         TotalCalculatedWages: number;
-        ItemsSummary: Record<string, { given: number; return: number; net: number; folded: number; foldedGiven: number; foldedReturn: number; shortage: number }>;
+        ItemsSummary: Record<string, { given: number; return: number; net: number; folded: number; foldedGiven: number; foldedReturn: number; shortage: number; transfer: number }>;
         Entries: any[];
     }> = {};
 
@@ -385,6 +387,7 @@ export const getFoldingWagesConsolidated = async (
 
         const group = weeklyGroupMap[weekKey];
         const count = Number(row.TotalCount) || 0;
+        const isTransfer = row.Type === 'Transfer';
         const isReturn = row.Type === 'Return';
         const statusLower = (row.FoldedStatus || 'unfolded').toLowerCase();
         const isFolded = statusLower === 'folded';
@@ -392,41 +395,44 @@ export const getFoldingWagesConsolidated = async (
         const isExcess = statusLower === 'excess';
         const isWithoutFolding = statusLower === 'without_folding';
 
-        if (isReturn) {
-            if (isShortage) {
-                group.TotalShortageGivenCount += count;
-            } else if (isWithoutFolding) {
-                // Returned without folding: reduces net with folder, but no folding wage
-                group.TotalReturnCount += count;
+        if (!isTransfer) {
+            if (isReturn) {
+                if (isShortage) {
+                    group.TotalShortageGivenCount += count;
+                } else if (isWithoutFolding) {
+                    // Returned without folding: reduces net with folder, but no folding wage
+                    group.TotalReturnCount += count;
+                } else {
+                    group.TotalPayableReturnCount += count;
+                    group.TotalReturnCount += count;
+                }
             } else {
-                group.TotalPayableReturnCount += count;
-                group.TotalReturnCount += count;
+                group.TotalGivenCount += count;
+                // if (isShortage) {
+                //     group.TotalGivenCount -= count;
+                // }
+                if (isFolded) {
+                    group.TotalFoldedGivenCount += count;
+                }
             }
-        } else {
-            group.TotalGivenCount += count;
-            // if (isShortage) {
-            //     group.TotalGivenCount -= count;
-            // }
-            if (isFolded) {
-                group.TotalFoldedGivenCount += count;
+
+            if (isReturn && (isFolded || isExcess)) {
+                group.TotalFoldedCount += count;
+            }
+            if (isShortage) {
+                group.TotalFoldedCount -= count;
             }
         }
 
-
-        if (isReturn && (isFolded || isExcess)) {
-            group.TotalFoldedCount += count;
-        }
-        if (isShortage) {
-            group.TotalFoldedCount -= count;
-        }
-
-        // Update item by item summary (Given adds, Return reduces; shortage is tracked separately like TotalShortageGivenCount)
+        // Update item by item summary (Given adds, Return reduces, Transfer moves between products; shortage tracked separately)
         for (const [itemName, itemQty] of Object.entries(parsedItems)) {
             const qty = Number(itemQty) || 0;
             if (!group.ItemsSummary[itemName]) {
-                group.ItemsSummary[itemName] = { given: 0, return: 0, net: 0, folded: 0, foldedGiven: 0, foldedReturn: 0, shortage: 0 };
+                group.ItemsSummary[itemName] = { given: 0, return: 0, net: 0, folded: 0, foldedGiven: 0, foldedReturn: 0, shortage: 0, transfer: 0 };
             }
-            if (isReturn) {
+            if (isTransfer) {
+                group.ItemsSummary[itemName].transfer += qty;
+            } else if (isReturn) {
                 if (isShortage) {
                     group.ItemsSummary[itemName].shortage += qty;
                 } else {
@@ -443,7 +449,11 @@ export const getFoldingWagesConsolidated = async (
                     group.ItemsSummary[itemName].foldedGiven += qty;
                 }
             }
-            group.ItemsSummary[itemName].net = group.ItemsSummary[itemName].given - group.ItemsSummary[itemName].return;
+            group.ItemsSummary[itemName].net =
+                group.ItemsSummary[itemName].given -
+                group.ItemsSummary[itemName].return -
+                (group.ItemsSummary[itemName].shortage || 0) +
+                (group.ItemsSummary[itemName].transfer || 0);
         }
 
         group.Entries.push({
@@ -454,7 +464,7 @@ export const getFoldingWagesConsolidated = async (
 
     // Calculate wages and net pieces for each group
     for (const group of Object.values(weeklyGroupMap)) {
-        group.NetPieces = group.TotalGivenCount - group.TotalReturnCount;
+        group.NetPieces = group.TotalGivenCount - group.TotalReturnCount - (group.TotalShortageGivenCount || 0);
         // Folded pieces do NOT have wages paid, so calculate wages only on unfolded return pieces
         group.TotalCalculatedWages = Number(((group.TotalPayableReturnCount - group.TotalFoldedGivenCount) * group.WageRate).toFixed(2));
     }
