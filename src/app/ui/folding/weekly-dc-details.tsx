@@ -55,19 +55,22 @@ export default function WeeklyDcDetails({
             {/* Individual DC Cards */}
             <div className="space-y-2">
                 {rec.Entries.map((entry: any) => {
+                    const isTransfer = entry.Type === 'Transfer';
                     const isReturn = entry.Type === 'Return';
                     const isDcExpanded = expandedDcId === entry.FoldingId;
 
-                    // Collect items with quantity > 0
+                    // Collect items with non-zero quantity
                     const nonZeroItems = Object.entries(entry.Items || {})
-                        .filter(([_, qty]) => Number(qty) > 0);
+                        .filter(([_, qty]) => Number(qty) !== 0);
 
                     return (
                         <div
                             key={entry.FoldingId}
-                            className={`rounded-xl border p-3 text-xs space-y-2.5 transition-all ${isReturn
-                                ? 'border-amber-300 bg-amber-100'
-                                : 'border-slate-300 bg-white'
+                            className={`rounded-xl border p-3 text-xs space-y-2.5 transition-all ${isTransfer
+                                ? 'border-indigo-300 bg-indigo-50/70'
+                                : isReturn
+                                    ? 'border-amber-300 bg-amber-100'
+                                    : 'border-slate-300 bg-white'
                                 }`}
                         >
                             {/* DC Header Bar */}
@@ -79,20 +82,45 @@ export default function WeeklyDcDetails({
                                     <span className="text-slate-500 font-medium">
                                         Date: <strong className="text-slate-800">{formatDateNew(entry.Date)}</strong>
                                     </span>
-                                    <span
-                                        className={`inline-flex items-center text-[10px] font-extrabold rounded-md px-2 py-0.5 ${entry.Type === 'Given' && entry.FoldedStatus?.toLowerCase() === 'folded'
-                                            ? 'bg-purple-100 text-purple-900 border border-purple-200'
-                                            : entry.FoldedStatus?.toLowerCase() === 'without_folding'
-                                                ? 'bg-amber-100 text-amber-900 border border-amber-200'
-                                                : entry.FoldedStatus?.toLowerCase() === 'damage' ? 'bg-slate-100 text-slate-700 border border-slate-200' : ''
-                                            }`}
-                                    >
-                                        {entry.Type === 'Given' && entry.FoldedStatus?.toLowerCase() === 'folded'
-                                            ? 'Folded'
-                                            : entry.FoldedStatus?.toLowerCase() === 'without_folding'
-                                                ? 'Without Folding (No Wage)'
-                                                : (entry.FoldedStatus?.toLowerCase() === 'damage' ? 'Damage' : '')}
-                                    </span>
+                                    {(() => {
+                                        if (isTransfer) {
+                                            return (
+                                                <span className="inline-flex items-center text-[10px] font-extrabold rounded-md px-2 py-0.5 bg-indigo-100 text-indigo-900 border border-indigo-200">
+                                                    Transfer (No Wage)
+                                                </span>
+                                            );
+                                        }
+                                        const st = entry.FoldedStatus?.toLowerCase();
+                                        if (entry.Type === 'Given' && st === 'folded') {
+                                            return (
+                                                <span className="inline-flex items-center text-[10px] font-extrabold rounded-md px-2 py-0.5 bg-purple-100 text-purple-900 border border-purple-200">
+                                                    Folded
+                                                </span>
+                                            );
+                                        }
+                                        if (st === 'without_folding') {
+                                            return (
+                                                <span className="inline-flex items-center text-[10px] font-extrabold rounded-md px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-200">
+                                                    Without Folding (No Wage)
+                                                </span>
+                                            );
+                                        }
+                                        if (st === 'shortage') {
+                                            return (
+                                                <span className="inline-flex items-center text-[10px] font-extrabold rounded-md px-2 py-0.5 bg-red-100 text-red-900 border border-red-200">
+                                                    Shortage (No Wage)
+                                                </span>
+                                            );
+                                        }
+                                        if (st === 'damage') {
+                                            return (
+                                                <span className="inline-flex items-center text-[10px] font-extrabold rounded-md px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-200">
+                                                    Damage
+                                                </span>
+                                            );
+                                        }
+                                        return null;
+                                    })()}
                                     {entry.Notes && (
                                         <span className="text-slate-500 italic max-w-xs truncate">
                                             Note: {entry.Notes}
@@ -102,14 +130,20 @@ export default function WeeklyDcDetails({
 
                                 <div className="flex items-center gap-3">
                                     <div className="flex flex-col items-end">
-                                        <span className="font-bold text-slate-800">
-                                            <span
-                                                className={`font-black text-sm ${isReturn ? 'text-amber-800' : 'text-blue-800'
-                                                    }`}
-                                            >
-                                                {isReturn ? '-' : '+'}{Number(entry.TotalCount || 0).toLocaleString()} Pcs
+                                        {isTransfer ? (
+                                            <span className="font-black text-xs px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">
+                                                Transfer
                                             </span>
-                                        </span>
+                                        ) : (
+                                            <span className="font-bold text-slate-800">
+                                                <span
+                                                    className={`font-black text-sm ${isReturn ? 'text-amber-800' : 'text-blue-800'
+                                                        }`}
+                                                >
+                                                    {isReturn ? '-' : '+'}{Number(entry.TotalCount || 0).toLocaleString()} Pcs
+                                                </span>
+                                            </span>
+                                        )}
                                         {entry.Type === 'Given' && entry.FoldedStatus?.toLowerCase() === 'folded' && (
                                             <span className="text-[10px] font-extrabold text-purple-700">
                                                 Folded: {Number(entry.TotalCount || 0).toLocaleString()} Pcs
@@ -195,11 +229,12 @@ export default function WeeklyDcDetails({
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                             {rec.Entries.map((entry: any) => {
+                                const isTransfer = entry.Type === 'Transfer';
                                 const isReturn = entry.Type === 'Return';
                                 return (
                                     <tr
                                         key={`subtab-${entry.FoldingId}`}
-                                        className={`hover:bg-slate-50/90 transition-colors ${isReturn ? 'bg-amber-100' : ''
+                                        className={`hover:bg-slate-50/90 transition-colors ${isTransfer ? 'bg-indigo-50/60' : isReturn ? 'bg-amber-100' : ''
                                             }`}
                                     >
                                         <td className="py-2 pl-4 pr-2 font-semibold text-slate-800 whitespace-nowrap">
@@ -209,25 +244,33 @@ export default function WeeklyDcDetails({
                                             {entry.DcNumber || '-'}
                                         </td>
                                         <td className="px-2 py-2 whitespace-nowrap">
-                                            <span
-                                                className={`inline-flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded ${entry.FoldedStatus?.toLowerCase() === 'folded'
-                                                    ? 'bg-purple-100 text-purple-800 border border-purple-200 font-extrabold'
-                                                    : entry.FoldedStatus?.toLowerCase() === 'damage' ? 'bg-slate-100 text-slate-600' : ''
-                                                    }`}
-                                            >
-                                                {entry.Type === 'Given' && entry.FoldedStatus?.toLowerCase() === 'folded' ? 'Folded' : (entry.FoldedStatus?.toLowerCase() === 'damage' ? 'Damage' : '')}
-                                            </span>
+                                            {isTransfer ? (
+                                                <span className="inline-flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">
+                                                    Transfer
+                                                </span>
+                                            ) : (
+                                                <span
+                                                    className={`inline-flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded ${entry.FoldedStatus?.toLowerCase() === 'folded'
+                                                        ? 'bg-purple-100 text-purple-800 border border-purple-200 font-extrabold'
+                                                        : entry.FoldedStatus?.toLowerCase() === 'damage' ? 'bg-slate-100 text-slate-600' : ''
+                                                        }`}
+                                                >
+                                                    {entry.Type === 'Given' && entry.FoldedStatus?.toLowerCase() === 'folded' ? 'Folded' : (entry.FoldedStatus?.toLowerCase() === 'damage' ? 'Damage' : '')}
+                                                </span>
+                                            )}
                                         </td>
                                         {foldingItemList.map(item => {
                                             const count = Number(entry.Items?.[item]) || 0;
                                             return (
                                                 <td key={item} className="px-2 py-2 text-right whitespace-nowrap">
-                                                    {count > 0 ? (
+                                                    {count !== 0 ? (
                                                         <span
-                                                            className={`font-semibold ${isReturn ? 'text-amber-800' : 'text-slate-800'
+                                                            className={`font-semibold ${isTransfer
+                                                                ? count < 0 ? 'text-rose-700' : 'text-emerald-700'
+                                                                : isReturn ? 'text-amber-800' : 'text-slate-800'
                                                                 }`}
                                                         >
-                                                            {count.toLocaleString()}
+                                                            {isTransfer && count > 0 ? `+${count.toLocaleString()}` : count.toLocaleString()}
                                                         </span>
                                                     ) : (
                                                         <span className="text-slate-300">-</span>
@@ -237,14 +280,20 @@ export default function WeeklyDcDetails({
                                         })}
                                         <td className="px-3 py-2 text-right font-black whitespace-nowrap">
                                             <div className="flex flex-col items-end">
-                                                <span
-                                                    className={`px-1.5 py-0.5 rounded font-bold ${isReturn
-                                                        ? 'bg-amber-100 text-amber-900'
-                                                        : 'bg-blue-100 text-blue-900'
-                                                        }`}
-                                                >
-                                                    {isReturn ? '-' : '+'}{Number(entry.TotalCount || 0).toLocaleString()}
-                                                </span>
+                                                {isTransfer ? (
+                                                    <span className="px-1.5 py-0.5 rounded font-bold bg-indigo-100 text-indigo-900">
+                                                        0
+                                                    </span>
+                                                ) : (
+                                                    <span
+                                                        className={`px-1.5 py-0.5 rounded font-bold ${isReturn
+                                                            ? 'bg-amber-100 text-amber-900'
+                                                            : 'bg-blue-100 text-blue-900'
+                                                            }`}
+                                                    >
+                                                        {isReturn ? '-' : '+'}{Number(entry.TotalCount || 0).toLocaleString()}
+                                                    </span>
+                                                )}
                                             </div>
                                         </td>
                                         <td className="px-3 py-2 text-slate-500 truncate max-w-[150px]">

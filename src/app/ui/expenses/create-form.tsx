@@ -7,7 +7,13 @@ import { redirect } from 'next/navigation';
 import { useState } from 'react';
 import { ExpensesRow } from '@/app/lib/types';
 
-export default function Form() {
+export default function Form({
+  onSuccess,
+  onCancel,
+}: {
+  onSuccess?: () => void;
+  onCancel?: () => void;
+} = {}) {
 
   const [invProducts, setInvProducts] = useState<ExpensesRow[]>([]);
 
@@ -24,7 +30,11 @@ export default function Form() {
 
     const data = await res.json();
     if (data?.count > 0) {
-      redirect('/admin/expenses');
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        redirect('/admin/expenses');
+      }
     }
   };
 
@@ -38,12 +48,16 @@ export default function Form() {
         />
       </div>
       <div className="mt-6 flex justify-end gap-4">
-        <Link
-          href="/admin/expenses"
-          className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-blue-200"
-        >
-          Cancel
-        </Link>
+        {onCancel ? (
+          <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
+        ) : (
+          <Link
+            href="/admin/expenses"
+            className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-blue-200"
+          >
+            Cancel
+          </Link>
+        )}
         <Button type="button" onClick={handleSubmit}>Create Expenses</Button>
       </div>
     </form>

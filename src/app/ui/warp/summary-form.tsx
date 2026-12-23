@@ -148,7 +148,7 @@ export default function EditForm({
     <form>
       <div className="rounded-md bg-blue-50 p-4 md:p-6">
         {/* Customer Select */}
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <div className="mb-4 w-full">
             <label htmlFor="color" className="mb-2 block text-sm font-medium">
               Date
@@ -244,7 +244,7 @@ export default function EditForm({
                 return (
                   <div
                     key={`selP_${rowIndex}`}
-                    className={`flex flex-col mb-3 p-3 rounded-lg border text-sm ${isWarpCompleted ? 'bg-green-200 border-green-200' : 'bg-gray-50 border-gray-200'}`}
+                    className={`flex flex-col mb-3 p-3 rounded-lg border text-sm ${((Array.isArray(row.shortages) ? row.shortages : []).filter((i: any) => (i.Type || 'Shortage') !== 'Damage').reduce((s: number, item: any) => s + (Number(item.Shortage) || 0), 0)) > 0 ? 'bg-orange-200 border-orange-200' : (isWarpCompleted ? 'bg-green-200 border-green-200' : 'bg-gray-50 border-gray-200')}`}
                   >
                     <div className="flex justify-between items-center font-medium text-gray-800 mb-2">
                       <div className="flex items-center gap-1.5">

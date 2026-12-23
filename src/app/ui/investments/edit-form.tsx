@@ -5,7 +5,15 @@ import Link from 'next/link';
 import { Button, Input } from '@/app/ui/common';
 import { formatDateToLocal } from '@/app/lib/utils';
 
-export default function InvestmentEditForm({ investment }: { investment: any }) {
+export default function InvestmentEditForm({
+  investment,
+  onSuccess,
+  onCancel,
+}: {
+  investment: any;
+  onSuccess?: () => void;
+  onCancel?: () => void;
+}) {
   const [date, setDate] = useState(formatDateToLocal(investment.Date));
   const [investorName, setInvestorName] = useState(investment.InvestorName || "");
   const [type, setType] = useState(investment.Type || "Cash");
@@ -45,7 +53,11 @@ export default function InvestmentEditForm({ investment }: { investment: any }) 
       });
 
       if (res.ok) {
-        window.location.href = '/admin/investments';
+        if (onSuccess) {
+          onSuccess();
+        } else {
+          window.location.href = '/admin/investments';
+        }
       } else {
         alert("Failed to update investment record");
       }
@@ -146,12 +158,18 @@ export default function InvestmentEditForm({ investment }: { investment: any }) 
 
       {/* Buttons */}
       <div className="mt-6 flex justify-end gap-4">
-        <Link
-          href="/admin/investments"
-          className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-blue-200"
-        >
-          Cancel
-        </Link>
+        {onCancel ? (
+          <Button type="button" variant="secondary" onClick={onCancel}>
+            Cancel
+          </Button>
+        ) : (
+          <Link
+            href="/admin/investments"
+            className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-blue-200"
+          >
+            Cancel
+          </Link>
+        )}
         <Button type="submit" disabled={submitting}>
           {submitting ? "Updating..." : "Update Investment"}
         </Button>

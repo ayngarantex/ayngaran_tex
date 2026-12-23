@@ -44,7 +44,7 @@ export function Button({
       {...rest}
       disabled={disabled || loading}
       className={clsx(
-        'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer',
+        'inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-all duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className,
@@ -65,7 +65,7 @@ export function Button({
           />
         </svg>
       )}
-      <span>{children}</span>
+      {children}
     </button>
   );
 }

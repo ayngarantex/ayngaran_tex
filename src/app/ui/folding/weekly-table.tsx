@@ -53,7 +53,7 @@ export interface WeeklyFoldingRecord {
     TotalCalculatedWages: number;
     TotalPaidAmount: number;
     BalanceDue: number;
-    ItemsSummary: Record<string, { given: number; return: number; net: number; folded?: number; foldedGiven?: number; foldedReturn?: number; shortage?: number }>;
+    ItemsSummary: Record<string, { given: number; return: number; net: number; folded?: number; foldedGiven?: number; foldedReturn?: number; shortage?: number; transfer?: number }>;
     Entries: any[];
     TotalDcsCount: number;
     Payments: FoldingPaymentItem[];
@@ -194,13 +194,13 @@ export default function WeeklyFoldingTable({
     const overallProductSummary = useMemo(() => {
         const summary: Record<string, ProductSummaryStat> = {};
         foldingItemList.forEach(item => {
-            summary[item] = { given: 0, return: 0, net: 0, folded: 0, foldedGiven: 0, foldedReturn: 0, shortage: 0 };
+            summary[item] = { given: 0, return: 0, net: 0, folded: 0, foldedGiven: 0, foldedReturn: 0, shortage: 0, transfer: 0 };
         });
 
         records.forEach(rec => {
             for (const [item, stats] of Object.entries(rec.ItemsSummary || {})) {
                 if (!summary[item]) {
-                    summary[item] = { given: 0, return: 0, net: 0, folded: 0, foldedGiven: 0, foldedReturn: 0, shortage: 0 };
+                    summary[item] = { given: 0, return: 0, net: 0, folded: 0, foldedGiven: 0, foldedReturn: 0, shortage: 0, transfer: 0 };
                 }
                 summary[item].given += stats.given;
                 summary[item].return += stats.return;
@@ -209,6 +209,7 @@ export default function WeeklyFoldingTable({
                 summary[item].foldedGiven += stats.foldedGiven || 0;
                 summary[item].foldedReturn += stats.foldedReturn || 0;
                 summary[item].shortage = (summary[item].shortage || 0) + (stats.shortage || 0);
+                summary[item].transfer = (summary[item].transfer || 0) + (stats.transfer || 0);
             }
         });
 
@@ -217,7 +218,7 @@ export default function WeeklyFoldingTable({
 
     const activeOverallProductsCount = useMemo(() => {
         return Object.values(overallProductSummary).filter(
-            stats => stats.given > 0 || stats.return > 0 || stats.net !== 0 || stats.folded > 0
+            stats => stats.given > 0 || stats.return > 0 || stats.net !== 0 || stats.folded > 0 || (stats.transfer || 0) !== 0
         ).length;
     }, [overallProductSummary]);
 
@@ -227,7 +228,7 @@ export default function WeeklyFoldingTable({
     const totalFoldedGivenCount = records.reduce((sum, r) => sum + (r.TotalFoldedGivenCount || 0), 0);
     const totalShortageGivenCount = records.reduce((sum, r) => sum + (r.TotalShortageGivenCount || 0), 0);
     const totalExcessGivenCount = records.reduce((sum, r) => sum + (r.TotalExcessGivenCount || 0), 0);
-    const netPiecesRemaining = totalGivenCount - totalReturnCount;
+    const netPiecesRemaining = totalGivenCount - totalReturnCount - totalShortageGivenCount;
     const totalCalculatedWagesSum = records.reduce((sum, r) => sum + r.TotalCalculatedWages, 0);
     const totalPaymentsSum = records.reduce((sum, r) => sum + r.TotalPaidAmount, 0);
     const totalBalanceDue = records.reduce((sum, r) => sum + r.BalanceDue, 0);

@@ -1,16 +1,21 @@
 'use client'
 
 import { useState, useEffect } from 'react';
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button, Input } from '@/app/ui/common';
 import { updateProduct } from '@/app/api/node/product';
 
 export default function EditForm({
   product,
+  onSuccess,
+  onCancel,
 }: {
   product: any;
+  onSuccess?: () => void;
+  onCancel?: () => void;
 }) {
+  const router = useRouter();
   const [productName, setProductName] = useState("");
   const [productPrice, setProductPrice] = useState("");
   const [productType, setProductType] = useState("");
@@ -90,7 +95,12 @@ export default function EditForm({
     const res = await updateProduct(productData);
 
     if (res) {
-      window.location.href = '/admin/products';
+      if (onSuccess) {
+        onSuccess();
+        router.refresh();
+      } else {
+        window.location.href = '/admin/products';
+      }
     }
   };
 
@@ -309,12 +319,18 @@ export default function EditForm({
       </div>
 
       <div className="mt-8 flex justify-end gap-4">
-        <Link
-          href="/admin/products"
-          className="flex h-10 items-center rounded-lg bg-blue-100 px-5 text-sm font-semibold text-gray-600 transition-colors hover:bg-blue-200"
-        >
-          Cancel
-        </Link>
+        {onCancel ? (
+          <Button type="button" variant="secondary" onClick={onCancel}>
+            Cancel
+          </Button>
+        ) : (
+          <Link
+            href="/admin/products"
+            className="flex h-10 items-center rounded-lg bg-blue-100 px-5 text-sm font-semibold text-gray-600 transition-colors hover:bg-blue-200"
+          >
+            Cancel
+          </Link>
+        )}
         <Button type="button" onClick={handleSubmit}>Update Product</Button>
       </div>
     </form>

@@ -11,9 +11,13 @@ import SearchDropdown from '@/app/ui/search-dropdown';
 export default function EditForm({
   supplier,
   customers = [],
+  onSuccess,
+  onCancel,
 }: {
   supplier: any;
   customers?: any[];
+  onSuccess?: () => void;
+  onCancel?: () => void;
 }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -68,7 +72,12 @@ export default function EditForm({
 
       const data = await updateSupplier(supplierData);
       if (data?.SupplierId) {
-        window.location.href = '/admin/suppliers';
+        if (onSuccess) {
+          onSuccess();
+          router.refresh();
+        } else {
+          window.location.href = '/admin/suppliers';
+        }
       } else {
         setIsSubmitting(false);
       }
@@ -81,7 +90,7 @@ export default function EditForm({
     <form>
       <div className="rounded-md bg-blue-50 p-4 md:p-6">
         {/* Supplier Select */}
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <div className="mb-4 w-full">
             <label htmlFor="name" className="mb-2 block text-sm font-medium">
               Supplier Name
@@ -142,7 +151,7 @@ export default function EditForm({
             </div>
           </div>
         </div>
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <div className="mb-4 w-full">
             <label htmlFor="accNumber" className="mb-2 block text-sm font-medium">
               Account Number
@@ -196,7 +205,7 @@ export default function EditForm({
           </div>
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <div className="mb-4 w-full">
             <label htmlFor="state" className="mb-2 block text-sm font-medium">
               State
@@ -228,7 +237,7 @@ export default function EditForm({
           </div>
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 gap-6'>
           {/* Invoice Number */}
           <div className="mb-4 w-full">
             <label htmlFor="address" className="mb-2 block text-sm font-medium">
@@ -252,7 +261,7 @@ export default function EditForm({
           </div>
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <div className="mb-4 w-full">
             <label htmlFor="mobile" className="mb-2 block text-sm font-medium">
               Mobile
@@ -288,7 +297,7 @@ export default function EditForm({
             </div>
           </div>
         </div>
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <div className="mb-4 w-full">
             <label htmlFor="agent" className="mb-2 block text-sm font-medium">
               Agent
@@ -326,12 +335,18 @@ export default function EditForm({
         </div>
       </div>
       <div className="mt-6 flex justify-end gap-4">
-        <Link
-          href="/admin/suppliers"
-          className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-blue-200"
-        >
-          Cancel
-        </Link>
+        {onCancel ? (
+          <Button type="button" variant="secondary" onClick={onCancel}>
+            Cancel
+          </Button>
+        ) : (
+          <Link
+            href="/admin/suppliers"
+            className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-blue-200"
+          >
+            Cancel
+          </Link>
+        )}
         <Button type="button" onClick={handleSubmit} disabled={isSubmitting}>
           {isSubmitting ? 'Updating...' : 'Update Supplier'}
         </Button>

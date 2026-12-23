@@ -119,9 +119,9 @@ export default function ProductForm({ products, productsList, setProductsList }:
                 <p className="w-8 hidden md:block text-slate-500 font-semibold">{rowIndex + 1}</p>
 
                 {/* Input fields wrapper */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:flex md:flex-row gap-3 items-end md:items-center w-full">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:flex md:flex-wrap gap-3 items-end md:items-center w-full min-w-0 flex-1">
                   {/* Product Select */}
-                  <div className="w-full md:w-[250px] lg:w-[300px] flex flex-col">
+                  <div className="w-full md:w-44 lg:w-52 flex flex-col">
                     <span className="md:hidden text-xs font-bold text-slate-500 mb-1">Select Product</span>
                     <SearchDropdown
                       items={dropdownProducts}
@@ -200,7 +200,7 @@ export default function ProductForm({ products, productsList, setProductsList }:
                 </div>
 
                 {/* Desktop Remove Button */}
-                <div className="hidden md:block">
+                <div className="hidden md:block shrink-0">
                   <button
                     type="button"
                     onClick={() => removeProduct(row.pId)}

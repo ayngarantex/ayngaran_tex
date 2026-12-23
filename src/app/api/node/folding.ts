@@ -20,10 +20,12 @@ import { pageLimit } from "@/app/lib/utils";
 export const fetchFoldingEntries = async (
     search: string = "",
     page: number = 1,
-    limit: number = pageLimit
+    limit: number = pageLimit,
+    entryType: string = "",
+    productItem: string = ""
 ) => {
     try {
-        const rows = await getFoldingEntries(search || null, page, limit);
+        const rows = await getFoldingEntries(search || null, page, limit, entryType || null, productItem || null);
         return JSON.parse(JSON.stringify(rows));
     } catch (err) {
         console.error("fetchFoldingEntries Error:", err);
@@ -31,9 +33,13 @@ export const fetchFoldingEntries = async (
     }
 };
 
-export const fetchFoldingCount = async (search: string = "") => {
+export const fetchFoldingCount = async (
+    search: string = "",
+    entryType: string = "",
+    productItem: string = ""
+) => {
     try {
-        const count = await getFoldingCount(search || null);
+        const count = await getFoldingCount(search || null, entryType || null, productItem || null);
         return Number(count) || 0;
     } catch (err) {
         console.error("fetchFoldingCount Error:", err);
@@ -69,6 +75,56 @@ export const saveFoldingEntry = async (data: FoldingData) => {
     } catch (err: any) {
         console.error("saveFoldingEntry Error:", err);
         return { success: false, error: err.message || "Failed to save folding entry" };
+    }
+};
+
+export interface TransferFoldingData {
+    Date: string;
+    DcNumber?: string;
+    LoomId?: number;
+    Folder?: string;
+    FromProduct: string;
+    ToProduct: string;
+    Quantity: number;
+    Notes?: string;
+}
+
+export const transferFoldingProduct = async (data: TransferFoldingData, foldingId?: number) => {
+    try {
+        const qty = Number(data.Quantity);
+        if (!data.FromProduct || !data.ToProduct) {
+            return { success: false, error: "Please select both From and To products" };
+        }
+        if (data.FromProduct === data.ToProduct) {
+            return { success: false, error: "From Product and To Product must be different" };
+        }
+        if (!Number.isFinite(qty) || qty <= 0) {
+            return { success: false, error: "Quantity must be greater than 0" };
+        }
+
+        const payload: FoldingData = {
+            Date: data.Date,
+            DcNumber: data.DcNumber || "",
+            LoomId: data.LoomId,
+            Folder: data.Folder,
+            Type: "Transfer",
+            FoldedStatus: "transfer",
+            Items: {
+                [data.FromProduct]: -qty,
+                [data.ToProduct]: qty,
+            },
+            Notes: data.Notes?.trim() || `Transfer: ${data.FromProduct} -> ${data.ToProduct} (${qty} pcs)`,
+        };
+
+        if (foldingId) {
+            const res = await updateFoldingEntry(foldingId, payload);
+            return { success: true, count: res };
+        }
+        const res = await createFoldingEntry(payload);
+        return { success: true, data: JSON.parse(JSON.stringify(res)) };
+    } catch (err: any) {
+        console.error("transferFoldingProduct Error:", err);
+        return { success: false, error: err.message || "Failed to transfer folding product" };
     }
 };
 

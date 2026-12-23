@@ -7,9 +7,13 @@ import { redirect } from 'next/navigation';
 import { useState, useEffect, useMemo } from 'react';
 import { ExpensesRow } from '@/app/lib/types';
 export default function EditForm({
-  expenses
+  expenses,
+  onSuccess,
+  onCancel,
 }: {
-  expenses: any
+  expenses: any;
+  onSuccess?: () => void;
+  onCancel?: () => void;
 }) {
   const [invProducts, setInvProducts] = useState<ExpensesRow[]>([]);
 
@@ -38,7 +42,11 @@ export default function EditForm({
 
     const data = await res.json();
     if (data?.ExpenseId) {
-      redirect('/admin/expenses');
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        redirect('/admin/expenses');
+      }
     }
   };
 
@@ -52,12 +60,16 @@ export default function EditForm({
         />
       </div>
       <div className="mt-6 flex justify-end gap-4">
-        <Link
-          href="/admin/expenses"
-          className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-blue-200"
-        >
-          Cancel
-        </Link>
+        {onCancel ? (
+          <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
+        ) : (
+          <Link
+            href="/admin/expenses"
+            className="flex h-10 items-center rounded-lg bg-blue-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-blue-200"
+          >
+            Cancel
+          </Link>
+        )}
         <Button type="button" onClick={handleSubmit}>Update Expense</Button>
       </div>
     </form>

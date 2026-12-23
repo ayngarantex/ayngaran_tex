@@ -110,7 +110,7 @@ export default function ProductForm({ invProducts, setInvProducts, edit = false 
             />
 
             {/* Price */}
-            <div className="w-50 mt-3">
+            <div className="min-w-[200px] mt-3">
               <SearchDropdown
                 items={dropdownItems}
                 onSelect={(item) => {

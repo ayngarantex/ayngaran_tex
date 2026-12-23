@@ -1,28 +1,41 @@
 import React from 'react';
-import { FoldingItems, formatDate } from "@/app/lib/utils";
+import { FoldingItems, formatDate, pageLimit } from "@/app/lib/utils";
 import { fetchFoldingEntries } from "@/app/api/node/folding";
 import { UpdateFolding, DeleteFolding } from "./buttons";
 import { CalendarIcon, DocumentTextIcon } from "@heroicons/react/24/outline";
 
 export default async function Table({
   query,
-  currentPage
+  currentPage,
+  entryType = '',
+  product = '',
+  looms = [],
 }: {
   query: string;
   currentPage: number;
+  entryType?: string;
+  product?: string;
+  looms?: any[];
 }) {
-  const foldingItemList = FoldingItems();
-  const entries = await fetchFoldingEntries(query, currentPage);
+  const allItems = FoldingItems();
+  const foldingItemList = product && allItems.includes(product) ? [product] : allItems;
+  const entries = await fetchFoldingEntries(query, currentPage, pageLimit, entryType, product);
 
-  // Compute column totals for current page (Given adds, Return reduces)
-  const columnTotals: Record<string, { given: number; return: number; net: number; folded: number }> = {};
+  const getRowTotal = (entry: any) =>
+    product ? Number(entry.Items?.[product] || 0) : Number(entry.TotalCount || 0);
+
+  // Compute column totals for current page (Given adds, Return reduces, Transfer adjusts net)
+  const columnTotals: Record<string, { given: number; return: number; transfer: number; net: number; folded: number }> = {};
   foldingItemList.forEach(item => {
     let given = 0;
     let ret = 0;
+    let transfer = 0;
     let folded = 0;
     entries.forEach((entry: any) => {
       const val = Number(entry.Items?.[item]) || 0;
-      if (entry.Type === 'Return') {
+      if (entry.Type === 'Transfer') {
+        transfer += val;
+      } else if (entry.Type === 'Return') {
         ret += val;
       } else {
         given += val;
@@ -31,17 +44,17 @@ export default async function Table({
         folded += val;
       }
     });
-    columnTotals[item] = { given, return: ret, net: given - ret, folded };
+    columnTotals[item] = { given, return: ret, transfer, net: given - ret + transfer, folded };
   });
 
   const totalPageGiven = entries.reduce((sum: number, entry: any) => {
-    return sum + (entry.Type !== 'Return' ? Number(entry.TotalCount || 0) : 0);
+    return sum + (entry.Type !== 'Return' && entry.Type !== 'Transfer' ? getRowTotal(entry) : 0);
   }, 0);
   const totalPageReturn = entries.reduce((sum: number, entry: any) => {
-    return sum + (entry.Type === 'Return' ? Number(entry.TotalCount || 0) : 0);
+    return sum + (entry.Type === 'Return' ? getRowTotal(entry) : 0);
   }, 0);
   const totalPageFolded = entries.reduce((sum: number, entry: any) => {
-    return sum + (entry.FoldedStatus?.toLowerCase() === 'folded' ? Number(entry.TotalCount || 0) : 0);
+    return sum + (entry.FoldedStatus?.toLowerCase() === 'folded' ? getRowTotal(entry) : 0);
   }, 0);
   const grandTotalPieces = totalPageGiven - totalPageReturn;
 
@@ -131,8 +144,10 @@ export default async function Table({
                 </td>
               </tr>
             ) : (
-              entries.map((entry: any) => (
-                <tr key={entry.FoldingId} className={`hover:bg-slate-50/80 transition-colors ${entry.Type === 'Return' ? 'bg-red-200' : ''}`}>
+              entries.map((entry: any) => {
+                const isTransfer = entry.Type === 'Transfer';
+                return (
+                <tr key={entry.FoldingId} className={`hover:bg-slate-50/80 transition-colors ${isTransfer ? 'bg-indigo-50/60' : entry.Type === 'Return' ? 'bg-red-200' : ''}`}>
                   <td className="py-3 pl-6 pr-3 whitespace-nowrap font-bold text-slate-800">
                     <div className="flex items-center gap-1.5">
                       <CalendarIcon className="h-4 w-4 text-emerald-600" />
@@ -152,23 +167,60 @@ export default async function Table({
                       <span className="inline-flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
                         {entry.Folder}
                       </span>
-                      {entry.Type !== 'Return' ?
-                        <span className={`inline-flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded ${entry.FoldedStatus?.toLowerCase() === 'folded'
-                          ? 'bg-purple-100 text-purple-800 border border-purple-200 font-extrabold'
-                          : 'bg-slate-100 text-slate-600'
-                          }`}>
-                          {entry.FoldedStatus?.toLowerCase() === 'folded' ? 'F (No Wage)' : ''}
-                        </span>
-                        : null}
+                      {(() => {
+                        const st = entry.FoldedStatus?.toLowerCase();
+                        if (entry.Type === 'Transfer') {
+                          return (
+                            <span className="inline-flex items-center text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">
+                              Transfer
+                            </span>
+                          );
+                        }
+                        if (entry.Type !== 'Return' && st === 'folded') {
+                          return (
+                            <span className="inline-flex items-center text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-200">
+                              F (No Wage)
+                            </span>
+                          );
+                        }
+                        if (entry.Type === 'Return' && st === 'shortage') {
+                          return (
+                            <span className="inline-flex items-center text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-red-100 text-red-800 border border-red-200">
+                              Shortage
+                            </span>
+                          );
+                        }
+                        if (entry.Type === 'Return' && st === 'without_folding') {
+                          return (
+                            <span className="inline-flex items-center text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                              Without Folding
+                            </span>
+                          );
+                        }
+                        if (entry.Type === 'Return' && st === 'damage') {
+                          return (
+                            <span className="inline-flex items-center text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                              Damage
+                            </span>
+                          );
+                        }
+                        return null;
+                      })()}
                     </div>
                   </td>
                   {foldingItemList.map((item: string) => {
                     const count = Number(entry.Items?.[item]) || 0;
                     return (
                       <td key={item} className="px-3 py-3 text-right whitespace-nowrap">
-                        {count > 0 ? (
-                          <span className="font-bold text-slate-800 bg-slate-100/70 px-1.5 py-0.5 rounded">
-                            {count.toLocaleString()}
+                        {count !== 0 ? (
+                          <span className={`font-bold px-1.5 py-0.5 rounded ${
+                            isTransfer
+                              ? count < 0
+                                ? 'text-rose-800 bg-rose-100/80'
+                                : 'text-emerald-800 bg-emerald-100/80'
+                              : 'text-slate-800 bg-slate-100/70'
+                          }`}>
+                            {isTransfer && count > 0 ? `+${count.toLocaleString()}` : count.toLocaleString()}
                           </span>
                         ) : (
                           <span className="text-slate-300">-</span>
@@ -178,24 +230,31 @@ export default async function Table({
                   })}
                   <td className="px-4 py-3 text-right font-extrabold whitespace-nowrap bg-emerald-50/30">
                     <div className="flex flex-col items-end">
-                      <span className={`font-black ${entry.Type === 'Return' ? 'text-amber-800' : 'text-blue-800'}`}>
-                        {entry.Type === 'Return' ? '-' : '+'}{(Number(entry.TotalCount) || 0).toLocaleString()} <span className="text-[10px] font-normal text-slate-400">Pcs</span>
-                      </span>
-                      {entry.Type !== 'Return' && entry.FoldedStatus?.toLowerCase() === 'folded' && (
+                      {isTransfer ? (
+                        <span className="inline-flex items-center text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">
+                          Transfer
+                        </span>
+                      ) : (
+                        <span className={`font-black ${entry.Type === 'Return' ? 'text-amber-800' : 'text-blue-800'}`}>
+                          {entry.Type === 'Return' ? '-' : '+'}{getRowTotal(entry).toLocaleString()} <span className="text-[10px] font-normal text-slate-400">Pcs</span>
+                        </span>
+                      )}
+                      {entry.Type !== 'Return' && entry.Type !== 'Transfer' && entry.FoldedStatus?.toLowerCase() === 'folded' && (
                         <span className="inline-flex items-center text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-200 mt-0.5">
-                          F (No Wage): {(Number(entry.TotalCount) || 0).toLocaleString()} Pcs
+                          F (No Wage): {getRowTotal(entry).toLocaleString()} Pcs
                         </span>
                       )}
                     </div>
                   </td>
                   <td className="py-3 pl-3 pr-6 text-center whitespace-nowrap">
                     <div className="inline-flex items-center gap-1">
-                      <UpdateFolding entry={entry} type={entry.Type} />
+                      <UpdateFolding entry={entry} looms={looms} type={entry.Type} />
                       <DeleteFolding id={entry.FoldingId} />
                     </div>
                   </td>
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>

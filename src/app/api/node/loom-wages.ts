@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import {
     getLoomWagesConsolidated,
     addLoomWagePayment,
@@ -78,11 +79,15 @@ export const saveLoomWagePayment = async (paymentData: {
 
 export const removeLoomWagePayment = async (paymentId: number) => {
     try {
-        const res = await deleteLoomWagePayment(paymentId);
+        const res = await deleteLoomWagePayment(Number(paymentId));
+        if (!res || Number(res) <= 0) {
+            return { success: false, error: "Payment record not found or already deleted" };
+        }
+        revalidatePath('/admin/loom-wages');
         return { success: true, count: res };
     } catch (err: any) {
         console.error("removeLoomWagePayment Error:", err);
-        return { success: false, error: err.message || "Failed to delete payment" };
+        return { success: false, error: err?.message || "Failed to delete payment" };
     }
 };
 

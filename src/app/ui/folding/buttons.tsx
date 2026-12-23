@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { PlusIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
+import { PlusIcon, PencilIcon, TrashIcon, ArrowsRightLeftIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
 import FoldingModal, { FoldingEntry } from './folding-modal';
+import TransferModal from './transfer-modal';
 import { removeFoldingEntry } from '@/app/api/node/folding';
 
 export function CreateFolding({ looms, type }: { looms?: any[], type: string }) {
@@ -36,7 +37,7 @@ export function CreateFolding({ looms, type }: { looms?: any[], type: string }) 
     );
 }
 
-export function UpdateFolding({ entry, looms, type }: { entry: FoldingEntry; looms?: any[], type?: string }) {
+export function TransferFolding({ looms }: { looms?: any[] }) {
     const [isOpen, setIsOpen] = useState(false);
     const router = useRouter();
 
@@ -49,20 +50,61 @@ export function UpdateFolding({ entry, looms, type }: { entry: FoldingEntry; loo
             <button
                 type="button"
                 onClick={() => setIsOpen(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-sm font-bold text-white shadow-sm active:scale-95 transition-all cursor-pointer"
+            >
+                <ArrowsRightLeftIcon className="h-4 w-4 stroke-[2.5]" />
+                Transfer Product
+            </button>
+
+            <TransferModal
+                isOpen={isOpen}
+                onClose={() => setIsOpen(false)}
+                onSuccess={handleSuccess}
+                looms={looms}
+            />
+        </>
+    );
+}
+
+export function UpdateFolding({ entry, looms, type }: { entry: FoldingEntry; looms?: any[], type?: string }) {
+    const [isOpen, setIsOpen] = useState(false);
+    const router = useRouter();
+
+    const handleSuccess = () => {
+        router.refresh();
+    };
+
+    const isTransfer = entry.Type === 'Transfer';
+
+    return (
+        <>
+            <button
+                type="button"
+                onClick={() => setIsOpen(true)}
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                title="Edit Entry"
+                title={isTransfer ? 'Edit Transfer' : 'Edit Entry'}
             >
                 <PencilIcon className="h-4 w-4" />
             </button>
 
-            <FoldingModal
-                isOpen={isOpen}
-                onClose={() => setIsOpen(false)}
-                onSuccess={handleSuccess}
-                initialData={entry}
-                looms={looms}
-                newType={type || entry.Type || 'Given'}
-            />
+            {isTransfer ? (
+                <TransferModal
+                    isOpen={isOpen}
+                    onClose={() => setIsOpen(false)}
+                    onSuccess={handleSuccess}
+                    initialData={entry}
+                    looms={looms}
+                />
+            ) : (
+                <FoldingModal
+                    isOpen={isOpen}
+                    onClose={() => setIsOpen(false)}
+                    onSuccess={handleSuccess}
+                    initialData={entry}
+                    looms={looms}
+                    newType={type || entry.Type || 'Given'}
+                />
+            )}
         </>
     );
 }

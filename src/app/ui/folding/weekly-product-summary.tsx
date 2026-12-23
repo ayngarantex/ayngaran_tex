@@ -13,6 +13,7 @@ export interface ProductSummaryStat {
     foldedGiven: number;
     foldedReturn: number;
     shortage?: number;
+    transfer?: number;
 }
 
 interface WeeklyProductSummaryProps {
@@ -42,6 +43,28 @@ export default function WeeklyProductSummary({
     const [onlyActiveProducts, setOnlyActiveProducts] = useState(true);
     const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
 
+    const totalWithoutFoldingCount = useMemo(() => {
+        let sum = 0;
+        for (const rec of records || []) {
+            for (const entry of rec.Entries || []) {
+                if (entry?.Type === 'Return' && entry?.FoldedStatus?.toLowerCase() === 'without_folding') {
+                    sum += Number(entry.TotalCount || 0);
+                }
+            }
+        }
+        return sum;
+    }, [records]);
+
+    const { positiveNetSum, excessReturnSum } = useMemo(() => {
+        let pos = 0;
+        let exc = 0;
+        for (const stats of Object.values(overallProductSummary || {})) {
+            if (stats.net > 0) pos += stats.net;
+            else if (stats.net < 0) exc += Math.abs(stats.net);
+        }
+        return { positiveNetSum: pos, excessReturnSum: exc };
+    }, [overallProductSummary]);
+
     const selectedBreakdown = useMemo(() => {
         if (!selectedProduct) return { entries: [], stats: null as ProductSummaryStat | null };
 
@@ -50,7 +73,7 @@ export default function WeeklyProductSummary({
         for (const rec of records) {
             for (const entry of rec.Entries || []) {
                 const qty = Number(entry?.Items?.[selectedProduct]) || 0;
-                if (qty <= 0) continue;
+                if (qty === 0) continue;
 
                 entries.push({
                     FoldingId: entry.FoldingId,
@@ -177,6 +200,11 @@ export default function WeeklyProductSummary({
                                         </td>
                                         <td className="px-3 py-2.5 text-right font-extrabold text-blue-700 whitespace-nowrap">
                                             {stats.given > 0 ? `+${stats.given.toLocaleString()} Pcs` : '-'}
+                                            {(stats.transfer || 0) !== 0 && (
+                                                <span className={`ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold ${(stats.transfer || 0) > 0 ? 'bg-indigo-100 text-indigo-800' : 'bg-rose-100 text-rose-800'}`}>
+                                                    Trf: {(stats.transfer || 0) > 0 ? `+${(stats.transfer || 0).toLocaleString()}` : (stats.transfer || 0).toLocaleString()}
+                                                </span>
+                                            )}
                                         </td>
                                         <td className="px-3 py-2.5 text-right font-extrabold text-amber-700 whitespace-nowrap">
                                             {stats.foldedGiven > 0 ? (
@@ -237,21 +265,38 @@ export default function WeeklyProductSummary({
                                 <td className="py-2.5 pl-4 pr-3 uppercase tracking-wider text-[11px]">Total Product Sum</td>
                                 <td className="px-3 py-2.5 text-right font-black text-blue-700">+{totalGivenCount.toLocaleString()} Pcs</td>
                                 <td className="px-3 py-2.5 text-right font-black text-amber-700">
-                                    <span className="px-3 py-2.5 text-right font-black text-purple-800 bg-purple-50/20">
-                                        {totalFoldedGivenCount > 0 ? `(Fold: ${totalFoldedGivenCount.toLocaleString()})` : ''}
+                                    <span className="px-1.5 py-0.5 text-right font-black text-purple-800 bg-purple-50/20">
+                                        {totalFoldedGivenCount > 0 ? `(F: ${totalFoldedGivenCount.toLocaleString()})` : ''}
                                     </span>
+                                    {totalShortageGivenCount > 0 && (
+                                        <span className="px-1.5 py-0.5 text-right font-black text-red-700 bg-red-50/40 mr-1">
+                                            (S: {totalShortageGivenCount.toLocaleString()})
+                                        </span>
+                                    )}
+                                    {totalWithoutFoldingCount > 0 && (
+                                        <span className="px-1.5 py-0.5 text-right font-black text-amber-800 bg-amber-100/60 mr-1">
+                                            (W/O F: {totalWithoutFoldingCount.toLocaleString()})
+                                        </span>
+                                    )}
                                     -{totalReturnCount.toLocaleString()} Pcs
                                 </td>
-                                <td className="px-3 py-2.5 text-right font-black text-emerald-800">{netPiecesRemaining.toLocaleString()} Pcs</td>
+                                <td className="px-3 py-2.5 text-right font-black text-emerald-800">
+                                    {excessReturnSum > 0 && (
+                                        <span className="px-1.5 py-0.5 text-right font-black text-emerald-700 bg-emerald-50/60 mr-1">
+                                            (Ex: {excessReturnSum.toLocaleString()})
+                                        </span>
+                                    )}
+                                    {positiveNetSum.toLocaleString()} Pcs
+                                </td>
                                 <td className="px-3 py-2.5 text-center font-bold text-slate-600">
-                                    {totalGivenCount > 0 ? `${Math.min(100, Math.round((totalReturnCount / totalGivenCount) * 100))}%` : '-'}
+                                    {totalGivenCount > 0 ? `${Math.min(100, Math.round(((totalReturnCount + totalShortageGivenCount) / totalGivenCount) * 100))}%` : '-'}
                                 </td>
                                 <td className="px-3 py-2.5 text-center">
-                                    {netPiecesRemaining === 0 ? (
+                                    {positiveNetSum === 0 ? (
                                         <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">All Settled</span>
                                     ) : (
                                         <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[10px]">
-                                            {netPiecesRemaining.toLocaleString()} Total Pending
+                                            {positiveNetSum.toLocaleString()} Total Pending
                                         </span>
                                     )}
                                 </td>
@@ -409,13 +454,12 @@ export default function WeeklyProductSummary({
                                                             {formatDateNew(row.Date)}
                                                         </td>
                                                         <td className="px-3 py-2 whitespace-nowrap">
-                                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                                                isReturn
-                                                                    ? isShortage
-                                                                        ? 'bg-rose-100 text-rose-800'
-                                                                        : 'bg-amber-100 text-amber-800'
-                                                                    : 'bg-blue-100 text-blue-800'
-                                                            }`}>
+                                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isReturn
+                                                                ? isShortage
+                                                                    ? 'bg-rose-100 text-rose-800'
+                                                                    : 'bg-amber-100 text-amber-800'
+                                                                : 'bg-blue-100 text-blue-800'
+                                                                }`}>
                                                                 {isReturn ? (isShortage ? 'Shortage' : 'Return') : 'Given'}
                                                             </span>
                                                             {row.FoldedStatus !== 'unfolded' && !isShortage && (
@@ -431,9 +475,8 @@ export default function WeeklyProductSummary({
                                                         <td className="px-3 py-2 text-right font-extrabold text-blue-700 whitespace-nowrap">
                                                             {!isReturn ? `+${row.Qty.toLocaleString()}` : '-'}
                                                         </td>
-                                                        <td className={`px-3 py-2 text-right font-extrabold whitespace-nowrap ${
-                                                            isReturn && isShortage ? 'text-rose-700' : 'text-amber-700'
-                                                        }`}>
+                                                        <td className={`px-3 py-2 text-right font-extrabold whitespace-nowrap ${isReturn && isShortage ? 'text-rose-700' : 'text-amber-700'
+                                                            }`}>
                                                             {isReturn
                                                                 ? isShortage
                                                                     ? `${row.Qty.toLocaleString()} (Short)`

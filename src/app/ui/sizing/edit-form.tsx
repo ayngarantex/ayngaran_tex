@@ -305,7 +305,7 @@ export default function EditForm({
     <form>
       <div className="rounded-md bg-blue-50 p-4 md:p-6">
         {/* Customer Select */}
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <div className="mb-4 w-full">
             <SearchDropdown
               label="Choose Supplier"
@@ -346,7 +346,7 @@ export default function EditForm({
           </div>
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           {/* Invoice Number */}
           <div className="mb-4 w-full">
             <label htmlFor="invoice" className="mb-2 block text-sm font-medium">
@@ -389,7 +389,7 @@ export default function EditForm({
           </div>
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
           <div className="mb-4 w-full">
             <label htmlFor="yarn" className="mb-2 block text-sm font-medium">
               Yarn Details
@@ -438,7 +438,7 @@ export default function EditForm({
         </div>
         {selectedYarns ?
           <div className='bg-blue-300 rounded-lg p-4 my-4'>
-            <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'>
+            <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
               <div className="mb-4 w-full">
                 <label htmlFor="color" className="mb-2 block text-sm font-medium">
                   Supplier
@@ -517,7 +517,7 @@ export default function EditForm({
           looms={looms}
         />
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-4'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-4'>
           <div className="mb-4 w-full">
             <label htmlFor="color" className="mb-2 block text-sm font-medium">
               Warp Color
@@ -553,7 +553,7 @@ export default function EditForm({
           </div>
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-4'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-4'>
           <div className="mb-4 w-full">
             <label htmlFor="color" className="mb-2 block text-sm font-medium">
               Yarn Sent
@@ -587,7 +587,7 @@ export default function EditForm({
             </div>
           </div>
         </div>
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-4'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-4'>
           <div className="mb-4 w-full">
             <label htmlFor="used" className="mb-2 block text-sm font-medium">
               Yarn Used
@@ -624,7 +624,7 @@ export default function EditForm({
           </div>
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-6'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-6'>
           <div className="mb-4 w-full">
             <label htmlFor="transport" className="mb-2 block text-sm font-medium">
               Transport
@@ -674,7 +674,7 @@ export default function EditForm({
             </legend>
             <div className="rounded-lg border border-gray-500 px-[14px] py-3">
               <div className="flex gap-4">
-                <div className={`flex items-center ${billType === 'gst' ? "" : "my-6"}`}>
+                <div className="flex items-center py-1">
                   <input
                     id="gst"
                     name="billType"
@@ -693,7 +693,7 @@ export default function EditForm({
                     Gst
                   </label>
                 </div>
-                <div className={`flex items-center ${billType === 'gst' ? "" : "my-6"}`}>
+                <div className="flex items-center py-1">
                   <input
                     id="normal"
                     name="billType"
@@ -713,7 +713,7 @@ export default function EditForm({
                   </label>
                 </div>
                 {billType === 'gst' ?
-                  <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 pt-6'>
+                  <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 pt-6'>
                     <div className="w-full">
                       <label htmlFor="tax percentage" className="mb-2 block text-sm font-medium">
                         Tax Percentage

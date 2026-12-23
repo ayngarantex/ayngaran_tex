@@ -54,14 +54,14 @@ export default function Modal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto no-print"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 overflow-y-auto no-print"
       onClick={closeOnBackdrop ? onClose : undefined}
     >
       <div
-        className={`w-full ${SIZE_CLASSES[size]} bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]`}
+        className={`w-full ${SIZE_CLASSES[size]} bg-white rounded-none sm:rounded-2xl shadow-2xl border border-slate-200 flex flex-col h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh]`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 rounded-t-2xl shrink-0">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 rounded-none sm:rounded-t-2xl shrink-0">
           <div className="min-w-0 flex items-center gap-2.5">
             {icon && <div className="shrink-0">{icon}</div>}
             <div className="min-w-0">
@@ -82,7 +82,7 @@ export default function Modal({
         <div className={bodyClassName}>{children}</div>
 
         {footer && (
-          <div className="px-4 sm:px-6 py-3.5 bg-slate-50 rounded-b-2xl border-t border-slate-200 shrink-0">
+          <div className="px-4 sm:px-6 py-3.5 bg-slate-50 rounded-none sm:rounded-b-2xl border-t border-slate-200 shrink-0">
             {footer}
           </div>
         )}
