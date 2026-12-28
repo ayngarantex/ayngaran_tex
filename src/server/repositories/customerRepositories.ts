@@ -11,21 +11,36 @@ export const getCustomers = async (
 ) => {
     let sql = "";
     let params: any[] = [];
-    sql = `SELECT SUM(IF(I.IsCancel = 1, 0, (I.InvoiceAmount - COALESCE(I.Tds, 0))) - I.ReceivedAmount) as pending,
+    sql = `SELECT SUM(
+        IF(
+            I.IsCancel = 1,
+            0,
+            IF(
+                LOWER(TRIM(COALESCE(I.InvoiceType, ''))) IN ('credit note', 'credit_note', 'creditnote'),
+                -I.InvoiceAmount,
+                (I.InvoiceAmount - COALESCE(I.Tds, 0))
+            )
+        ) - I.ReceivedAmount
+    ) as pending,
     DATEDIFF(
         CURDATE(),
         MIN(
             CASE
                 WHEN (I.IsCancel IS NULL OR I.IsCancel = 0)
-                 AND (I.InvoiceType IS NULL OR I.InvoiceType != 'Credit Note')
-                 AND ((I.InvoiceAmount - COALESCE(I.Tds, 0)) - COALESCE(I.ReceivedAmount, 0)) > 0.01
+                 AND (I.InvoiceType IS NULL OR LOWER(TRIM(I.InvoiceType)) NOT IN ('credit note', 'credit_note', 'creditnote'))
+                 AND ((I.InvoiceAmount - COALESCE(I.Tds, 0) - COALESCE(CNA.CreditNoteAmount, 0)) - COALESCE(I.ReceivedAmount, 0)) > 0.01
                 THEN DATE(I.InvoiceDate)
                 ELSE NULL
             END
         )
     ) AS pendingDays,
     C.* FROM customers C
-    LEFT JOIN invoice I ON I.CustomerId = C.CustomerId `;
+    LEFT JOIN invoice I ON I.CustomerId = C.CustomerId
+    LEFT JOIN (
+        SELECT InvoiceId, SUM(Amount) AS CreditNoteAmount
+        FROM credit_note_allocations
+        GROUP BY InvoiceId
+    ) CNA ON CNA.InvoiceId = I.InvoiceId `;
 
     if (startDate && endDate) {
         sql += ` AND I.InvoiceDate >= ? AND I.InvoiceDate <= ? `;

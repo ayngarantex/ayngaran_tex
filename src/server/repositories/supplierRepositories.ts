@@ -326,6 +326,7 @@ export const processUnifiedSupplierLumpSumPaymentRepo = async (data: {
     billType?: string | null;
     category?: 'purchases' | 'yarn' | 'sizing' | null;
     selectedBillIds?: number[];
+    note?: string;
 }) => {
     const supplier = await getSupplierById(Number(data.supplierId));
     const supType = data.category || (supplier ? supplier.Type : null);

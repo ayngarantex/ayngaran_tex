@@ -20,7 +20,10 @@ export default async function Page(props: {
     loomName?: string;
     loomId?: string;
     loomStatus?: string;
+    warpStatus?: string;
     sizingId?: string;
+    sortBy?: string;
+    sortOrder?: string;
     view?: string;
   }>;
 }) {
@@ -28,7 +31,10 @@ export default async function Page(props: {
   const query = searchParams?.query || '';
   const loomId = searchParams?.loomId || '';
   const loomStatus = searchParams?.loomStatus || '';
+  const warpStatus = searchParams?.warpStatus || '';
   const sizingId = searchParams?.sizingId || '';
+  const sortBy = searchParams?.sortBy || '';
+  const sortOrder = searchParams?.sortOrder || '';
   const currentPage = Number(searchParams?.page) || 1;
   const view = searchParams?.view || 'summary';
 
@@ -38,8 +44,8 @@ export default async function Page(props: {
   let summary: any[] = [];
   let totalCount = 0;
 
-  totalCount = await fetchWarpSummaryCount(query, loomId, sizingId);
-  summary = await fetchWarpSummary(query, loomId, sizingId, currentPage);
+  totalCount = await fetchWarpSummaryCount(query, loomId, sizingId, warpStatus);
+  summary = await fetchWarpSummary(query, loomId, sizingId, currentPage, warpStatus, sortBy, sortOrder);
 
   const totalPages = Math.ceil(Number(totalCount) / pageLimit);
 
@@ -65,6 +71,7 @@ export default async function Page(props: {
             orderBy={false}
             LoomsFetch={true}
             LoomStatus={view === 'list'}
+            warpStatus={true}
             looms={looms}
             sizing={true}
             sizingList={sizingList}

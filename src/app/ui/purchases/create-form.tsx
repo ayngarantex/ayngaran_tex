@@ -83,7 +83,6 @@ export default function Form({
   const handleSubmit = async () => {
     if (submitLoading) return;
     setSubmitLoading(true);
-    let payments = paymentsList;
     const invoiceData = {
       SupplierId: selectedSupplier?.SupplierId,
       InvoiceNumber: invoiceNumber,
@@ -100,9 +99,9 @@ export default function Form({
       PaidAmount: paidAmount
     };
 
-    if (payments.length === 1 && payments[0].date === 'date') {
-      payments = [];
-    }
+    const payments = paymentsList.filter(
+      (p) => p.date && p.date !== 'date' && p.amount !== '' && p.amount !== null && p.amount !== undefined
+    );
 
     try {
       const data = await createPurchase({
@@ -460,7 +459,7 @@ export default function Form({
         </div>
 
         <PaymentForm
-          paymentsList={[]}
+          paymentsList={paymentsList}
           invoiceAmount={invoiceAmount}
           setPaymentsList={setPaymentsList}
         />

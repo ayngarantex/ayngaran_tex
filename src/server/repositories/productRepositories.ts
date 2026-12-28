@@ -1,5 +1,7 @@
 import db from '../config/db';
 
+const SOLD_INVOICE_FILTER = `LOWER(COALESCE(I.InvoiceNumber, '')) NOT LIKE '%ref%' AND (I.IsCancel IS NULL OR I.IsCancel = 0) AND LOWER(TRIM(COALESCE(I.InvoiceType, ''))) NOT IN ('credit note', 'credit_note', 'creditnote')`;
+
 export const getProducts = async (
     search: string | null,
     page: number | null,
@@ -16,14 +18,14 @@ export const getProducts = async (
                COALESCE((
                    SELECT CAST(COALESCE(SUM(ID.Quantity), 0) AS SIGNED)
                    FROM invoice_details ID
-                   JOIN invoice I ON ID.InvoiceId = I.InvoiceId AND LOWER(I.InvoiceNumber) NOT LIKE '%ref%'
-                   WHERE ID.ItemId = P.Id AND (I.IsCancel IS NULL OR I.IsCancel = 0)
+                   JOIN invoice I ON ID.InvoiceId = I.InvoiceId
+                   WHERE ID.ItemId = P.Id AND ${SOLD_INVOICE_FILTER}
                ), 0) AS SoldCount,
                CAST(COALESCE(SUM(S.Quantity), 0) AS SIGNED) - COALESCE((
                    SELECT CAST(COALESCE(SUM(ID.Quantity), 0) AS SIGNED)
                    FROM invoice_details ID
-                   JOIN invoice I ON ID.InvoiceId = I.InvoiceId AND LOWER(I.InvoiceNumber) NOT LIKE '%ref%'
-                   WHERE ID.ItemId = P.Id AND (I.IsCancel IS NULL OR I.IsCancel = 0)
+                   JOIN invoice I ON ID.InvoiceId = I.InvoiceId
+                   WHERE ID.ItemId = P.Id AND ${SOLD_INVOICE_FILTER}
                ), 0) AS AvailableStock
         FROM products P 
         LEFT JOIN product_stocks S ON P.Id = S.ProductId
@@ -100,14 +102,14 @@ export const getProductById = async (id: any) => {
                 COALESCE((
                     SELECT CAST(COALESCE(SUM(ID.Quantity), 0) AS SIGNED)
                     FROM invoice_details ID
-                    JOIN invoice I ON ID.InvoiceId = I.InvoiceId AND LOWER(I.InvoiceNumber) NOT LIKE '%ref%'
-                    WHERE ID.ItemId = P.Id AND (I.IsCancel IS NULL OR I.IsCancel = 0)
+                    JOIN invoice I ON ID.InvoiceId = I.InvoiceId
+                    WHERE ID.ItemId = P.Id AND ${SOLD_INVOICE_FILTER}
                 ), 0) AS SoldCount,
                 CAST(COALESCE(SUM(S.Quantity), 0) AS SIGNED) - COALESCE((
                     SELECT CAST(COALESCE(SUM(ID.Quantity), 0) AS SIGNED)
                     FROM invoice_details ID
-                    JOIN invoice I ON ID.InvoiceId = I.InvoiceId AND LOWER(I.InvoiceNumber) NOT LIKE '%ref%'
-                    WHERE ID.ItemId = P.Id AND (I.IsCancel IS NULL OR I.IsCancel = 0)
+                    JOIN invoice I ON ID.InvoiceId = I.InvoiceId
+                    WHERE ID.ItemId = P.Id AND ${SOLD_INVOICE_FILTER}
                 ), 0) AS AvailableStock
          FROM products P 
          LEFT JOIN product_stocks S ON P.Id = S.ProductId 
@@ -186,21 +188,21 @@ export const getProductTotals = async (search: string | null, productId: string 
                 COALESCE((
                     SELECT CAST(COALESCE(SUM(ID.Quantity), 0) AS SIGNED)
                     FROM invoice_details ID
-                    JOIN invoice I ON ID.InvoiceId = I.InvoiceId AND LOWER(I.InvoiceNumber) NOT LIKE '%ref%'
-                    WHERE ID.ItemId = P.Id AND (I.IsCancel IS NULL OR I.IsCancel = 0)
+                    JOIN invoice I ON ID.InvoiceId = I.InvoiceId
+                    WHERE ID.ItemId = P.Id AND ${SOLD_INVOICE_FILTER}
                 ), 0) AS SoldCount,
                 CAST(COALESCE(SUM(S.Quantity), 0) AS SIGNED) - COALESCE((
                     SELECT CAST(COALESCE(SUM(ID.Quantity), 0) AS SIGNED)
                     FROM invoice_details ID
-                    JOIN invoice I ON ID.InvoiceId = I.InvoiceId AND LOWER(I.InvoiceNumber) NOT LIKE '%ref%'
-                    WHERE ID.ItemId = P.Id AND (I.IsCancel IS NULL OR I.IsCancel = 0)
+                    JOIN invoice I ON ID.InvoiceId = I.InvoiceId
+                    WHERE ID.ItemId = P.Id AND ${SOLD_INVOICE_FILTER}
                 ), 0) AS AvailableStock,
 
                 CAST(COALESCE(SUM((S.Quantity * (CASE WHEN P.Price > 0  THEN P.Price ELSE 76 END))), 0) AS SIGNED) - COALESCE((
                     SELECT CAST(COALESCE(SUM((ID.Quantity * (CASE WHEN P.Price > 0  THEN P.Price ELSE 76 END))), 0) AS SIGNED)
                     FROM invoice_details ID
-                    JOIN invoice I ON ID.InvoiceId = I.InvoiceId AND LOWER(I.InvoiceNumber) NOT LIKE '%ref%'
-                    WHERE ID.ItemId = P.Id AND (I.IsCancel IS NULL OR I.IsCancel = 0)
+                    JOIN invoice I ON ID.InvoiceId = I.InvoiceId
+                    WHERE ID.ItemId = P.Id AND ${SOLD_INVOICE_FILTER}
                 ), 0) AS AvailableStockPrice
             FROM products P 
             LEFT JOIN product_stocks S ON P.Id = S.ProductId      

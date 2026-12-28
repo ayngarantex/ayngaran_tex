@@ -51,6 +51,7 @@ export default function SupplierLumpSumPaymentModal({
   const [paymentType, setPaymentType] = useState<string>('Bank');
   const [paymentTo, setPaymentTo] = useState<string>('Prakash');
   const [billType, setBillType] = useState<string>('');
+  const [note, setNote] = useState<string>('');
 
   const [loading, setLoading] = useState(false);
   const [resultSummary, setResultSummary] = useState<any | null>(null);
@@ -162,7 +163,8 @@ export default function SupplierLumpSumPaymentModal({
         paymentTo,
         billType: billType || null,
         category,
-        selectedBillIds: selectedBillIds.length > 0 ? selectedBillIds : undefined
+        selectedBillIds: selectedBillIds.length > 0 ? selectedBillIds : undefined,
+        note: note.trim() || undefined,
       });
 
       if (res && res.success) {
@@ -523,6 +525,19 @@ export default function SupplierLumpSumPaymentModal({
                         <option value="dc">DC Bills</option>
                       </select>
                     </div>
+                  </div>
+
+                  {/* Note (Optional) */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                      Note (Optional)
+                    </label>
+                    <Input
+                      type="text"
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder="e.g. RTGS Ref #1234, cheque details..."
+                    />
                   </div>
                 </form>
               )}

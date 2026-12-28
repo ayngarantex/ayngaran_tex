@@ -1,7 +1,8 @@
 'use client'
 import { Input } from '@/app/ui/common/input';
 import Link from 'next/link';
-import { useEffect, useRef, useState, useMemo, memo } from 'react';
+import { useEffect, useRef, useState, useMemo, memo, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { UserCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
 
 export interface DropdownItem {
@@ -39,9 +40,31 @@ function SearchDropdown({
     const [search, setSearch] = useState(value ?? '');
     const [showDropdown, setShowDropdown] = useState(false);
     const [highlightedIndex, setHighlightedIndex] = useState<number>(-1);
+    const [menuPos, setMenuPos] = useState<{
+        left: number;
+        width: number;
+        top?: number;
+        bottom?: number;
+        maxHeight: number;
+    } | null>(null);
     const ref = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLUListElement>(null);
+
+    const updateMenuPos = useCallback(() => {
+        if (!ref.current) return;
+        const rect = ref.current.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - rect.bottom - 8;
+        const spaceAbove = rect.top - 8;
+        const openUpward = spaceBelow < 180 && spaceAbove > spaceBelow;
+        setMenuPos({
+            left: rect.left,
+            width: rect.width,
+            top: openUpward ? undefined : rect.bottom + 4,
+            bottom: openUpward ? window.innerHeight - rect.top + 4 : undefined,
+            maxHeight: Math.min(224, Math.max(120, openUpward ? spaceAbove : spaceBelow)),
+        });
+    }, []);
 
     // Keep internal text in sync when the parent changes `value`
     useEffect(() => {
@@ -50,13 +73,29 @@ function SearchDropdown({
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
-            if (ref.current && !ref.current.contains(e.target as Node)) {
+            const target = e.target as Node;
+            if (
+                ref.current &&
+                !ref.current.contains(target) &&
+                (!listRef.current || !listRef.current.contains(target))
+            ) {
                 setShowDropdown(false);
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
+
+    useEffect(() => {
+        if (!showDropdown) return;
+        updateMenuPos();
+        window.addEventListener('scroll', updateMenuPos, true);
+        window.addEventListener('resize', updateMenuPos);
+        return () => {
+            window.removeEventListener('scroll', updateMenuPos, true);
+            window.removeEventListener('resize', updateMenuPos);
+        };
+    }, [showDropdown, updateMenuPos]);
 
     const filtered = useMemo(() => {
         return items.filter(item =>
@@ -95,7 +134,6 @@ function SearchDropdown({
         setSearch(item.label);
         setShowDropdown(false);
         setHighlightedIndex(-1);
-        // Keep focus on the input after selection
         requestAnimationFrame(() => {
             inputRef.current?.focus();
         });
@@ -143,7 +181,7 @@ function SearchDropdown({
     };
 
     return (
-        <div className={`${className || (hideLabel ? "" : "")}`} >
+        <div className={`${className || ''}`}>
             {!hideLabel && (
                 <label htmlFor="searchDropdownInput" className="mb-2 block text-sm font-medium">
                     {label}
@@ -170,7 +208,7 @@ function SearchDropdown({
                         }}
                         onFocus={() => { if (!disabled) setShowDropdown(true); }}
                         onKeyDown={handleKeyDown}
-                        className={`peer block w-full rounded-md border border-gray-200 py-2 ${showUserIcon ? 'pl-10' : 'pl-3'} pr-8 text-sm outline-2 placeholder:text-gray-500 h-10 ${disabled ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white cursor-pointer'}`}
+                        className={`peer block w-full rounded-md border border-gray-200 py-2 ${showUserIcon ? 'pl-10' : 'pl-3'} pr-8 text-sm placeholder:text-gray-500 h-10 ${disabled ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white cursor-pointer'}`}
                     />
                     {search.length > 0 && !disabled && (
                         <button
@@ -183,10 +221,19 @@ function SearchDropdown({
                             <XMarkIcon className="h-4 w-4" />
                         </button>
                     )}
-                    {showDropdown && (
+                    {showDropdown && menuPos && typeof document !== 'undefined' && createPortal(
                         <ul
                             ref={listRef}
-                            className="absolute z-50 mt-1 max-h-56 w-full overflow-auto rounded-md border border-gray-400 shadow-lg text-sm bg-white"
+                            style={{
+                                position: 'fixed',
+                                left: menuPos.left,
+                                width: menuPos.width,
+                                top: menuPos.top,
+                                bottom: menuPos.bottom,
+                                maxHeight: menuPos.maxHeight,
+                                zIndex: 10050,
+                            }}
+                            className="overflow-auto rounded-md border border-gray-400 shadow-xl text-sm bg-white"
                         >
                             {filtered.map((item, index) => (
                                 <li
@@ -222,7 +269,8 @@ function SearchDropdown({
                                     </li>
                                 ))
                             )}
-                        </ul>
+                        </ul>,
+                        document.body
                     )}
                 </div>
 

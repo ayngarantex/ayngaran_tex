@@ -1,4 +1,5 @@
 import db from '../config/db';
+import { ensurePaymentNoteColumn } from './paymentNoteHelper';
 
 export const getYarns = async (
     search: string | null,
@@ -485,16 +486,19 @@ export const processYarnLumpSumPaymentRepo = async (data: {
     billType?: string | null;
     selectedYarnIds?: number[];
     selectedBillIds?: number[];
+    note?: string;
 }) => {
     const conn = await db.getConnection();
     try {
         await conn.beginTransaction();
+        await ensurePaymentNoteColumn(conn, 'yarn_payment_details');
 
         const supId = Number(data.supplierId);
         let lumpSumRemaining = Number(data.amount);
         const pDate = data.paymentDate;
         const pType = data.paymentType || 'Bank';
         const pTo = data.paymentTo || 'Prakash';
+        const pNote = data.note?.trim() || null;
 
         if (isNaN(lumpSumRemaining) || lumpSumRemaining <= 0) {
             throw new Error("Invalid payment amount");
@@ -555,8 +559,8 @@ export const processYarnLumpSumPaymentRepo = async (data: {
             const newPaidTotal = Number((paidAmount + payForThisYrn).toFixed(2));
 
             await conn.query(
-                `INSERT INTO yarn_payment_details (YarnId, Date, Amount, Type, ReceivedBy) VALUES (?, ?, ?, ?, ?)`,
-                [yrn.YarnId, pDate ? new Date(pDate) : null, Number(payForThisYrn.toFixed(2)), pType, pTo]
+                `INSERT INTO yarn_payment_details (YarnId, Date, Amount, Type, ReceivedBy, Note) VALUES (?, ?, ?, ?, ?, ?)`,
+                [yrn.YarnId, pDate ? new Date(pDate) : null, Number(payForThisYrn.toFixed(2)), pType, pTo, pNote]
             );
 
             await conn.query(

@@ -2,8 +2,9 @@ import Pagination from '@/app/lib/pagination';
 import Search from '@/app/ui/search';
 import ListFilterBar from '@/app/ui/list-filter-bar';
 import { CreateYarn } from '@/app/ui/yarns/buttons';
+import SupplierLumpSumPaymentModal from '@/app/ui/suppliers/supplier-lump-sum-payment-modal';
 import Table from '@/app/ui/yarns/table';
-import { fetchYarnPages, fetchYarns, fetchYarnsDetails } from '@/app/lib/data';
+import { fetchYarnPages, fetchYarns, fetchYarnsDetails, fetchAllSuppliers } from '@/app/lib/data';
 import Financialyear from '@/app/lib/financialyear';
 import { formatCurrency } from '@/app/lib/utils';
 // import FinancialYearDropdownWrapper from '@/app/lib/FinancialYearDropdownWrapper';
@@ -25,10 +26,13 @@ export default async function Page(props: {
   const billType = searchParams?.billType || '';
   const orderBy = searchParams?.orderBy || '';
   const currentPage = Number(searchParams?.page) || 1;
-  const data = await fetchYarnPages(query, startDate, endDate, billType);
-  const totalPages = data.totalPages || 0
-  const yarns = await fetchYarns(query, currentPage, startDate, endDate, billType, orderBy);
-  const yarnsPurchaseDetatils: any = await fetchYarnsDetails(query, startDate, endDate, billType, orderBy);
+  const [data, yarns, yarnsPurchaseDetatils, suppliers] = await Promise.all([
+    fetchYarnPages(query, startDate, endDate, billType),
+    fetchYarns(query, currentPage, startDate, endDate, billType, orderBy),
+    fetchYarnsDetails(query, startDate, endDate, billType, orderBy),
+    fetchAllSuppliers('Yarn'),
+  ]);
+  const totalPages = data.totalPages || 0;
 
   return (
     <div className="w-full">
@@ -40,7 +44,16 @@ export default async function Page(props: {
         className="mt-4 md:mt-8"
         search={<Search placeholder="Search yarns..." />}
         filters={<Financialyear orderBy={true} />}
-        actions={<CreateYarn />}
+        actions={
+          <>
+            <SupplierLumpSumPaymentModal
+              suppliers={suppliers || []}
+              initialCategory="yarn"
+              buttonLabel="Bulk Payment"
+            />
+            <CreateYarn />
+          </>
+        }
       />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
         <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">

@@ -93,6 +93,7 @@ export async function getStockReconciliation(filter: StockReconciliationFilter =
         LEFT JOIN customers C ON I.CustomerId = C.CustomerId
         WHERE (I.IsCancel IS NULL OR I.IsCancel = 0)
           AND LOWER(COALESCE(I.InvoiceNumber, '')) NOT LIKE '%ref%'
+          AND LOWER(TRIM(COALESCE(I.InvoiceType, ''))) NOT IN ('credit note', 'credit_note', 'creditnote')
     `;
     const invParams: any[] = [];
     if (startDate) {

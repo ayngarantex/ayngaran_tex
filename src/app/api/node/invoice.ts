@@ -1,7 +1,7 @@
 "use server";
 
 import { pageLimit } from "@/app/lib/utils";
-import { getInvoices, getInvoicesCount, getInvoicesTotal, getInvoice, getLastInvoiceNumber, createInvoice as createInvoiceRepo, updateInvoice as updateInvoiceRepo, updateInvoicePaymentsRepo, getUnpaidInvoices, processLumpSumPaymentRepo, deleteInvoice as deleteInvoiceRepo, getCustomerInvoices, getCustomerPayments, getInvoicesForPeriod, getInvoiceDetailsForPeriod } from "@/server/repositories/invoiceRepositories";
+import { getInvoices, getInvoicesCount, getInvoicesTotal, getInvoice, getLastInvoiceNumber, createInvoice as createInvoiceRepo, updateInvoice as updateInvoiceRepo, updateInvoicePaymentsRepo, getUnpaidInvoices, getUnappliedCreditNotes, processLumpSumPaymentRepo, deleteInvoice as deleteInvoiceRepo, getCustomerInvoices, getCustomerPayments, getInvoicesForPeriod, getInvoiceDetailsForPeriod } from "@/server/repositories/invoiceRepositories";
 
 export const fetchInvoices = async (
     query: string,
@@ -129,6 +129,16 @@ export const fetchUnpaidInvoices = async (customerId: number, billType?: string 
     }
 };
 
+export const fetchUnappliedCreditNotes = async (customerId: number, billType?: string | null) => {
+    try {
+        const rows = await getUnappliedCreditNotes(Number(customerId), billType);
+        return JSON.parse(JSON.stringify(rows));
+    } catch (err) {
+        console.error("fetchUnappliedCreditNotes Error:", err);
+        return [];
+    }
+};
+
 export const processLumpSumPayment = async (data: {
     customerId: number;
     amount: number;
@@ -137,6 +147,8 @@ export const processLumpSumPayment = async (data: {
     paymentTo: string;
     billType?: string | null;
     selectedInvoiceIds?: number[];
+    selectedCreditNoteIds?: number[];
+    note?: string;
 }) => {
     try {
         const res = await processLumpSumPaymentRepo(data);

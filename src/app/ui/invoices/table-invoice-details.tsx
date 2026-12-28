@@ -1,10 +1,28 @@
 'use client';
 
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { PrintInvoice, UpdateInvoice, DeleteInvoice, DownloadInvoice, PayInvoice } from '@/app/ui/invoices/buttons';
 import { formatCurrency, formatDateNew, getFinancialYearShortNew, invoiceTypeOptions } from '@/app/lib/utils';
 import InvoiceStatus from './status';
 import Link from 'next/link';
+
+interface PopoverPos {
+    left: number;
+    top?: number;
+    bottom?: number;
+}
+
+const getPopoverPos = (el: HTMLElement, widthPx: number): PopoverPos => {
+    const rect = el.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUpward = spaceBelow < 260 && rect.top > spaceBelow;
+    return {
+        left: Math.max(12, Math.min(rect.left, window.innerWidth - widthPx - 12)),
+        top: openUpward ? undefined : rect.bottom + 4,
+        bottom: openUpward ? window.innerHeight - rect.top + 4 : undefined,
+    };
+};
 
 export default function TableInvoiceDetails({
     invoices,
@@ -15,24 +33,30 @@ export default function TableInvoiceDetails({
 }) {
     const [hoverInvoiceId, setHoverInvoiceId] = useState<number | null>(null);
     const [invoiceDetails, setInvoiceDetails] = useState<any[]>([]);
+    const [hoverInvoicePos, setHoverInvoicePos] = useState<PopoverPos | null>(null);
     const [hoverPaymentId, setHoverPaymentId] = useState<number | null>(null);
+    const [hoverPaymentPos, setHoverPaymentPos] = useState<PopoverPos | null>(null);
 
-    const handleMouseEnter = (InvoiceId: number, invoiceDetails: any) => {
+    const handleMouseEnter = (InvoiceId: number, invoiceDetails: any, el: HTMLElement) => {
         setHoverInvoiceId(InvoiceId);
         setInvoiceDetails(invoiceDetails);
+        setHoverInvoicePos(getPopoverPos(el, 480));
     };
 
     const handleMouseLeave = () => {
         setHoverInvoiceId(null);
         setInvoiceDetails([]);
+        setHoverInvoicePos(null);
     };
 
-    const handlePaymentMouseEnter = (InvoiceId: number) => {
+    const handlePaymentMouseEnter = (InvoiceId: number, el: HTMLElement) => {
         setHoverPaymentId(InvoiceId);
+        setHoverPaymentPos(getPopoverPos(el, 320));
     };
 
     const handlePaymentMouseLeave = () => {
         setHoverPaymentId(null);
+        setHoverPaymentPos(null);
     };
 
     return invoices?.map((invoice: any, index: number) => (
@@ -86,7 +110,7 @@ export default function TableInvoiceDetails({
                 )}
             </td>
             <td className="whitespace-nowrap px-3 py-3 col-amount"
-                onMouseEnter={() => handleMouseEnter(invoice.InvoiceId, invoice.invoice_details)}
+                onMouseEnter={(e) => handleMouseEnter(invoice.InvoiceId, invoice.invoice_details, e.currentTarget)}
                 onMouseLeave={handleMouseLeave}
             >
                 <span className='flex w-full'>{invoice?.InvoiceAmount ? formatCurrency(invoice.InvoiceAmount) : ""}</span>
@@ -97,8 +121,17 @@ export default function TableInvoiceDetails({
                 )}
                 <span className='flex w-full pt-2 text-sm italic font-semibold'>Dot: {invoice?.invoice_details?.reduce((total: number, detail: any) => total + detail.Quantity, 0)}</span>
 
-                {Number(hoverInvoiceId) === Number(invoice.InvoiceId) && (
-                    <div className="absolute mt-2 min-w-[50%] border-2 border-gray-200 rounded-lg bg-white shadow-lg p-3 z-50 overflow-y-auto top-100 left-5">
+                {Number(hoverInvoiceId) === Number(invoice.InvoiceId) && hoverInvoicePos && typeof document !== 'undefined' && createPortal(
+                    <div
+                        style={{
+                            position: 'fixed',
+                            left: hoverInvoicePos.left,
+                            top: hoverInvoicePos.top,
+                            bottom: hoverInvoicePos.bottom,
+                            zIndex: 10050,
+                        }}
+                        className="w-[460px] max-w-[92vw] max-h-[60vh] border-2 border-gray-200 rounded-lg bg-white shadow-xl p-3 overflow-y-auto pointer-events-none"
+                    >
 
                         <p className="text-center text-lg font-semibold mb-4">Purchase Details</p>
 
@@ -170,17 +203,52 @@ export default function TableInvoiceDetails({
                                 )}
                             </ul>
                         )}
-                    </div>
+                    </div>,
+                    document.body
                 )}
             </td>
             <td className="whitespace-nowrap px-3 py-3 col-received">
-                {invoice?.ReceivedAmount ? formatCurrency(invoice.ReceivedAmount) : ""}
+                <div>{invoice?.ReceivedAmount ? formatCurrency(invoice.ReceivedAmount) : ""}</div>
+                {Array.isArray(invoice?.credit_note_allocations) && invoice.credit_note_allocations.length > 0 ? (
+                    <div className="mt-1 space-y-0.5">
+                        {invoice.credit_note_allocations.map((cn: any, idx: number) => (
+                            <div
+                                key={`${cn.CreditNoteId}-${idx}`}
+                                className="text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded px-1.5 py-0.5 inline-block mr-1"
+                                title={`Credit Note #${cn.CreditNoteNumber} (${cn.CreditNoteDate ? formatDateNew(cn.CreditNoteDate) : ''})`}
+                            >
+                                CN #{cn.CreditNoteNumber}{cn.CreditNoteDate ? ` (${formatDateNew(cn.CreditNoteDate)})` : ''}: -{formatCurrency(cn.Amount)}
+                            </div>
+                        ))}
+                    </div>
+                ) : Number(invoice?.CreditNoteAmount || 0) > 0 && (
+                    <div className="text-[11px] font-semibold text-red-700" title="Applied Credit Note Amount">
+                        CN: -{formatCurrency(invoice.CreditNoteAmount)}
+                    </div>
+                )}
+                {Array.isArray(invoice?.credit_note_targets) && invoice.credit_note_targets.length > 0 ? (
+                    <div className="mt-1 space-y-0.5">
+                        {invoice.credit_note_targets.map((t: any, idx: number) => (
+                            <div
+                                key={`${t.InvoiceId}-${idx}`}
+                                className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded px-1.5 py-0.5 inline-block mr-1"
+                                title={`Applied to Bill #${t.InvoiceNumber}`}
+                            >
+                                → Bill #{t.InvoiceNumber}: {formatCurrency(t.Amount)}
+                            </div>
+                        ))}
+                    </div>
+                ) : Number(invoice?.CreditNoteAppliedAmount || 0) > 0 && (
+                    <div className="text-[11px] font-semibold text-indigo-700" title="Credit Note Applied to Invoices">
+                        CN Applied: {formatCurrency(invoice.CreditNoteAppliedAmount)}
+                    </div>
+                )}
             </td>
             <td className="whitespace-nowrap px-3 py-3 col-balance">
                 {formatCurrency(invoice?.BalanceAmount || 0)}
             </td>
             <td className="whitespace-nowrap px-3 py-3 col-status"
-                onMouseEnter={() => handlePaymentMouseEnter(invoice.InvoiceId)}
+                onMouseEnter={(e) => handlePaymentMouseEnter(invoice.InvoiceId, e.currentTarget)}
                 onMouseLeave={handlePaymentMouseLeave}
             >
                 <InvoiceStatus
@@ -191,8 +259,17 @@ export default function TableInvoiceDetails({
                     IsCancel={invoice?.IsCancel}
                 />
 
-                {Number(hoverPaymentId) === Number(invoice.InvoiceId) && (
-                    <div className="absolute mt-2 w-[25%] border-2 border-gray-200 rounded-lg bg-white shadow-lg p-3 z-50 overflow-y-auto top-100 left-100">
+                {Number(hoverPaymentId) === Number(invoice.InvoiceId) && hoverPaymentPos && typeof document !== 'undefined' && createPortal(
+                    <div
+                        style={{
+                            position: 'fixed',
+                            left: hoverPaymentPos.left,
+                            top: hoverPaymentPos.top,
+                            bottom: hoverPaymentPos.bottom,
+                            zIndex: 10050,
+                        }}
+                        className="w-[300px] max-w-[90vw] max-h-[55vh] border-2 border-gray-200 rounded-lg bg-white shadow-xl p-3 overflow-y-auto pointer-events-none"
+                    >
 
                         <p className="text-center text-lg font-semibold mb-4">Payment Details</p>
 
@@ -218,12 +295,13 @@ export default function TableInvoiceDetails({
                                 </div>
                             </>
                         )}
-                    </div>
+                    </div>,
+                    document.body
                 )}
             </td>
             <td className="whitespace-nowrap py-3 pl-6 pr-3 no-print">
                 <div className="flex justify-end gap-3">
-                    {Number(invoice?.BalanceAmount) > 0 && (
+                    {!['credit note', 'credit_note', 'creditnote'].includes(String(invoice?.InvoiceType || '').trim().toLowerCase()) && Number(invoice?.BalanceAmount) > 0 && (
                         <PayInvoice invoice={invoice} />
                     )}
                     <UpdateInvoice id={invoice.InvoiceId} />

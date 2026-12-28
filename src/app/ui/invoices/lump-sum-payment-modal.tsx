@@ -2,12 +2,12 @@
 import { Input } from '@/app/ui/common/input';
 
 import { useMemo, useState, useEffect } from 'react';
-import { fetchUnpaidInvoices, processLumpSumPayment } from '@/app/api/node/invoice';
+import { fetchUnpaidInvoices, fetchUnappliedCreditNotes, processLumpSumPayment } from '@/app/api/node/invoice';
 import { BanknotesIcon, XMarkIcon, SparklesIcon, CheckCircleIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
 import { formatCurrency, formatDateNew } from '@/app/lib/utils';
 import SearchDropdown from '@/app/ui/search-dropdown';
 
-const paymentTypes = ["Bank", "Gpay", "Cash", "PhonePay", "Check"];
+const paymentTypes = ["Bank", "Gpay", "Cash", "PhonePay", "Check", "Purchase"];
 const paymentToOptions = ["Prakash", "Govinth", "Sekar"];
 
 export default function LumpSumPaymentModal({
@@ -28,10 +28,12 @@ export default function LumpSumPaymentModal({
   const [selectedCustomerName, setSelectedCustomerName] = useState(customerName || "");
   const [amount, setAmount] = useState<string>('');
 
-  // Unpaid invoices state
+  // Unpaid invoices & unapplied credit notes state
   const [unpaidInvoices, setUnpaidInvoices] = useState<any[]>([]);
+  const [unappliedCreditNotes, setUnappliedCreditNotes] = useState<any[]>([]);
   const [loadingBills, setLoadingBills] = useState(false);
   const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<number[]>([]);
+  const [selectedCreditNoteIds, setSelectedCreditNoteIds] = useState<number[]>([]);
 
   const dropdownCustomers = useMemo(() => {
     return customers.map(c => ({
@@ -64,6 +66,7 @@ export default function LumpSumPaymentModal({
   const [paymentType, setPaymentType] = useState<string>('Bank');
   const [paymentTo, setPaymentTo] = useState<string>('Prakash');
   const [billType, setBillType] = useState<string>('');
+  const [note, setNote] = useState<string>('');
 
   const [loading, setLoading] = useState(false);
   const [resultSummary, setResultSummary] = useState<any | null>(null);
@@ -77,14 +80,19 @@ export default function LumpSumPaymentModal({
     if (custId > 0) {
       setLoadingBills(true);
       setErrorMsg('');
-      fetchUnpaidInvoices(custId, billType || null)
-        .then((bills) => {
+      Promise.all([
+        fetchUnpaidInvoices(custId, billType || null),
+        fetchUnappliedCreditNotes(custId, billType || null),
+      ])
+        .then(([bills, creditNotes]) => {
           const nonCreditNotes = (bills || []).filter((b: any) => {
             const invType = String(b?.InvoiceType || '').trim().toLowerCase();
             return invType !== 'credit note' && invType !== 'credit_note' && invType !== 'creditnote';
           });
           setUnpaidInvoices(nonCreditNotes);
+          setUnappliedCreditNotes(creditNotes || []);
           setSelectedInvoiceIds([]);
+          setSelectedCreditNoteIds([]);
         })
         .catch((err) => {
           console.error("Failed to load unpaid invoices:", err);
@@ -95,11 +103,13 @@ export default function LumpSumPaymentModal({
         });
     } else {
       setUnpaidInvoices([]);
+      setUnappliedCreditNotes([]);
       setSelectedInvoiceIds([]);
+      setSelectedCreditNoteIds([]);
     }
   }, [selectedCustomerId, initialCustomerId, billType, isOpen]);
 
-  // Calculate selected bills total due
+  // Calculate selected bills total due & selected credit notes total
   const selectedTotalDue = useMemo(() => {
     if (selectedInvoiceIds.length === 0) return 0;
     const set = new Set(selectedInvoiceIds);
@@ -107,6 +117,22 @@ export default function LumpSumPaymentModal({
       .filter((b) => set.has(Number(b.InvoiceId)))
       .reduce((sum, b) => sum + (Number(b.BalanceDue) || 0), 0);
   }, [selectedInvoiceIds, unpaidInvoices]);
+
+  const selectedCreditNoteTotal = useMemo(() => {
+    if (selectedCreditNoteIds.length === 0) return 0;
+    const set = new Set(selectedCreditNoteIds);
+    return unappliedCreditNotes
+      .filter((cn) => set.has(Number(cn.InvoiceId)))
+      .reduce((sum, cn) => sum + (Number(cn.AvailableAmount) || 0), 0);
+  }, [selectedCreditNoteIds, unappliedCreditNotes]);
+
+  const netCashNeeded = Math.max(0, Number((selectedTotalDue - selectedCreditNoteTotal).toFixed(2)));
+
+  const handleToggleCreditNote = (cnId: number) => {
+    setSelectedCreditNoteIds((prev) =>
+      prev.includes(cnId) ? prev.filter((id) => id !== cnId) : [...prev, cnId]
+    );
+  };
 
   const handleOpen = () => {
     setIsOpen(true);
@@ -153,9 +179,9 @@ export default function LumpSumPaymentModal({
       return;
     }
 
-    const amtNum = Number(amount);
-    if (isNaN(amtNum) || amtNum <= 0) {
-      setErrorMsg("Please enter a valid payment amount greater than 0.");
+    const amtNum = Number(amount || 0);
+    if ((isNaN(amtNum) || amtNum <= 0) && selectedCreditNoteIds.length === 0) {
+      setErrorMsg("Please enter a valid payment amount greater than 0 or select a Credit Note to apply.");
       return;
     }
 
@@ -168,7 +194,9 @@ export default function LumpSumPaymentModal({
         paymentType,
         paymentTo,
         billType: billType || null,
-        selectedInvoiceIds: selectedInvoiceIds.length > 0 ? selectedInvoiceIds : undefined
+        selectedInvoiceIds: selectedInvoiceIds.length > 0 ? selectedInvoiceIds : undefined,
+        selectedCreditNoteIds: selectedCreditNoteIds.length > 0 ? selectedCreditNoteIds : undefined,
+        note: note.trim() || undefined,
       });
 
       if (res && res.success) {
@@ -230,7 +258,11 @@ export default function LumpSumPaymentModal({
                   <div className="flex items-center gap-2 text-emerald-800 font-bold text-base">
                     <CheckCircleIcon className="w-6 h-6 text-emerald-600 shrink-0" />
                     <span>
-                      Successfully Allocated {formatCurrency(resultSummary.totalAllocated)} across {resultSummary.allocatedCount} Bill(s)!
+                      Successfully Allocated {formatCurrency(resultSummary.totalAllocated)}
+                      {Number(resultSummary.totalCreditNoteApplied || 0) > 0
+                        ? ` + ${formatCurrency(resultSummary.totalCreditNoteApplied)} Credit Note`
+                        : ''}{' '}
+                      across {resultSummary.allocatedCount} Bill(s)!
                     </span>
                   </div>
 
@@ -241,13 +273,14 @@ export default function LumpSumPaymentModal({
                   )}
 
                   <div className="mt-3">
-                    <p className="text-sm font-bold text-slate-700 mb-2">Bill Breakdown (Separate Entries Created in payment_details):</p>
+                    <p className="text-sm font-bold text-slate-700 mb-2">Bill Breakdown:</p>
                     <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white">
                       <table className="min-w-full divide-y divide-slate-200 text-xs">
                         <thead className="bg-slate-100 text-slate-700 font-semibold">
                           <tr>
                             <th className="px-3 py-2 text-left">Bill #</th>
                             <th className="px-3 py-2 text-left">Date</th>
+                            <th className="px-3 py-2 text-right">CN Applied</th>
                             <th className="px-3 py-2 text-right">Allocated Paid</th>
                             <th className="px-3 py-2 text-right">New Balance</th>
                           </tr>
@@ -257,6 +290,9 @@ export default function LumpSumPaymentModal({
                             <tr key={idx} className="hover:bg-slate-50">
                               <td className="px-3 py-2 font-medium text-slate-800">#{item.InvoiceNumber}</td>
                               <td className="px-3 py-2 text-slate-500">{formatDateNew(item.InvoiceDate)}</td>
+                              <td className="px-3 py-2 text-right font-bold text-indigo-700">
+                                {Number(item.CreditNoteApplied || 0) > 0 ? formatCurrency(item.CreditNoteApplied) : '-'}
+                              </td>
                               <td className="px-3 py-2 text-right font-bold text-emerald-700">{formatCurrency(item.PaidAmount)}</td>
                               <td className="px-3 py-2 text-right text-slate-600">{formatCurrency(item.RemainingBalance)}</td>
                             </tr>
@@ -290,9 +326,8 @@ export default function LumpSumPaymentModal({
                         <SearchDropdown
                           items={dropdownCustomers}
                           onSelect={handleCustomerSelect}
-                          label="Choose customer"
+                          label=""
                           placeholder="Select a customer..."
-                          createLink="/admin/customers/create"
                           value={selectedCustomerName || ''}
                         />
                       )}
@@ -412,23 +447,90 @@ export default function LumpSumPaymentModal({
                         </div>
                       )}
 
+                      {/* Available Unapplied Credit Notes */}
+                      {unappliedCreditNotes.length > 0 && (
+                        <div className="space-y-2 pt-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-indigo-800 uppercase tracking-wider">
+                              Available Credit Notes to Apply ({unappliedCreditNotes.length})
+                            </span>
+                            {selectedCreditNoteTotal > 0 && (
+                              <span className="text-xs font-extrabold text-indigo-700">
+                                Selected CN: -{formatCurrency(selectedCreditNoteTotal)}
+                              </span>
+                            )}
+                          </div>
+                          <div className="border border-indigo-200 rounded-xl overflow-x-auto max-h-40 overflow-y-auto bg-indigo-50/40">
+                            <table className="min-w-full divide-y divide-indigo-100 text-xs">
+                              <thead className="bg-indigo-100/70 text-indigo-900 font-semibold sticky top-0 z-10">
+                                <tr>
+                                  <th className="w-10 px-3 py-2 text-center">Apply</th>
+                                  <th className="px-3 py-2 text-left">CN #</th>
+                                  <th className="px-3 py-2 text-left">Date</th>
+                                  <th className="px-3 py-2 text-right">CN Total</th>
+                                  <th className="px-3 py-2 text-right font-black">Available (₹)</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-indigo-100 bg-white">
+                                {unappliedCreditNotes.map((cn) => {
+                                  const isChecked = selectedCreditNoteIds.includes(Number(cn.InvoiceId));
+                                  return (
+                                    <tr
+                                      key={`cn-${cn.InvoiceId}`}
+                                      onClick={() => handleToggleCreditNote(Number(cn.InvoiceId))}
+                                      className={`hover:bg-indigo-50/60 cursor-pointer transition-colors ${isChecked ? 'bg-indigo-50 font-semibold' : ''}`}
+                                    >
+                                      <td className="px-3 py-2 text-center" onClick={(e) => e.stopPropagation()}>
+                                        <input
+                                          type="checkbox"
+                                          checked={isChecked}
+                                          onChange={() => handleToggleCreditNote(Number(cn.InvoiceId))}
+                                          className="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                                        />
+                                      </td>
+                                      <td className="px-3 py-2 font-medium text-indigo-900 whitespace-nowrap">
+                                        #{cn.InvoiceNumber}
+                                      </td>
+                                      <td className="px-3 py-2 text-slate-600 whitespace-nowrap">
+                                        {formatDateNew(cn.InvoiceDate)}
+                                      </td>
+                                      <td className="px-3 py-2 text-right text-slate-600 whitespace-nowrap">
+                                        {formatCurrency(cn.InvoiceAmount)}
+                                      </td>
+                                      <td className="px-3 py-2 text-right font-black text-indigo-700 whitespace-nowrap">
+                                        {formatCurrency(cn.AvailableAmount)}
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      )}
+
                       {/* Selected Bills Total Banner */}
                       {selectedInvoiceIds.length > 0 ? (
-                        <div className="flex items-center justify-between p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900">
+                        <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900">
                           <div>
                             <div className="text-xs font-bold text-emerald-800">
-                              Selected {selectedInvoiceIds.length} Bill(s) Total Due:
+                              Selected {selectedInvoiceIds.length} Bill(s) Total Due: {formatCurrency(selectedTotalDue)}
+                              {selectedCreditNoteTotal > 0 && (
+                                <span className="ml-2 text-indigo-700">
+                                  (CN: -{formatCurrency(selectedCreditNoteTotal)})
+                                </span>
+                              )}
                             </div>
                             <div className="text-lg font-black text-emerald-700">
-                              ₹ {formatCurrency(selectedTotalDue)}
+                              Net Payable: {formatCurrency(netCashNeeded)}
                             </div>
                           </div>
                           <button
                             type="button"
-                            onClick={() => setAmount(String(selectedTotalDue.toFixed(2)))}
+                            onClick={() => setAmount(String(netCashNeeded.toFixed(2)))}
                             className="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm cursor-pointer transition-colors"
                           >
-                            Use Selected Total
+                            Use {selectedCreditNoteTotal > 0 ? 'Net Amount' : 'Selected Total'}
                           </button>
                         </div>
                       ) : (
@@ -446,15 +548,15 @@ export default function LumpSumPaymentModal({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                        Total Lump-Sum Amount (₹) <span className="text-red-500">*</span>
+                        Total Lump-Sum Amount (₹) {selectedCreditNoteIds.length === 0 && <span className="text-red-500">*</span>}
                       </label>
                       <Input
                         type="number"
                         step="any"
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
-                        placeholder="e.g. 230000"
-                        required
+                        placeholder={selectedCreditNoteIds.length > 0 ? "0 (Credit Note only) or cash/bank amt" : "e.g. 230000"}
+                        required={selectedCreditNoteIds.length === 0}
                       />
                     </div>
                     <div>
@@ -500,6 +602,19 @@ export default function LumpSumPaymentModal({
                         ))}
                       </select>
                     </div>
+                  </div>
+
+                  {/* Note (Optional) */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                      Note (Optional)
+                    </label>
+                    <Input
+                      type="text"
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder="e.g. RTGS Ref #1234, cheque details..."
+                    />
                   </div>
                 </form>
               )}

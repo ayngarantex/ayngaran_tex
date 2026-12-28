@@ -1,4 +1,20 @@
 import db from '../config/db';
+let babbinWasteColEnsured = false;
+
+async function ensureBabbinWasteSchema() {
+    if (babbinWasteColEnsured) return;
+    try {
+        const [cols]: any = await db.query(
+            `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'babbin_entries' AND COLUMN_NAME = 'WasteLoomEntryId'`
+        );
+        if (!cols || cols.length === 0) {
+            await db.query(`ALTER TABLE babbin_entries ADD COLUMN WasteLoomEntryId INT NULL`);
+        }
+    } catch (err) {
+        console.error('ensureBabbinWasteSchema Error:', err);
+    }
+    babbinWasteColEnsured = true;
+}
 
 export interface BabbinEntryFilter {
     query?: string;
@@ -100,24 +116,40 @@ export async function getBabbinEntryById(id: number | string) {
     return rows[0] || null;
 }
 
-async function isWeavingLoom(loomId: number | null): Promise<boolean> {
-    if (!loomId) return false;
-    const [rows]: any = await db.query('SELECT LoomType FROM loom_details WHERE LoomId = ?', [loomId]);
-    return String(rows[0]?.LoomType || '').toLowerCase() === 'loom';
+async function getWeavingLoomInfo(loomId: number | null): Promise<{ isLoom: boolean; babbinWastePct: number } | null> {
+    if (!loomId) return null;
+    await ensureBabbinWasteSchema();
+    const [rows]: any = await db.query(
+        'SELECT LoomType, COALESCE(BabbinWastePercentage, 2) AS BabbinWastePercentage FROM loom_details WHERE LoomId = ?',
+        [loomId]
+    );
+    if (String(rows[0]?.LoomType || '').toLowerCase() !== 'loom') return null;
+    const pct = rows[0]?.BabbinWastePercentage !== null && rows[0]?.BabbinWastePercentage !== undefined
+        ? Number(rows[0].BabbinWastePercentage)
+        : 2;
+    return { isLoom: true, babbinWastePct: pct };
 }
 
-function buildLoomEntryDetails(babbinState: string | null, babbinCount: number, color: string | null, notes: string | null) {
+function buildLoomEntryDetails(
+    actionType: string,
+    babbinState: string | null,
+    babbinCount: number,
+    color: string | null,
+    notes: string | null
+) {
     const parts: string[] = [];
+    const prefix = actionType === 'return' ? 'Return: ' : '';
     if (babbinState === 'full' && color) {
-        parts.push(`${color} (${babbinCount} full babbins)`);
+        parts.push(`${prefix}${color} (${babbinCount} full babbins)`);
     } else {
-        parts.push(`${babbinCount} empty babbins`);
+        parts.push(`${prefix}${babbinCount} empty babbins`);
     }
     if (notes) parts.push(notes);
     return parts.join(' - ');
 }
 
 export async function createBabbinEntry(data: any) {
+    await ensureBabbinWasteSchema();
     const loomId = data.LoomId && Number(data.LoomId) > 0 ? Number(data.LoomId) : null;
     const itemType = data.ItemType === 'yarn' ? 'yarn' : 'babbin';
     const babbinState = itemType === 'babbin' ? (data.BabbinState === 'full' ? 'full' : 'empty') : null;
@@ -129,19 +161,37 @@ export async function createBabbinEntry(data: any) {
     const notes = data.Notes ? String(data.Notes).trim() : null;
 
     let loomEntryId: number | null = null;
-    if (itemType === 'babbin' && actionType === 'given' && (await isWeavingLoom(loomId))) {
-        const details = buildLoomEntryDetails(babbinState, babbinCount, color, notes);
+    let wasteLoomEntryId: number | null = null;
+    const loomInfo = itemType === 'babbin' && (actionType === 'given' || actionType === 'return')
+        ? await getWeavingLoomInfo(loomId)
+        : null;
+
+    if (loomInfo) {
+        const entryType = actionType === 'return' ? 'Babbin Return' : 'Babbin';
+        const details = buildLoomEntryDetails(actionType, babbinState, babbinCount, color, notes);
         const [leRes]: any = await db.query(
-            `INSERT INTO loom_entries (Date, Type, LoomId, Details, BabbinCount, Weight) VALUES (?, 'Babbin', ?, ?, ?, ?)`,
-            [data.EntryDate, loomId, details, babbinCount, weight]
+            `INSERT INTO loom_entries (Date, Type, LoomId, Details, BabbinCount, Weight) VALUES (?, ?, ?, ?, ?, ?)`,
+            [data.EntryDate, entryType, loomId, details, babbinCount, weight]
         );
         loomEntryId = leRes?.insertId || null;
+
+        if (actionType === 'given' && babbinState === 'full' && weight > 0 && loomInfo.babbinWastePct > 0) {
+            const wasteWt = Number(((weight * loomInfo.babbinWastePct) / 100).toFixed(3));
+            if (wasteWt > 0) {
+                const wasteDetails = `Babbin Waste (${loomInfo.babbinWastePct}%) - ${color || 'Babbin'}`;
+                const [wRes]: any = await db.query(
+                    `INSERT INTO loom_entries (Date, Type, LoomId, Details, BabbinCount, Weight) VALUES (?, 'Wast Percentage', ?, ?, 0, ?)`,
+                    [data.EntryDate, loomId, wasteDetails, wasteWt]
+                );
+                wasteLoomEntryId = wRes?.insertId || null;
+            }
+        }
     }
 
     const [result]: any = await db.query(
-        `INSERT INTO babbin_entries (EntryDate, LoomId, ItemType, BabbinState, ActionType, BabbinCount, Color, Weight, FromStock, Notes, LoomEntryId)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [data.EntryDate, loomId, itemType, babbinState, actionType, babbinCount, color, weight, fromStock, notes, loomEntryId]
+        `INSERT INTO babbin_entries (EntryDate, LoomId, ItemType, BabbinState, ActionType, BabbinCount, Color, Weight, FromStock, Notes, LoomEntryId, WasteLoomEntryId)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [data.EntryDate, loomId, itemType, babbinState, actionType, babbinCount, color, weight, fromStock, notes, loomEntryId, wasteLoomEntryId]
     );
     return { insertId: result.insertId };
 }
@@ -156,6 +206,7 @@ export async function createBabbinEntriesBatch(entries: any[]) {
 }
 
 export async function updateBabbinEntry(id: number | string, data: any) {
+    await ensureBabbinWasteSchema();
     const existing = await getBabbinEntryById(id);
     const loomId = data.LoomId && Number(data.LoomId) > 0 ? Number(data.LoomId) : null;
     const itemType = data.ItemType === 'yarn' ? 'yarn' : 'babbin';
@@ -168,40 +219,75 @@ export async function updateBabbinEntry(id: number | string, data: any) {
     const notes = data.Notes ? String(data.Notes).trim() : null;
 
     let loomEntryId: number | null = existing?.LoomEntryId || null;
-    const shouldSyncLoomEntry = itemType === 'babbin' && actionType === 'given' && (await isWeavingLoom(loomId));
+    let wasteLoomEntryId: number | null = existing?.WasteLoomEntryId || null;
+    const loomInfo = itemType === 'babbin' && (actionType === 'given' || actionType === 'return')
+        ? await getWeavingLoomInfo(loomId)
+        : null;
 
-    if (shouldSyncLoomEntry) {
-        const details = buildLoomEntryDetails(babbinState, babbinCount, color, notes);
+    if (loomInfo) {
+        const entryType = actionType === 'return' ? 'Babbin Return' : 'Babbin';
+        const details = buildLoomEntryDetails(actionType, babbinState, babbinCount, color, notes);
         if (loomEntryId) {
             await db.query(
-                `UPDATE loom_entries SET Date = ?, Type = 'Babbin', LoomId = ?, Details = ?, BabbinCount = ?, Weight = ? WHERE LoomEntryId = ?`,
-                [data.EntryDate, loomId, details, babbinCount, weight, loomEntryId]
+                `UPDATE loom_entries SET Date = ?, Type = ?, LoomId = ?, Details = ?, BabbinCount = ?, Weight = ? WHERE LoomEntryId = ?`,
+                [data.EntryDate, entryType, loomId, details, babbinCount, weight, loomEntryId]
             );
         } else {
             const [leRes]: any = await db.query(
-                `INSERT INTO loom_entries (Date, Type, LoomId, Details, BabbinCount, Weight) VALUES (?, 'Babbin', ?, ?, ?, ?)`,
-                [data.EntryDate, loomId, details, babbinCount, weight]
+                `INSERT INTO loom_entries (Date, Type, LoomId, Details, BabbinCount, Weight) VALUES (?, ?, ?, ?, ?, ?)`,
+                [data.EntryDate, entryType, loomId, details, babbinCount, weight]
             );
             loomEntryId = leRes?.insertId || null;
         }
-    } else if (loomEntryId) {
-        await db.query('DELETE FROM loom_entries WHERE LoomEntryId = ?', [loomEntryId]);
-        loomEntryId = null;
+
+        const shouldSyncWaste = actionType === 'given' && babbinState === 'full' && weight > 0 && loomInfo.babbinWastePct > 0;
+        const wasteWt = shouldSyncWaste ? Number(((weight * loomInfo.babbinWastePct) / 100).toFixed(3)) : 0;
+        if (shouldSyncWaste && wasteWt > 0) {
+            const wasteDetails = `Babbin Waste (${loomInfo.babbinWastePct}%) - ${color || 'Babbin'}`;
+            if (wasteLoomEntryId) {
+                await db.query(
+                    `UPDATE loom_entries SET Date = ?, Type = 'Wast Percentage', LoomId = ?, Details = ?, BabbinCount = 0, Weight = ? WHERE LoomEntryId = ?`,
+                    [data.EntryDate, loomId, wasteDetails, wasteWt, wasteLoomEntryId]
+                );
+            } else {
+                const [wRes]: any = await db.query(
+                    `INSERT INTO loom_entries (Date, Type, LoomId, Details, BabbinCount, Weight) VALUES (?, 'Wast Percentage', ?, ?, 0, ?)`,
+                    [data.EntryDate, loomId, wasteDetails, wasteWt]
+                );
+                wasteLoomEntryId = wRes?.insertId || null;
+            }
+        } else if (wasteLoomEntryId) {
+            await db.query('DELETE FROM loom_entries WHERE LoomEntryId = ?', [wasteLoomEntryId]);
+            wasteLoomEntryId = null;
+        }
+    } else {
+        if (loomEntryId) {
+            await db.query('DELETE FROM loom_entries WHERE LoomEntryId = ?', [loomEntryId]);
+            loomEntryId = null;
+        }
+        if (wasteLoomEntryId) {
+            await db.query('DELETE FROM loom_entries WHERE LoomEntryId = ?', [wasteLoomEntryId]);
+            wasteLoomEntryId = null;
+        }
     }
 
     const [result]: any = await db.query(
         `UPDATE babbin_entries
-         SET EntryDate = ?, LoomId = ?, ItemType = ?, BabbinState = ?, ActionType = ?, BabbinCount = ?, Color = ?, Weight = ?, FromStock = ?, Notes = ?, LoomEntryId = ?
+         SET EntryDate = ?, LoomId = ?, ItemType = ?, BabbinState = ?, ActionType = ?, BabbinCount = ?, Color = ?, Weight = ?, FromStock = ?, Notes = ?, LoomEntryId = ?, WasteLoomEntryId = ?
          WHERE Id = ?`,
-        [data.EntryDate, loomId, itemType, babbinState, actionType, babbinCount, color, weight, fromStock, notes, loomEntryId, Number(id)]
+        [data.EntryDate, loomId, itemType, babbinState, actionType, babbinCount, color, weight, fromStock, notes, loomEntryId, wasteLoomEntryId, Number(id)]
     );
     return { affectedRows: result.affectedRows };
 }
 
 export async function deleteBabbinEntry(id: number | string) {
+    await ensureBabbinWasteSchema();
     const existing = await getBabbinEntryById(id);
     if (existing?.LoomEntryId) {
         await db.query('DELETE FROM loom_entries WHERE LoomEntryId = ?', [existing.LoomEntryId]);
+    }
+    if (existing?.WasteLoomEntryId) {
+        await db.query('DELETE FROM loom_entries WHERE LoomEntryId = ?', [existing.WasteLoomEntryId]);
     }
     const [result]: any = await db.query('DELETE FROM babbin_entries WHERE Id = ?', [Number(id)]);
     return { affectedRows: result.affectedRows };

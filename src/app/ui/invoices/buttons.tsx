@@ -301,7 +301,7 @@ export function DownloadInvoice({
         type="button"
         onClick={handleButtonClick}
         disabled={downloading}
-        className={className || "rounded-md border p-2 hover:bg-blue-100 cursor-pointer disabled:opacity-50 flex items-center justify-center"}
+        className={className || "rounded-md border border-slate-200 p-2 hover:bg-blue-100 cursor-pointer disabled:opacity-50 flex items-center justify-center"}
         title={showLabel ? "Download PDF" : "Download PDF copies"}
       >
         {downloading ? (

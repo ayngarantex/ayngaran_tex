@@ -14,6 +14,8 @@ export default function Form() {
   const [wageRate, setWageRate] = useState("");
   const [openingBalance, setOpeningBalance] = useState("");
   const [dhotiMeter, setDhotiMeter] = useState("");
+  const [wastePercentage, setWastePercentage] = useState("2");
+  const [babbinWastePercentage, setBabbinWastePercentage] = useState("2");
 
   const handleSubmit = async () => {
     const loomData = {
@@ -24,7 +26,9 @@ export default function Form() {
       Count: count,
       WageRate: wageRate,
       OpeningBalance: openingBalance,
-      DhotiMeter: dhotiMeter
+      DhotiMeter: dhotiMeter,
+      WastePercentage: wastePercentage,
+      BabbinWastePercentage: babbinWastePercentage
     };
 
     const res = await createLoom(loomData);
@@ -179,6 +183,40 @@ export default function Form() {
                 ≈ {(Number(dhotiMeter) * 39.37).toFixed(2)} inches
               </p>
             )}
+          </div>
+
+          <div>
+            <label htmlFor="wastePercentage" className="mb-2 block text-sm font-medium text-amber-800 font-bold">
+              Warp Waste (%)
+            </label>
+            <div className="relative mt-2 rounded-md">
+              <Input
+                id="wastePercentage"
+                name="wastePercentage"
+                type="number"
+                step="0.01"
+                value={wastePercentage}
+                onChange={(e) => setWastePercentage(e.target.value)}
+                placeholder="e.g. 2"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="babbinWastePercentage" className="mb-2 block text-sm font-medium text-purple-800 font-bold">
+              Babbin Waste (%)
+            </label>
+            <div className="relative mt-2 rounded-md">
+              <Input
+                id="babbinWastePercentage"
+                name="babbinWastePercentage"
+                type="number"
+                step="0.01"
+                value={babbinWastePercentage}
+                onChange={(e) => setBabbinWastePercentage(e.target.value)}
+                placeholder="e.g. 2"
+              />
+            </div>
           </div>
 
           <div className="md:col-span-2 lg:col-span-4">

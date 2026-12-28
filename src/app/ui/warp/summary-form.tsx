@@ -16,11 +16,22 @@ export default function EditForm({
   const [summaryProducts, setSummaryProducts] = useState<any[]>([]);
   const [isCompleted, setIsCompleted] = useState(false);
   const [warpDetails, setWarpDetails] = useState<any[]>([]);
+  const [weftEntries, setWeftEntries] = useState<any[]>([]);
+  const [babbinRatePer100m, setBabbinRatePer100m] = useState<string>("0.015");
+  const [babbinWeight, setBabbinWeight] = useState<string>("0");
 
   useEffect(() => {
     setSummaryProducts(summaryDetails.warp_summary_details || []);
     setIsCompleted(!!summaryDetails.IsCompleted);
     setWarpDetails(summaryDetails.warp_detail || []);
+    setWeftEntries(summaryDetails.weft_entries || []);
+    const rate = summaryDetails.BabbinRatePer100m !== undefined ? Number(summaryDetails.BabbinRatePer100m) : 0.015;
+    const wt =
+      summaryDetails.BabbinWeight !== undefined
+        ? Number(summaryDetails.BabbinWeight)
+        : Number(((Number(summaryDetails.TotalMeters) || 0) * rate).toFixed(2));
+    setBabbinRatePer100m(String(rate));
+    setBabbinWeight(String(wt));
   }, [summaryDetails]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -51,6 +62,17 @@ export default function EditForm({
         SizingId: Number(summaryDetails.SizingId),
         LoomId: Number(summaryDetails.LoomId),
         IsCompleted: isCompleted ? 1 : 0,
+        BabbinRatePer100m: Number(babbinRatePer100m) || 0,
+        BabbinWeight: Number(babbinWeight) || 0,
+        weft_entries: weftEntries
+          .filter((e: any) => e.Date && Number(e.Weight) > 0)
+          .map((e: any) => ({
+            LoomEntryId: e.LoomEntryId || undefined,
+            Date: formatDateToLocalNew(e.Date),
+            Type: e.Type || 'Weft',
+            Weight: Number(e.Weight) || 0,
+            Notes: e.Notes || '',
+          })),
         warp_summary_details: filteredProducts,
         warp_detail: warpDetails.map((w: any) => {
           const warpEntries = summaryProducts
@@ -364,77 +386,79 @@ export default function EditForm({
                             <option value="Shortage">Shortage</option>
                             <option value="Damage">Damage</option>
                           </select>
-                          <Input wrapperClassName="w-auto"
-                            type="date"
-                            value={sItem.ShortageDate ? formatDateToLocalNew(sItem.ShortageDate) : ''}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setWarpDetails((prev) =>
-                                prev.map((w, idx) => {
-                                  if (idx !== rowIndex) return w;
-                                  const next = (w.shortages || []).map((it: any, i: number) =>
-                                    i === sIdx ? { ...it, ShortageDate: val } : it
-                                  );
-                                  return { ...w, shortages: next };
-                                })
-                              );
-                            }}
-                            className="border border-gray-300 px-1.5 py-1 rounded text-[11px] bg-white w-[108px]"
-                          />
-                          <Input wrapperClassName="w-auto"
-                            type="number"
-                            step="any"
-                            min="0"
-                            value={sItem.Shortage !== undefined && sItem.Shortage !== null ? sItem.Shortage : ''}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setWarpDetails((prev) =>
-                                prev.map((w, idx) => {
-                                  if (idx !== rowIndex) return w;
-                                  const next = (w.shortages || []).map((it: any, i: number) =>
-                                    i === sIdx ? { ...it, Shortage: val } : it
-                                  );
-                                  return { ...w, shortages: next };
-                                })
-                              );
-                            }}
-                            className="border border-red-200 px-2 py-1 rounded w-14 text-xs font-semibold text-red-800 bg-white focus:outline-none focus:ring-1 focus:ring-red-400"
-                            placeholder="Qty"
-                          />
-                          <Input wrapperClassName="w-auto"
-                            type="text"
-                            value={sItem.Note || ''}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setWarpDetails((prev) =>
-                                prev.map((w, idx) => {
-                                  if (idx !== rowIndex) return w;
-                                  const next = (w.shortages || []).map((it: any, i: number) =>
-                                    i === sIdx ? { ...it, Note: val } : it
-                                  );
-                                  return { ...w, shortages: next };
-                                })
-                              );
-                            }}
-                            className="border border-gray-300 px-2 py-1 rounded text-[11px] bg-white flex-1 min-w-[70px]"
-                            placeholder="Note"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setWarpDetails((prev) =>
-                                prev.map((w, idx) => {
-                                  if (idx !== rowIndex) return w;
-                                  const next = (w.shortages || []).filter((_: any, i: number) => i !== sIdx);
-                                  return { ...w, shortages: next };
-                                })
-                              );
-                            }}
-                            className="px-1.5 py-0.5 rounded text-red-600 hover:bg-red-100 font-bold cursor-pointer"
-                            title="Remove entry"
-                          >
-                            ×
-                          </button>
+                          <div className='grid grid-cols-4'>
+                            <Input wrapperClassName="w-auto"
+                              type="date"
+                              value={sItem.ShortageDate ? formatDateToLocalNew(sItem.ShortageDate) : ''}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setWarpDetails((prev) =>
+                                  prev.map((w, idx) => {
+                                    if (idx !== rowIndex) return w;
+                                    const next = (w.shortages || []).map((it: any, i: number) =>
+                                      i === sIdx ? { ...it, ShortageDate: val } : it
+                                    );
+                                    return { ...w, shortages: next };
+                                  })
+                                );
+                              }}
+                              className="border border-gray-300 px-1.5 py-1 rounded text-[11px] bg-white w-[108px]"
+                            />
+                            <Input wrapperClassName="w-auto"
+                              type="number"
+                              step="any"
+                              min="0"
+                              value={sItem.Shortage !== undefined && sItem.Shortage !== null ? sItem.Shortage : ''}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setWarpDetails((prev) =>
+                                  prev.map((w, idx) => {
+                                    if (idx !== rowIndex) return w;
+                                    const next = (w.shortages || []).map((it: any, i: number) =>
+                                      i === sIdx ? { ...it, Shortage: val } : it
+                                    );
+                                    return { ...w, shortages: next };
+                                  })
+                                );
+                              }}
+                              className="border border-red-200 px-2 py-1 rounded w-14 text-xs font-semibold text-red-800 bg-white focus:outline-none focus:ring-1 focus:ring-red-400"
+                              placeholder="Qty"
+                            />
+                            <Input wrapperClassName="w-auto"
+                              type="text"
+                              value={sItem.Note || ''}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setWarpDetails((prev) =>
+                                  prev.map((w, idx) => {
+                                    if (idx !== rowIndex) return w;
+                                    const next = (w.shortages || []).map((it: any, i: number) =>
+                                      i === sIdx ? { ...it, Note: val } : it
+                                    );
+                                    return { ...w, shortages: next };
+                                  })
+                                );
+                              }}
+                              className="border border-gray-300 px-2 py-1 rounded text-[11px] bg-white flex-1 min-w-[150px]"
+                              placeholder="Note"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setWarpDetails((prev) =>
+                                  prev.map((w, idx) => {
+                                    if (idx !== rowIndex) return w;
+                                    const next = (w.shortages || []).filter((_: any, i: number) => i !== sIdx);
+                                    return { ...w, shortages: next };
+                                  })
+                                );
+                              }}
+                              className="px-1.5 py-0.5 rounded text-red-600 hover:bg-red-100 font-bold cursor-pointer"
+                              title="Remove entry"
+                            >
+                              ×
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -469,6 +493,201 @@ export default function EditForm({
             warpDetails={warpDetails}
           />
         </div>
+
+        {/* Weft, Kuri Cone & Hybrid Babbin Weight Reconciliation */}
+        {(() => {
+          const weftSum = weftEntries
+            .filter((e) => (e.Type || 'Weft') === 'Weft')
+            .reduce((s, e) => s + (Number(e.Weight) || 0), 0);
+          const kuriSum = weftEntries
+            .filter((e) => e.Type === 'Kuri Cone')
+            .reduce((s, e) => s + (Number(e.Weight) || 0), 0);
+          const returnConeSum = weftEntries
+            .filter((e) => e.Type === 'Return Cone')
+            .reduce((s, e) => s + (Number(e.Weight) || 0), 0);
+          const babbinWtNum = Number(babbinWeight) || 0;
+          const warpWtNum = Number(totalWeight) || 0;
+          const totalGivenWt = warpWtNum + weftSum + kuriSum + babbinWtNum;
+          const totalReceivedWt = (Number(totalRcvWeight) || 0) + returnConeSum;
+          const diffWt = totalGivenWt - totalReceivedWt;
+
+          return (
+            <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-800">
+                    Weft, Kuri Cone &amp; Babbin Weight Reconciliation
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Weft / Kuri Cone entries here automatically sync to Loom Entries against this Warp Summary
+                  </p>
+                </div>
+
+                {/* Hybrid Babbin Estimator */}
+                <div className="flex flex-wrap items-center gap-3 bg-indigo-50/70 border border-indigo-200 rounded-xl px-3 py-2">
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <span className="font-bold text-indigo-900">Babbin kg/m:</span>
+                    <input
+                      type="number"
+                      step="0.001"
+                      min="0"
+                      value={babbinRatePer100m}
+                      onChange={(e) => {
+                        const r = e.target.value;
+                        setBabbinRatePer100m(r);
+                        const est = ((Number(totalMeters) || 0) * (Number(r) || 0)).toFixed(2);
+                        setBabbinWeight(est);
+                      }}
+                      className="w-20 rounded border border-indigo-300 bg-white px-2 py-1 text-xs font-bold text-indigo-900"
+                    />
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <span className="font-bold text-indigo-900">Babbin Wt (kg):</span>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={babbinWeight}
+                      onChange={(e) => setBabbinWeight(e.target.value)}
+                      className="w-20 rounded border border-indigo-300 bg-white px-2 py-1 text-xs font-black text-indigo-950"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Weft / Kuri / Return Cone Entries */}
+              <div className="space-y-2">
+                {weftEntries.length === 0 ? (
+                  <p className="text-xs text-slate-400">No Weft or Kuri Cone entries added for this warp yet.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {weftEntries.map((entry, idx) => (
+                      <div key={`weft_${idx}`} className="flex flex-wrap items-center gap-2 w-full grid gap-4 grid-cols-6">
+                        <Input
+                          wrapperClassName="w-auto"
+                          type="date"
+                          value={entry.Date ? formatDateToLocalNew(entry.Date) : ''}
+                          onChange={(e) =>
+                            setWeftEntries((prev) =>
+                              prev.map((r, i) => (i === idx ? { ...r, Date: e.target.value } : r))
+                            )
+                          }
+                          className="border p-2 rounded text-xs"
+                        />
+                        <select
+                          value={entry.Type || 'Weft'}
+                          onChange={(e) =>
+                            setWeftEntries((prev) =>
+                              prev.map((r, i) => (i === idx ? { ...r, Type: e.target.value } : r))
+                            )
+                          }
+                          className="border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-semibold bg-white"
+                        >
+                          <option value="Weft">Weft</option>
+                          <option value="Kuri Cone">Kuri Cone</option>
+                          <option value="Return Cone">Return Cone</option>
+                          <option value="Waste %">Waste %</option>
+                        </select>
+                        <Input
+                          wrapperClassName="w-28"
+                          type="number"
+                          step="0.001"
+                          placeholder="Weight (kg)"
+                          value={entry.Weight || ''}
+                          onChange={(e) =>
+                            setWeftEntries((prev) =>
+                              prev.map((r, i) => (i === idx ? { ...r, Weight: e.target.value } : r))
+                            )
+                          }
+                          className="border p-2 rounded text-xs"
+                        />
+                        <Input
+                          wrapperClassName="flex-1 min-w-[160px]"
+                          type="text"
+                          placeholder="Notes..."
+                          value={entry.Notes || ''}
+                          onChange={(e) =>
+                            setWeftEntries((prev) =>
+                              prev.map((r, i) => (i === idx ? { ...r, Notes: e.target.value } : r))
+                            )
+                          }
+                          className="border p-2 rounded text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setWeftEntries((prev) => prev.filter((_, i) => i !== idx))}
+                          className="text-red-500 hover:text-red-700 text-xs underline px-2 cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <Button
+                  type="button"
+                  onClick={() =>
+                    setWeftEntries((prev) => [
+                      ...prev,
+                      { Date: currentDate(), Type: 'Weft', Weight: '', Notes: '' },
+                    ])
+                  }
+                >
+                  + Add Weft / Kuri Cone
+                </Button>
+              </div>
+
+              {/* Weight Reconciliation Totals */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-3 border-t border-slate-200 text-xs">
+                <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5">
+                  <div className="text-slate-500 font-semibold">Warp Wt</div>
+                  <div className="text-sm font-extrabold text-slate-800">{warpWtNum.toFixed(2)} kg</div>
+                </div>
+                <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5">
+                  <div className="text-slate-500 font-semibold">Weft Wt</div>
+                  <div className="text-sm font-extrabold text-slate-800">{weftSum.toFixed(2)} kg</div>
+                </div>
+                <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5">
+                  <div className="text-slate-500 font-semibold">Kuri Cone</div>
+                  <div className="text-sm font-extrabold text-slate-800">{kuriSum.toFixed(2)} kg</div>
+                </div>
+                <div className="rounded-lg bg-indigo-50 border border-indigo-200 p-2.5">
+                  <div className="text-indigo-700 font-semibold">Babbin (Est.)</div>
+                  <div className="text-sm font-extrabold text-indigo-900">{babbinWtNum.toFixed(2)} kg</div>
+                </div>
+                <div className="rounded-lg bg-blue-50 border border-blue-200 p-2.5">
+                  <div className="text-blue-700 font-semibold">Total Given</div>
+                  <div className="text-sm font-black text-blue-900">{totalGivenWt.toFixed(2)} kg</div>
+                </div>
+                <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5">
+                  <div className="text-emerald-700 font-semibold">Total Received</div>
+                  <div className="text-sm font-black text-emerald-900">{totalReceivedWt.toFixed(2)} kg</div>
+                  {returnConeSum > 0 && (
+                    <div className="text-[10px] text-emerald-700">(Ret Cone: {returnConeSum.toFixed(2)})</div>
+                  )}
+                </div>
+                <div
+                  className={`rounded-lg border p-2.5 ${diffWt < -0.01
+                    ? 'bg-amber-50 border-amber-300 text-amber-900'
+                    : diffWt > 0.01
+                      ? 'bg-rose-50 border-rose-200 text-rose-900'
+                      : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                    }`}
+                >
+                  <div className="font-semibold">
+                    {diffWt < -0.01 ? 'Excess Weight' : diffWt > 0.01 ? 'Balance Wt' : 'Tallied'}
+                  </div>
+                  <div className="text-sm font-black">
+                    {diffWt < -0.01
+                      ? `+${Math.abs(diffWt).toFixed(2)} kg`
+                      : `${diffWt.toFixed(2)} kg`}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </div>
       <div className="mt-6 flex justify-end gap-4">
         <Link
