@@ -30,17 +30,15 @@ export const getPayments = async (
     let conditions: string[] = [];
 
     if (search != null && search != "") {
+        const searchLower = `%${search.trim().toLowerCase()}%`;
         conditions.push(`(
-            LOWER(C.CustomerName) LIKE ?
-            OR LOWER(C.GstNumber) LIKE ?
-            OR LOWER(C.Agent) LIKE ?
-            OR LOWER(C.State) LIKE ?
+            LOWER(C.CustomerName) LIKE LOWER(?)
+            OR LOWER(C.GstNumber) LIKE LOWER(?)
+            OR LOWER(C.Agent) LIKE LOWER(?)
+            OR LOWER(C.State) LIKE LOWER(?)
         )`);
 
-        params.push(`%${search}%`);
-        params.push(`%${search}%`);
-        params.push(`%${search}%`);
-        params.push(`%${search}%`);
+        params.push(searchLower, searchLower, searchLower, searchLower);
     }
 
     if (startDate && endDate) {
@@ -80,21 +78,17 @@ export const getPaymentCount = async (
     let conditions: string[] = [];
 
     if (search != null && search != "") {
+        const searchLower = `%${search.trim().toLowerCase()}%`;
         conditions.push(`
             (
-                LOWER(C.CustomerName) LIKE ?
-                OR LOWER(C.GstNumber) LIKE ?
-                OR LOWER(C.Agent) LIKE ?
-                OR LOWER(C.State) LIKE ?
+                LOWER(C.CustomerName) LIKE LOWER(?)
+                OR LOWER(C.GstNumber) LIKE LOWER(?)
+                OR LOWER(C.Agent) LIKE LOWER(?)
+                OR LOWER(C.State) LIKE LOWER(?)
             )
         `);
 
-        params.push(
-            `%${search}%`,
-            `%${search}%`,
-            `%${search}%`,
-            `%${search}%`
-        );
+        params.push(searchLower, searchLower, searchLower, searchLower);
     }
 
     if (startDate && endDate) {
@@ -129,11 +123,12 @@ export const getSizingPayments = async (
     let conditions: string[] = [];
 
     if (search != null && search != "") {
+        const searchLower = `%${search.trim().toLowerCase()}%`;
         conditions.push(`(
-            LOWER(SU.Name) LIKE ?
-            OR LOWER(S.InvoiceNumber) LIKE ?
+            LOWER(SU.Name) LIKE LOWER(?)
+            OR LOWER(S.InvoiceNumber) LIKE LOWER(?)
         )`);
-        params.push(`%${search}%`, `%${search}%`);
+        params.push(searchLower, searchLower);
     }
 
     if (startDate && endDate) {
@@ -172,11 +167,12 @@ export const getSizingPaymentCount = async (
     let conditions: string[] = [];
 
     if (search != null && search != "") {
+        const searchLower = `%${search.trim().toLowerCase()}%`;
         conditions.push(`(
-            LOWER(SU.Name) LIKE ?
-            OR LOWER(S.InvoiceNumber) LIKE ?
+            LOWER(SU.Name) LIKE LOWER(?)
+            OR LOWER(S.InvoiceNumber) LIKE LOWER(?)
         )`);
-        params.push(`%${search}%`, `%${search}%`);
+        params.push(searchLower, searchLower);
     }
 
     if (startDate && endDate) {
@@ -209,11 +205,12 @@ export const getYarnPayments = async (
     let conditions: string[] = [];
 
     if (search != null && search != "") {
+        const searchLower = `%${search.trim().toLowerCase()}%`;
         conditions.push(`(
-            LOWER(SU.Name) LIKE ?
-            OR LOWER(Y.InvoiceNumber) LIKE ?
+            LOWER(SU.Name) LIKE LOWER(?)
+            OR LOWER(Y.InvoiceNumber) LIKE LOWER(?)
         )`);
-        params.push(`%${search}%`, `%${search}%`);
+        params.push(searchLower, searchLower);
     }
 
     if (startDate && endDate) {
@@ -252,11 +249,12 @@ export const getYarnPaymentCount = async (
     let conditions: string[] = [];
 
     if (search != null && search != "") {
+        const searchLower = `%${search.trim().toLowerCase()}%`;
         conditions.push(`(
-            LOWER(SU.Name) LIKE ?
-            OR LOWER(Y.InvoiceNumber) LIKE ?
+            LOWER(SU.Name) LIKE LOWER(?)
+            OR LOWER(Y.InvoiceNumber) LIKE LOWER(?)
         )`);
-        params.push(`%${search}%`, `%${search}%`);
+        params.push(searchLower, searchLower);
     }
 
     if (startDate && endDate) {
@@ -347,14 +345,15 @@ export const getLoomPayments = async (
     }
 
     if (search != null && search != '') {
+        const searchLower = `%${search.trim().toLowerCase()}%`;
         conditions.push(`(
-            LOWER(L.LoomName) LIKE ?
-            OR LOWER(P.RefInfo) LIKE ?
-            OR LOWER(P.Note) LIKE ?
-            OR LOWER(P.PaymentType) LIKE ?
-            OR LOWER(P.Category) LIKE ?
+            LOWER(L.LoomName) LIKE LOWER(?)
+            OR LOWER(P.RefInfo) LIKE LOWER(?)
+            OR LOWER(P.Note) LIKE LOWER(?)
+            OR LOWER(P.PaymentType) LIKE LOWER(?)
+            OR LOWER(P.Category) LIKE LOWER(?)
         )`);
-        params.push(`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`);
+        params.push(searchLower, searchLower, searchLower, searchLower, searchLower);
     }
 
     if (startDate && endDate) {
@@ -444,14 +443,15 @@ export const getLoomPaymentCount = async (
     }
 
     if (search != null && search != '') {
+        const searchLower = `%${search.trim().toLowerCase()}%`;
         conditions.push(`(
-            LOWER(L.LoomName) LIKE ?
-            OR LOWER(P.RefInfo) LIKE ?
-            OR LOWER(P.Note) LIKE ?
-            OR LOWER(P.PaymentType) LIKE ?
-            OR LOWER(P.Category) LIKE ?
+            LOWER(L.LoomName) LIKE LOWER(?)
+            OR LOWER(P.RefInfo) LIKE LOWER(?)
+            OR LOWER(P.Note) LIKE LOWER(?)
+            OR LOWER(P.PaymentType) LIKE LOWER(?)
+            OR LOWER(P.Category) LIKE LOWER(?)
         )`);
-        params.push(`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`);
+        params.push(searchLower, searchLower, searchLower, searchLower, searchLower);
     }
 
     if (startDate && endDate) {

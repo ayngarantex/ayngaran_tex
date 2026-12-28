@@ -101,12 +101,13 @@ export const getSizingCount = async (
     const params: any[] = [];
 
     if (search != null && search !== "") {
+        const searchLower = `%${search.trim().toLowerCase()}%`;
         sql += ` AND (
-            S.InvoiceNumber LIKE ?
-            OR LOWER(Sup.Name) LIKE ?
-            OR LOWER(Sup.GstNumber) LIKE ?
+            LOWER(S.InvoiceNumber) LIKE LOWER(?)
+            OR LOWER(Sup.Name) LIKE LOWER(?)
+            OR LOWER(Sup.GstNumber) LIKE LOWER(?)
         ) `;
-        params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+        params.push(searchLower, searchLower, searchLower);
     }
 
     if (startDate && endDate) {
@@ -138,12 +139,13 @@ export const getSizingTotal = async (
     const params: any[] = [];
 
     if (search != null && search !== "") {
+        const searchLower = `%${search.trim().toLowerCase()}%`;
         sql += ` AND (
-            S.InvoiceNumber LIKE ?
-            OR LOWER(Sup.Name) LIKE ?
-            OR LOWER(Sup.GstNumber) LIKE ?
+            LOWER(S.InvoiceNumber) LIKE LOWER(?)
+            OR LOWER(Sup.Name) LIKE LOWER(?)
+            OR LOWER(Sup.GstNumber) LIKE LOWER(?)
         ) `;
-        params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+        params.push(searchLower, searchLower, searchLower);
     }
 
     if (startDate && endDate) {

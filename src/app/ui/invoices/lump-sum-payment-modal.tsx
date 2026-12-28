@@ -79,7 +79,11 @@ export default function LumpSumPaymentModal({
       setErrorMsg('');
       fetchUnpaidInvoices(custId, billType || null)
         .then((bills) => {
-          setUnpaidInvoices(bills || []);
+          const nonCreditNotes = (bills || []).filter((b: any) => {
+            const invType = String(b?.InvoiceType || '').trim().toLowerCase();
+            return invType !== 'credit note' && invType !== 'credit_note' && invType !== 'creditnote';
+          });
+          setUnpaidInvoices(nonCreditNotes);
           setSelectedInvoiceIds([]);
         })
         .catch((err) => {

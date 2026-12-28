@@ -1,16 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import NavLinks from '@/app/ui/dashboard/nav-links';
 import Image from "next/image";
 import AyngaranLogo from '@/app/ui/ayngaran-logo-black.jpeg';
-import { PowerIcon, Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
+import { PowerIcon, Bars3Icon, XMarkIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { useRouter } from 'next/navigation';
 
 export default function SideNav() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isRefreshing, startRefreshTransition] = useTransition();
   const router = useRouter();
+
+  const handleRefresh = () => {
+    startRefreshTransition(() => {
+      router.refresh();
+    });
+  };
 
   const handleSignOut = async () => {
     try {
@@ -39,13 +46,25 @@ export default function SideNav() {
           />
           <span className="text-lg font-bold tracking-wide text-white">Ayngaran Tex</span>
         </Link>
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="rounded-lg bg-slate-800 p-2 text-white hover:bg-slate-700"
-          aria-label="Toggle Navigation Menu"
-        >
-          {isOpen ? <XMarkIcon className="h-6 w-6" /> : <Bars3Icon className="h-6 w-6" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="rounded-lg bg-slate-800 p-2 text-white hover:bg-slate-700 disabled:opacity-70 transition-colors cursor-pointer"
+            aria-label="Refresh page"
+            title="Refresh latest data"
+          >
+            <ArrowPathIcon className={`h-6 w-6 ${isRefreshing ? 'animate-spin text-emerald-400' : ''}`} />
+          </button>
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="rounded-lg bg-slate-800 p-2 text-white hover:bg-slate-700"
+            aria-label="Toggle Navigation Menu"
+          >
+            {isOpen ? <XMarkIcon className="h-6 w-6" /> : <Bars3Icon className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Menu Backdrop & Drawer */}
@@ -116,7 +135,16 @@ export default function SideNav() {
           <NavLinks />
         </div>
 
-        <div className="pt-4 mt-auto border-t border-slate-200">
+        <div className="pt-4 mt-auto border-t border-slate-200 space-y-2">
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="flex w-full items-center gap-3 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white px-3.5 py-2.5 text-sm font-semibold transition-all duration-150 border border-emerald-200 hover:border-transparent disabled:opacity-70 cursor-pointer"
+          >
+            <ArrowPathIcon className={`h-5 w-5 shrink-0 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span className="font-semibold">{isRefreshing ? 'Refreshing...' : 'Refresh Data'}</span>
+          </button>
           <button
             onClick={handleSignOut}
             className="flex w-full items-center gap-3 rounded-lg bg-red-50 hover:bg-red-600 text-red-700 hover:text-white px-3.5 py-2.5 text-sm font-semibold transition-all duration-150 border border-red-200 hover:border-transparent"

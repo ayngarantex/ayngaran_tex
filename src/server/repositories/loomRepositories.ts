@@ -5,8 +5,9 @@ export const getLooms = async (search: string | null, page: number | null, limit
     let params: any[] = [];
 
     if (search != null && search != "") {
-        sql += " WHERE LOWER(LoomName) LIKE ? OR LOWER(LoomType) LiKE ?";
-        params.push(`%${search}%`, `%${search}%`);
+        const searchLower = `%${search.trim().toLowerCase()}%`;
+        sql += " WHERE LOWER(LoomName) LIKE LOWER(?) OR LOWER(LoomType) LIKE LOWER(?)";
+        params.push(searchLower, searchLower);
     }
 
     if (page != null && limit != null) {
@@ -23,8 +24,9 @@ export const getLoomCount = async (search: string | null) => {
     let params: any[] = [];
 
     if (search != null && search != "") {
-        sql += " WHERE LOWER(LoomName) LIKE ?";
-        params.push(`%${search}%`);
+        const searchLower = `%${search.trim().toLowerCase()}%`;
+        sql += " WHERE LOWER(LoomName) LIKE LOWER(?)";
+        params.push(searchLower);
     }
 
     const [rows]: any = await db.query(sql, params);

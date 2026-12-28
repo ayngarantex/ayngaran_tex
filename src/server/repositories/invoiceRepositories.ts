@@ -20,14 +20,14 @@ export const getInvoices = async (
 
 
     if (search) {
+        const searchLower = search.trim().toLowerCase().replace(/'/g, "''");
         query += `
       AND (
-        I.InvoiceNumber LIKE '%${search}%'
-        OR LOWER(C.CustomerName) LIKE '%${search}%'
-        OR LOWER(C.GstNumber) LIKE '%${search}%'
-        OR I.InvoiceDate LIKE'%${search}%'
-        OR I.InvoiceType LIKE '%${search}%'
-        OR LOWER(I.InvoiceType) LIKE '%${search}%'
+        LOWER(I.InvoiceNumber) LIKE '%${searchLower}%'
+        OR LOWER(C.CustomerName) LIKE '%${searchLower}%'
+        OR LOWER(C.GstNumber) LIKE '%${searchLower}%'
+        OR LOWER(I.InvoiceDate) LIKE '%${searchLower}%'
+        OR LOWER(I.InvoiceType) LIKE '%${searchLower}%'
       )
     `;
     }
@@ -168,14 +168,14 @@ export const getInvoicesCount = async (
   `;
 
     if (search) {
+        const searchLower = search.trim().toLowerCase().replace(/'/g, "''");
         query += `
       AND (
-        I.InvoiceNumber LIKE '%${search}%'
-        OR LOWER(C.CustomerName) LIKE '%${search}%'
-        OR LOWER(C.GstNumber) LIKE '%${search}%'
-        OR I.InvoiceDate LIKE'%${search}%'
-        OR I.InvoiceType LIKE '%${search}%'
-        OR LOWER(I.InvoiceType) LIKE '%${search}%'
+        LOWER(I.InvoiceNumber) LIKE '%${searchLower}%'
+        OR LOWER(C.CustomerName) LIKE '%${searchLower}%'
+        OR LOWER(C.GstNumber) LIKE '%${searchLower}%'
+        OR LOWER(I.InvoiceDate) LIKE '%${searchLower}%'
+        OR LOWER(I.InvoiceType) LIKE '%${searchLower}%'
       )
     `;
     }
@@ -239,12 +239,13 @@ export const getInvoicesTotal = async (
             query += ` AND Inv.CustomerId = ${customerId} `;
         }
         if (search) {
+            const searchLower = search.trim().toLowerCase().replace(/'/g, "''");
             query += `
               AND (
-                Inv.InvoiceNumber LIKE '%${search}%'
-                OR LOWER(Cust.CustomerName) LIKE '%${search}%'
-                OR LOWER(Cust.GstNumber) LIKE '%${search}%'
-                OR Inv.InvoiceDate LIKE '%${search}%'
+                LOWER(Inv.InvoiceNumber) LIKE '%${searchLower}%'
+                OR LOWER(Cust.CustomerName) LIKE '%${searchLower}%'
+                OR LOWER(Cust.GstNumber) LIKE '%${searchLower}%'
+                OR LOWER(Inv.InvoiceDate) LIKE '%${searchLower}%'
               )
             `;
         }
@@ -258,12 +259,13 @@ export const getInvoicesTotal = async (
     `;
 
     if (search) {
+        const searchLower = search.trim().toLowerCase().replace(/'/g, "''");
         query += `
       AND (
-        I.InvoiceNumber LIKE '%${search}%'
-        OR LOWER(C.CustomerName) LIKE '%${search}%'
-        OR LOWER(C.GstNumber) LIKE '%${search}%'
-        OR I.InvoiceDate LIKE'%${search}%'        
+        LOWER(I.InvoiceNumber) LIKE '%${searchLower}%'
+        OR LOWER(C.CustomerName) LIKE '%${searchLower}%'
+        OR LOWER(C.GstNumber) LIKE '%${searchLower}%'
+        OR LOWER(I.InvoiceDate) LIKE '%${searchLower}%'        
       )
     `;
     }
@@ -716,7 +718,7 @@ export const getUnpaidInvoices = async (customerId: number, billType?: string | 
         FROM invoice I
         WHERE I.CustomerId = ?
           AND (I.IsCancel IS NULL OR I.IsCancel = 0)
-          AND (I.InvoiceType IS NULL OR I.InvoiceType != 'Credit Note')
+          AND (I.InvoiceType IS NULL OR LOWER(TRIM(I.InvoiceType)) NOT IN ('credit note', 'credit_note', 'creditnote'))
           AND ((I.InvoiceAmount - COALESCE(I.Tds, 0)) - I.ReceivedAmount) > 0.01
     `;
     const params: any[] = [Number(customerId)];
@@ -779,7 +781,7 @@ export const processLumpSumPaymentRepo = async (data: {
             FROM invoice I
             WHERE I.CustomerId = ?
               AND (I.IsCancel IS NULL OR I.IsCancel = 0)
-              AND (I.InvoiceType IS NULL OR I.InvoiceType != 'Credit Note')
+              AND (I.InvoiceType IS NULL OR LOWER(TRIM(I.InvoiceType)) NOT IN ('credit note', 'credit_note', 'creditnote'))
               AND ((I.InvoiceAmount - COALESCE(I.Tds, 0)) - I.ReceivedAmount) > 0.01
         `;
         const params: any[] = [custId];

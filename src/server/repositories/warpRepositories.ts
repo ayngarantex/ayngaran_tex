@@ -146,7 +146,7 @@ export const getWarpSummary = async (
     `;
 
     if (search) {
-        const searchEscaped = search.replace(/'/g, "''");
+        const searchEscaped = search.trim().toLowerCase().replace(/'/g, "''");
         query += ` AND (
             LOWER(Sup.Name) LIKE '%${searchEscaped}%'
             OR LOWER(L.LoomName) LIKE '%${searchEscaped}%'
@@ -222,7 +222,7 @@ export const getWarpSummaryCount = async (
     `;
 
     if (search) {
-        const searchEscaped = search.replace(/'/g, "''");
+        const searchEscaped = search.trim().toLowerCase().replace(/'/g, "''");
         query += ` AND (
             LOWER(Sup.Name) LIKE '%${searchEscaped}%'
             OR LOWER(L.LoomName) LIKE '%${searchEscaped}%'
