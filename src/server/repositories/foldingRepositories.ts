@@ -419,9 +419,6 @@ export const getFoldingWagesConsolidated = async (
             if (isReturn && (isFolded || isExcess)) {
                 group.TotalFoldedCount += count;
             }
-            if (isShortage) {
-                group.TotalFoldedCount -= count;
-            }
         }
 
         // Update item by item summary (Given adds, Return reduces, Transfer moves between products; shortage tracked separately)
@@ -451,8 +448,7 @@ export const getFoldingWagesConsolidated = async (
             }
             group.ItemsSummary[itemName].net =
                 group.ItemsSummary[itemName].given -
-                group.ItemsSummary[itemName].return -
-                (group.ItemsSummary[itemName].shortage || 0) +
+                group.ItemsSummary[itemName].return +
                 (group.ItemsSummary[itemName].transfer || 0);
         }
 
@@ -464,7 +460,7 @@ export const getFoldingWagesConsolidated = async (
 
     // Calculate wages and net pieces for each group
     for (const group of Object.values(weeklyGroupMap)) {
-        group.NetPieces = group.TotalGivenCount - group.TotalReturnCount - (group.TotalShortageGivenCount || 0);
+        group.NetPieces = group.TotalGivenCount - group.TotalReturnCount;
         // Folded pieces do NOT have wages paid, so calculate wages only on unfolded return pieces
         group.TotalCalculatedWages = Number(((group.TotalPayableReturnCount - group.TotalFoldedGivenCount) * group.WageRate).toFixed(2));
     }
@@ -530,6 +526,7 @@ export const getFoldingWagesConsolidated = async (
             TotalFoldedGivenCount: group.TotalFoldedGivenCount,
             TotalExcessGivenCount: group.TotalExcessGivenCount,
             TotalShortageGivenCount: group.TotalShortageGivenCount,
+            TotalShortageAmount: Number(((group.TotalShortageGivenCount || 0) * group.WageRate).toFixed(2)),
             TotalFoldedCount: group.TotalFoldedCount,
             NetPieces: group.NetPieces,
             TotalCalculatedWages: group.TotalCalculatedWages,

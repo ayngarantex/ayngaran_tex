@@ -1,32 +1,5 @@
 import db from '../config/db';
 
-let warpWeftSchemaEnsured = false;
-
-const ensureWarpWeftSchema = async () => {
-    if (warpWeftSchemaEnsured) return;
-    await db.query(`
-        CREATE TABLE IF NOT EXISTS warp_summary_meta (
-            SizingId INT NOT NULL,
-            LoomId INT NOT NULL,
-            BabbinRatePer100m DECIMAL(10,2) DEFAULT 1.50,
-            BabbinWeight DECIMAL(10,2) DEFAULT 0,
-            UpdatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            PRIMARY KEY (SizingId, LoomId)
-        )
-    `);
-    try {
-        const [cols]: any = await db.query(
-            `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'loom_entries' AND COLUMN_NAME = 'SizingId'`
-        );
-        if (!cols || cols.length === 0) {
-            await db.query(`ALTER TABLE loom_entries ADD COLUMN SizingId INT NULL`);
-        }
-    } catch (err) {
-        console.error('ensureWarpWeftSchema SizingId check error:', err);
-    }
-    warpWeftSchemaEnsured = true;
-};
-
 export const getWarpById = async (id: any) => {
     let query = `
     SELECT SWD.*, L.LoomName
@@ -286,7 +259,6 @@ export const getWarpSummaryCount = async (
 };
 
 export const getWarpSummaryById = async (sizingId: any, loomId: any) => {
-    await ensureWarpWeftSchema();
     const sId = Number(sizingId);
     const lId = Number(loomId);
     const escapedSizingStr = String(sizingId || '').replace(/'/g, "''");
@@ -306,7 +278,8 @@ export const getWarpSummaryById = async (sizingId: any, loomId: any) => {
             ROUND(COALESCE(SUM(SWD.Damage), 0), 2) AS TotalDamage,
             L.LoomId,
             L.LoomName,
-            COALESCE(NULLIF(MAX(SWD.DhotiMeter), 0), MAX(L.DhotiMeter), 0) AS DhotiMeter
+            COALESCE(NULLIF(MAX(SWD.DhotiMeter), 0), MAX(L.DhotiMeter), 0) AS DhotiMeter,
+            COALESCE(NULLIF(MAX(L.WastePercentage), 0), 2) AS LoomWastePercentage
         FROM sizing S 
         LEFT JOIN sizing_warp_details SWD ON S.SizingId = SWD.SizingId ${lId > 0 ? `AND SWD.LoomId = ${lId}` : ''}
         LEFT JOIN loom_details L ON SWD.LoomId = L.LoomId
@@ -371,6 +344,7 @@ export const getWarpSummaryById = async (sizingId: any, loomId: any) => {
             `SELECT LoomEntryId, DATE_FORMAT(Date, '%Y-%m-%d') AS Date, Type, Weight, Details AS Notes
              FROM loom_entries
              WHERE SizingId = ? ${lId > 0 ? 'AND LoomId = ?' : ''}
+               AND Type IN ('Weft', 'Kuri Cone', 'Return Cone')
              ORDER BY Date ASC, LoomEntryId ASC`,
             lId > 0 ? [actualSizingId, lId] : [actualSizingId]
         ),
@@ -383,11 +357,24 @@ export const getWarpSummaryById = async (sizingId: any, loomId: any) => {
     ]);
 
     const meta = metaRows && metaRows.length > 0 ? metaRows[0] : null;
-    const totalMetersNum = Number(firstRow.TotalMeters) || 0;
+    const defaultDhotiMeter = Number(firstRow.DhotiMeter) > 0
+        ? Number(firstRow.DhotiMeter)
+        : ((Number(firstRow.LoomId) === 11 || Number(firstRow.LoomId) === 33) ? 1.89 : 1.93);
+    const warpDhotiMeterMap = new Map<number, number>();
+    for (const w of enrichedWarpDetails) {
+        warpDhotiMeterMap.set(
+            Number(w.WarpId),
+            Number(w.DhotiMeter) > 0 ? Number(w.DhotiMeter) : defaultDhotiMeter
+        );
+    }
+    const receivedMetersNum = (sizingSummaryResult || []).reduce((sum: number, s: any) => {
+        const m = warpDhotiMeterMap.get(Number(s.WarpId)) || defaultDhotiMeter;
+        return sum + ((Number(s.Count) || 0) * m);
+    }, 0);
     const defaultRate = meta ? Number(meta.BabbinRatePer100m || 0) : 0.015;
     const defaultBabbinWeight = meta
         ? Number(meta.BabbinWeight || 0)
-        : Number((totalMetersNum * defaultRate).toFixed(2));
+        : Number((receivedMetersNum * defaultRate).toFixed(2));
 
     let data = {
         InvoiceDate: firstRow.InvoiceDate || null,
@@ -404,6 +391,7 @@ export const getWarpSummaryById = async (sizingId: any, loomId: any) => {
         TotalShortage: Number(firstRow.TotalShortage) || 0,
         TotalDamage: Number(firstRow.TotalDamage) || 0,
         DhotiMeter: Number(firstRow.DhotiMeter) || 0,
+        WastePercentage: Number(firstRow.LoomWastePercentage) || 2,
         BabbinRatePer100m: defaultRate,
         BabbinWeight: defaultBabbinWeight,
         hasSavedBabbinMeta: !!meta,
@@ -423,7 +411,6 @@ export const getWarpSummaryById = async (sizingId: any, loomId: any) => {
 };
 
 export const updateWarpSummary = async (summaryData: any) => {
-    await ensureWarpWeftSchema();
     const { SizingId, LoomId, warp_summary_details, IsCompleted } = summaryData;
 
     // 1. Get existing DcIds for this SizingId and LoomId
@@ -523,7 +510,7 @@ export const updateWarpSummary = async (summaryData: any) => {
                 [
                     Number(SizingId),
                     Number(LoomId),
-                    Number(summaryData.BabbinRatePer100m ?? 0.015),
+                    Number(Number(summaryData.BabbinRatePer100m ?? 0.015).toFixed(3)),
                     Number(summaryData.BabbinWeight ?? 0),
                 ]
             );
@@ -538,10 +525,14 @@ export const updateWarpSummary = async (summaryData: any) => {
             const incomingIds = summaryData.weft_entries
                 .filter((e: any) => e.LoomEntryId)
                 .map((e: any) => String(e.LoomEntryId));
-            const idsToDelete = existingIds.filter((id: string) => !incomingIds.includes(id));
+            const idsToDelete = existingIds
+                .filter((id: string) => !incomingIds.includes(id))
+                .map(Number)
+                .filter((id: number) => id > 0);
 
             if (idsToDelete.length > 0) {
-                await db.query(`DELETE FROM loom_entries WHERE LoomEntryId IN (?)`, [idsToDelete]);
+                const placeholders = idsToDelete.map(() => '?').join(',');
+                await db.query(`DELETE FROM loom_entries WHERE LoomEntryId IN (${placeholders})`, idsToDelete);
             }
 
             for (const entry of summaryData.weft_entries) {

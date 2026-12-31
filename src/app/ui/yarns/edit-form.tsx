@@ -162,22 +162,32 @@ export default function EditForm({
 
   useEffect(() => {
     if (billType === 'gst') {
-      let stateTax = taxPercentage / 2
-      setCgstPercentage(stateTax)
-      setSgstPercentage(stateTax)
-      setIgstPercentage(taxPercentage)
+      if (selectedSupplier?.State === 'TamilNadu') {
+        let stateTax = taxPercentage / 2
+        setCgstPercentage(stateTax)
+        setSgstPercentage(stateTax)
+      } else {
+        setIgstPercentage(taxPercentage)
+      }
     }
-  }, [taxPercentage, billType])
+  }, [taxPercentage, billType, selectedSupplier?.State])
 
   useEffect(() => {
     if (billType === 'gst') {
       let taxAmount = (beforeTax / 100) * taxPercentage
-      let stateTax = taxPercentage / 2
-      setCgstAmount((beforeTax / 100) * stateTax)
-      setSgstAmount((beforeTax / 100) * stateTax)
-      setIgstAmount(taxAmount)
+      if (selectedSupplier?.State === 'TamilNadu') {
+        let stateTax = taxPercentage / 2
+        setCgstAmount((beforeTax / 100) * stateTax)
+        setSgstAmount((beforeTax / 100) * stateTax)
+      } else {
+        setIgstAmount(taxAmount)
+      }
+    } else {
+      setCgstAmount(0)
+      setSgstAmount(0)
+      setIgstAmount(0)
     }
-  }, [billType, taxPercentage, beforeTax])
+  }, [billType, taxPercentage, beforeTax, selectedSupplier?.State])
 
   useEffect(() => {
     let taxAmount = (beforeTax / 100) * taxPercentage

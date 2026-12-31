@@ -1,6 +1,5 @@
 import db from '../config/db';
 
-let loomWasteSchemaEnsured = false;
 const backfilledBabbinLoomIds = new Set<number>();
 const babbinBackfillPromises: Record<number, Promise<void> | undefined> = {};
 
@@ -11,7 +10,6 @@ export const ensureBabbinWasteBackfill = async (loomId: number) => {
     if (babbinBackfillPromises[lid]) return babbinBackfillPromises[lid];
 
     babbinBackfillPromises[lid] = (async () => {
-        await ensureWarpWasteSchema();
         try {
             // Only apply to LoomType = 'loom'
             const [loomRows]: any = await db.query(
@@ -102,7 +100,6 @@ export const ensureLoomWarpWasteBackfill = async (loomId: number) => {
     if (loomBackfillPromises[lid]) return loomBackfillPromises[lid];
 
     loomBackfillPromises[lid] = (async () => {
-        await ensureWarpWasteSchema();
         try {
             const [rows]: any = await db.query(
                 `SELECT
@@ -150,46 +147,6 @@ export const ensureLoomWarpWasteBackfill = async (loomId: number) => {
     })();
 
     return loomBackfillPromises[lid];
-};
-
-export const ensureWarpWasteSchema = async (connOrDb: any = db) => {
-    if (loomWasteSchemaEnsured) return;
-    try {
-        const [loomCols]: any = await connOrDb.query(
-            `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'loom_details' AND COLUMN_NAME IN ('WastePercentage', 'BabbinWastePercentage')`
-        );
-        const colNames = new Set((loomCols || []).map((c: any) => c.COLUMN_NAME));
-        if (!colNames.has('WastePercentage')) {
-            await connOrDb.query(`ALTER TABLE loom_details ADD COLUMN WastePercentage DECIMAL(5,2) NULL DEFAULT 2.00`);
-        }
-        if (!colNames.has('BabbinWastePercentage')) {
-            await connOrDb.query(`ALTER TABLE loom_details ADD COLUMN BabbinWastePercentage DECIMAL(5,2) NULL DEFAULT 2.00`);
-        }
-
-        const [warpCols]: any = await connOrDb.query(
-            `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sizing_warp_details' AND COLUMN_NAME = 'WastePercentage'`
-        );
-        if (!warpCols || warpCols.length === 0) {
-            await connOrDb.query(`ALTER TABLE sizing_warp_details ADD COLUMN WastePercentage DECIMAL(5,2) NULL`);
-        }
-
-        const [entryCols]: any = await connOrDb.query(
-            `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'loom_entries' AND COLUMN_NAME = 'SizingId'`
-        );
-        if (!entryCols || entryCols.length === 0) {
-            await connOrDb.query(`ALTER TABLE loom_entries ADD COLUMN SizingId INT NULL`);
-        }
-
-        const [beCols]: any = await connOrDb.query(
-            `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'babbin_entries' AND COLUMN_NAME = 'WasteLoomEntryId'`
-        );
-        if (!beCols || beCols.length === 0) {
-            await connOrDb.query(`ALTER TABLE babbin_entries ADD COLUMN WasteLoomEntryId INT NULL`);
-        }
-    } catch (err) {
-        console.error('ensureWarpWasteSchema Error:', err);
-    }
-    loomWasteSchemaEnsured = true;
 };
 
 export const getLooms = async (search: string | null, page: number | null, limit: number | null) => {
@@ -295,7 +252,6 @@ export const deleteEntry = async (Id: any) => {
 };
 
 export const getLoomEntriesByLoomId = async (loomId: any) => {
-    await ensureWarpWasteSchema();
     await Promise.all([
         ensureBabbinWasteBackfill(Number(loomId)),
         ensureLoomWarpWasteBackfill(Number(loomId)),

@@ -190,7 +190,7 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms, setColor 
         selectedProducts.map((row, rowIndex: number) => (
           <div
             key={`selP_${rowIndex}`}
-            className="flex flex-wrap md:flex-nowrap gap-3 items-center mb-3 p-2 border border-gray-100 rounded-lg bg-gray-50/50"
+            className="flex flex-wrap gap-3 items-center mb-3 p-3 border border-gray-200 rounded-lg bg-gray-50/50"
           >
             <p className="w-8 font-bold text-gray-500 text-center">{rowIndex + 1}</p>
 

@@ -1,5 +1,4 @@
 import db from '../config/db';
-import { ensureWarpWasteSchema } from './loomRepositories';
 import { ensurePaymentNoteColumn } from './paymentNoteHelper';
 
 const syncWarpWasteToLoomEntries = async (
@@ -23,6 +22,24 @@ const syncWarpWasteToLoomEntries = async (
         [fallbackDate || new Date(), sizingId]
     );
 
+    const activeLoomIds = (rows || [])
+        .filter((r: any) => Number(r.LoomId) > 0 && (Number(r.WasteWeight) || 0) > 0)
+        .map((r: any) => Number(r.LoomId));
+
+    if (activeLoomIds.length > 0) {
+        const placeholders = activeLoomIds.map(() => '?').join(',');
+        await conn.query(
+            `DELETE FROM loom_entries
+             WHERE SizingId = ? AND Type = 'Wast Percentage' AND LoomId NOT IN (${placeholders})`,
+            [sizingId, ...activeLoomIds]
+        );
+    } else {
+        await conn.query(
+            `DELETE FROM loom_entries WHERE SizingId = ? AND Type = 'Wast Percentage'`,
+            [sizingId]
+        );
+    }
+
     const billPart = invoiceNumber ? ` (Bill #${invoiceNumber})` : '';
     for (const r of rows || []) {
         const lid = Number(r.LoomId);
@@ -36,7 +53,12 @@ const syncWarpWasteToLoomEntries = async (
             `SELECT LoomEntryId FROM loom_entries WHERE SizingId = ? AND LoomId = ? AND Type = 'Wast Percentage' LIMIT 1`,
             [sizingId, lid]
         );
-        if (!existing || existing.length === 0) {
+        if (existing && existing.length > 0) {
+            await conn.query(
+                `UPDATE loom_entries SET Date = ?, Details = ?, Weight = ? WHERE LoomEntryId = ?`,
+                [entryDate, details, wt, existing[0].LoomEntryId]
+            );
+        } else {
             await conn.query(
                 `INSERT INTO loom_entries (Date, Type, LoomId, SizingId, Details, BabbinCount, Weight)
                  VALUES (?, 'Wast Percentage', ?, ?, ?, 0, ?)`,
@@ -265,7 +287,7 @@ export const deleteSizing = async (id: any) => {
 
     try {
         await conn.beginTransaction();
-        await ensureWarpWasteSchema(conn);
+        // await ensureWarpWasteSchema(conn);
 
         await conn.query(
             "DELETE FROM sizing_yarn_details WHERE SizingId = ?",
@@ -306,7 +328,7 @@ export const createSizing = async (
     const conn = await db.getConnection();
     try {
         await conn.beginTransaction();
-        await ensureWarpWasteSchema(conn);
+        // await ensureWarpWasteSchema(conn);
 
         // 1. Insert sizing
         const [sizingRes]: any = await conn.query(
@@ -435,7 +457,7 @@ export const updateSizing = async (
     const sizingId = Number(invoiceData.SizingId);
     try {
         await conn.beginTransaction();
-        await ensureWarpWasteSchema(conn);
+        // await ensureWarpWasteSchema(conn);
 
         // 1. Wipe old yarn and payment details
         await conn.query("DELETE FROM sizing_yarn_details WHERE SizingId = ?", [sizingId]);
@@ -604,7 +626,7 @@ export const updateSizingPaymentsRepo = async (sizingId: any, payments: any[]) =
 
     try {
         await conn.beginTransaction();
-        await ensureWarpWasteSchema(conn);
+        // await ensureWarpWasteSchema(conn);
         const sId = Number(sizingId);
 
         await conn.query(
@@ -691,7 +713,7 @@ export const processSizingLumpSumPaymentRepo = async (data: {
     const conn = await db.getConnection();
     try {
         await conn.beginTransaction();
-        await ensureWarpWasteSchema(conn);
+        // await ensureWarpWasteSchema(conn);
         await ensurePaymentNoteColumn(conn, 'sizing_payment_details');
 
         const supId = Number(data.supplierId);

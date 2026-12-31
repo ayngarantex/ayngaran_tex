@@ -18,9 +18,9 @@ export const getCustomers = async (
             IF(
                 LOWER(TRIM(COALESCE(I.InvoiceType, ''))) IN ('credit note', 'credit_note', 'creditnote'),
                 -I.InvoiceAmount,
-                (I.InvoiceAmount - COALESCE(I.Tds, 0))
+                (I.InvoiceAmount - COALESCE(I.Tds, 0)) - I.ReceivedAmount
             )
-        ) - I.ReceivedAmount
+        )
     ) as pending,
     DATEDIFF(
         CURDATE(),
@@ -116,7 +116,17 @@ export const customerPendingPayment = async (
     startDate: string | null,
     endDate: string | null
 ) => {
-    let sql = `SELECT SUM(IF(I.IsCancel = 1, 0, (I.InvoiceAmount - COALESCE(I.Tds, 0))) - I.ReceivedAmount) as pending FROM customers C
+    let sql = `SELECT SUM(
+        IF(
+            I.IsCancel = 1,
+            0,
+            IF(
+                LOWER(TRIM(COALESCE(I.InvoiceType, ''))) IN ('credit note', 'credit_note', 'creditnote'),
+                -I.InvoiceAmount,
+                (I.InvoiceAmount - COALESCE(I.Tds, 0)) - I.ReceivedAmount
+            )
+        )
+    ) as pending FROM customers C
                 LEFT JOIN invoice I ON I.CustomerId = C.CustomerId `;
     let params: any[] = [];
 

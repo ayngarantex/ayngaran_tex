@@ -77,40 +77,40 @@ export default function ProductForm({ invProducts, setInvProducts, edit = false 
   }, [selectedProducts, setInvProducts]);
 
   return (
-    <div className="p-4 border rounded-lg mt-4">
-      <h2 className="text-xl font-bold mb-4">Add Products</h2>
+    <div className="p-4 border border-slate-200 rounded-lg mt-4 bg-white/60">
+      <h2 className="text-xl font-bold mb-4">Add Expenses</h2>
 
       {selectedProducts?.length ?
         selectedProducts.map((row, rowIndex: number) => (
           <div
             key={`selP_${rowIndex}`}
-            className="flex gap-3 items-center mb-2"
+            className="flex flex-wrap gap-3 items-center mb-3 p-3 rounded-lg border border-slate-200 bg-slate-50/70"
           >
-            <p className="w-16">{rowIndex + 1}</p>
+            <p className="w-6 shrink-0 font-semibold text-slate-600 text-sm">{rowIndex + 1}</p>
             {/* date */}
             <Input
+              wrapperClassName="w-full sm:w-40"
               type="date"
               value={row.date || ""}
               onChange={(e) =>
                 handleChange(rowIndex, "date", e.target.value)
               }
-              className="border p-2 rounded"
               placeholder="Date"
             />
 
-            {/* Quantity */}
-            <Input wrapperClassName="w-auto"
+            {/* Reason */}
+            <Input
+              wrapperClassName="flex-1 min-w-[160px]"
               type="text"
               value={row.reason || ""}
               onChange={(e) =>
                 handleChange(rowIndex, "reason", e.target.value)
               }
-              className="border p-2 rounded w-100"
               placeholder="Reason"
             />
 
-            {/* Price */}
-            <div className="min-w-[200px] mt-3">
+            {/* Type */}
+            <div className="flex-1 min-w-[180px]">
               <SearchDropdown
                 items={dropdownItems}
                 onSelect={(item) => {
@@ -124,40 +124,28 @@ export default function ProductForm({ invProducts, setInvProducts, edit = false 
             </div>
 
             {row.type === "Others" && (
-              <Input wrapperClassName="w-auto"
+              <Input
+                wrapperClassName="flex-1 min-w-[140px]"
                 type="text"
                 value={row.otherType || ""}
                 onChange={(e) =>
                   handleChange(rowIndex, "otherType", e.target.value)
                 }
-                className="border p-2 rounded w-100"
                 placeholder="Type"
               />
             )}
 
-            {/* <Input wrapperClassName="w-auto"
-              type="text"
-              value={row.paidBy || ""}
-              onChange={(e) =>
-                handleChange(rowIndex, "paidBy", e.target.value)
-              }
-              className="border p-2 rounded w-100"
-              placeholder="Paid By"
-            /> */}
-
-            {/* Price */}
-            < input
+            {/* Amount */}
+            <Input
+              wrapperClassName="w-full sm:w-32"
               type="number"
               step="any"
               value={row.amount || ""}
               onChange={(e) =>
                 handleChange(rowIndex, "amount", e.target.value)
               }
-              className="border p-2 rounded"
               placeholder="Amount"
             />
-
-
 
             <select
               id={`paidBy_${rowIndex}`}
@@ -165,10 +153,10 @@ export default function ProductForm({ invProducts, setInvProducts, edit = false 
               onChange={(e) => {
                 handleChange(rowIndex, "paidBy", e.target.value)
               }}
-              className="peer block w-40 cursor-pointer rounded-md border border-gray-200 py-2 pl-2 text-sm outline-2 placeholder:text-gray-500"
+              className="h-10 w-full sm:w-36 cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               value={row.paidBy}
             >
-              <option value="">Select a Paid By</option>
+              <option value="">Select Paid By</option>
               <option key={"Office"} value={"Office"}>Office</option>
               <option key={"Prakash"} value={"Prakash"}>Prakash</option>
               <option key={"Govinth"} value={"Govinth"}>Govinth</option>
@@ -179,7 +167,7 @@ export default function ProductForm({ invProducts, setInvProducts, edit = false 
               <button
                 type="button"
                 onClick={() => removeProduct(rowIndex)}
-                className="text-red-500 text-sm underline"
+                className="shrink-0 text-red-600 hover:text-red-800 text-sm font-medium underline cursor-pointer"
               >
                 Remove
               </button>
@@ -189,10 +177,10 @@ export default function ProductForm({ invProducts, setInvProducts, edit = false 
         : null
       }
 
-      {/* Add Product Button */}
+      {/* Add Expense Button */}
       {
         !edit ?
-          <Button type="button" color={'blue'} onClick={(e) => addProduct(e, selectedProducts?.length)}>+ Add Product</Button>
+          <Button type="button" color={'blue'} onClick={(e) => addProduct(e, selectedProducts?.length)}>+ Add Expense</Button>
           : null
       }
     </div >

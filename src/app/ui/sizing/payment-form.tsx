@@ -77,34 +77,34 @@ export default function PaymentForm({ invPayment, setInvPayments, invoiceAmount 
   );
 
   return (
-    <div className="p-4 border rounded-lg max-w-4xl mt-4">
+    <div className="p-4 border border-slate-200 rounded-lg w-full mt-4 bg-white/60">
       <h2 className="text-xl font-bold mb-4">Add Payment</h2>
 
       {selectedPayment.map((row, rowIndex: number) => (
         <div
-          key={row.date}
-          className="flex gap-3 items-center mb-2"
+          key={`selP_${rowIndex}`}
+          className="flex flex-wrap gap-3 items-center mb-3 p-3 rounded-lg border border-slate-200 bg-slate-50/70"
         >
-          <p className="w-16">{rowIndex + 1}</p>
+          <p className="w-6 shrink-0 font-semibold text-slate-600 text-sm">{rowIndex + 1}</p>
 
           <Input
+            wrapperClassName="w-full sm:w-40"
             type="date"
             value={row.date || ""}
             onChange={(e) =>
               handleChange(rowIndex, "date", e.target.value)
             }
-            className="border p-2 rounded"
             placeholder="Date"
           />
 
           {/* Price */}
           <Input
+            wrapperClassName="flex-1 min-w-[120px]"
             type="text"
             value={row.amount || ""}
             onChange={(e) =>
               handleChange(rowIndex, "amount", e.target.value)
             }
-            className="border p-2 rounded"
             placeholder="Amount"
           />
 
@@ -112,7 +112,7 @@ export default function PaymentForm({ invPayment, setInvPayments, invoiceAmount 
           <select
             value={row.type}
             onChange={(e) => handleChange(rowIndex, "type", e.target.value)}
-            className="border p-2 rounded col-span-1"
+            className="h-10 flex-1 min-w-[130px] rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           >
             <option value="">Select Type</option>
             {paymentType?.map((type) => (
@@ -128,12 +128,12 @@ export default function PaymentForm({ invPayment, setInvPayments, invoiceAmount 
           {/* paymentent To */}
 
           <Input
+            wrapperClassName="flex-1 min-w-[140px]"
             type="text"
             value={row.to || ""}
             onChange={(e) =>
               handleChange(rowIndex, "to", e.target.value)
             }
-            className="border p-2 rounded"
             placeholder="Payment To"
           />
 
@@ -141,7 +141,7 @@ export default function PaymentForm({ invPayment, setInvPayments, invoiceAmount 
           <button
             type='button'
             onClick={() => removePayment(rowIndex)}
-            className="text-red-500 text-sm underline"
+            className="shrink-0 text-red-600 hover:text-red-800 text-sm font-medium underline cursor-pointer"
           >
             Remove
           </button>
@@ -149,7 +149,7 @@ export default function PaymentForm({ invPayment, setInvPayments, invoiceAmount 
       ))}
 
       {/* Add Product Button */}
-      <div className="flex justify-between">
+      <div className="flex flex-wrap gap-4 justify-between items-center mt-4">
         <Button type="button" color={'blue'} onClick={(e) => addPayment(e, selectedPayment?.length)}>+ Add Payment</Button>
         {/* Total */}
         <div className="mt-4 font-bold text-lg">

@@ -47,6 +47,7 @@ export interface WeeklyFoldingRecord {
     TotalFoldedReturnCount?: number;
     TotalFoldedGivenCount?: number;
     TotalShortageGivenCount?: number,
+    TotalShortageAmount?: number,
     TotalExcessGivenCount?: number,
     TotalFoldedCount?: number;
     NetPieces: number;
@@ -227,8 +228,9 @@ export default function WeeklyFoldingTable({
     const totalReturnCount = records.reduce((sum, r) => sum + r.TotalReturnCount, 0);
     const totalFoldedGivenCount = records.reduce((sum, r) => sum + (r.TotalFoldedGivenCount || 0), 0);
     const totalShortageGivenCount = records.reduce((sum, r) => sum + (r.TotalShortageGivenCount || 0), 0);
+    const totalShortageAmount = records.reduce((sum, r) => sum + (r.TotalShortageAmount ?? ((r.TotalShortageGivenCount || 0) * r.WageRate)), 0);
     const totalExcessGivenCount = records.reduce((sum, r) => sum + (r.TotalExcessGivenCount || 0), 0);
-    const netPiecesRemaining = totalGivenCount - totalReturnCount - totalShortageGivenCount;
+    const netPiecesRemaining = totalGivenCount - totalReturnCount;
     const totalCalculatedWagesSum = records.reduce((sum, r) => sum + r.TotalCalculatedWages, 0);
     const totalPaymentsSum = records.reduce((sum, r) => sum + r.TotalPaidAmount, 0);
     const totalBalanceDue = records.reduce((sum, r) => sum + r.BalanceDue, 0);
@@ -300,6 +302,7 @@ export default function WeeklyFoldingTable({
                         totalReturnCount={totalReturnCount}
                         totalFoldedGivenCount={totalFoldedGivenCount}
                         totalShortageGivenCount={totalShortageGivenCount}
+                        totalShortageAmount={totalShortageAmount}
                         totalExcessGivenCount={totalExcessGivenCount}
                         netPiecesRemaining={netPiecesRemaining}
                         totalCalculatedWagesSum={totalCalculatedWagesSum}
@@ -318,6 +321,7 @@ export default function WeeklyFoldingTable({
                         totalReturnCount={totalReturnCount}
                         totalFoldedGivenCount={totalFoldedGivenCount}
                         totalShortageGivenCount={totalShortageGivenCount}
+                        totalShortageAmount={totalShortageAmount}
                         totalExcessGivenCount={totalExcessGivenCount}
                         netPiecesRemaining={netPiecesRemaining}
                     />
@@ -519,8 +523,8 @@ export default function WeeklyFoldingTable({
                                                     <span className="text-slate-300">-</span>
                                                 )}
                                                 {rec.TotalShortageGivenCount && rec.TotalShortageGivenCount > 0 ? (
-                                                    <span className="text-[9px] text-purple-700 font-bold mt-0.5">
-                                                        ({rec.TotalShortageGivenCount.toLocaleString()} Short)
+                                                    <span className="text-[9px] text-rose-700 font-bold mt-0.5 block">
+                                                        ({rec.TotalShortageGivenCount.toLocaleString()} Short • ₹ {(rec.TotalShortageAmount ?? (rec.TotalShortageGivenCount * rec.WageRate)).toLocaleString('en-IN', { minimumFractionDigits: 2 })})
                                                     </span>
                                                 ) : null}
                                             </td>

@@ -61,25 +61,20 @@ export default function ProductForm({ customerId, products, invProducts, setInvP
   }
 
   useEffect(() => {
-    let formProducts: ProductRow[] = []
-    // let pId = 0
-    invProducts.forEach((row: any, rowIndex: number) => {
-      formProducts.push(
-        {
-          pId: rowIndex,
-          product: Number(row.ItemId),
-          productName: row.ProductName,
-          quantity: row.Quantity,
-          quantityType: row.QuantityType,
-          price: row.Price,
-          type: row?.Type || 'Folded'
-        }
-      )
-      // pId = rowIndex + 1
-    });
-    // formProducts.push({ pId: pId, product: 0, productName: '', quantity: 0, quantityType: "", price: 0, type: 'Folded' })
-    setSelectedProducts(formProducts)
-  }, [invProducts?.length])
+    if (!invProducts?.length) return;
+    const hasDbRows = invProducts.some((row: any) => row?.ItemId !== undefined);
+    if (!hasDbRows) return;
+    const formProducts: ProductRow[] = invProducts.map((row: any, rowIndex: number) => ({
+      pId: rowIndex,
+      product: Number(row.ItemId),
+      productName: row.ProductName,
+      quantity: row.Quantity,
+      quantityType: row.QuantityType,
+      price: row.Price,
+      type: row?.Type || 'Folded',
+    }));
+    setSelectedProducts(formProducts);
+  }, [invProducts]);
 
   const handleChange = (
     pId: number,
@@ -102,13 +97,11 @@ export default function ProductForm({ customerId, products, invProducts, setInvP
   };
 
   const removeProduct = (rowIndex: number) => {
-    let prodcts = selectedProducts.filter((row) => row.pId !== rowIndex);
-    let withUpdatedId: any = []
-    prodcts.forEach((row, index) => {
-      row.pId = index
-      withUpdatedId.push(row)
-    })
-    setSelectedProducts(withUpdatedId);
+    setSelectedProducts((prev) =>
+      prev
+        .filter((_, index) => index !== rowIndex)
+        .map((row, index) => ({ ...row, pId: index }))
+    );
   };
 
   const totalQuantity = selectedProducts?.length && selectedProducts.reduce(
@@ -129,6 +122,40 @@ export default function ProductForm({ customerId, products, invProducts, setInvP
       <h2 className="text-xl font-bold mb-4">Add Products</h2>
 
       <div className="space-y-4">
+        <div
+          className="flex hidden md:block flex-col md:flex-row gap-3 md:items-center border border-slate-200 md:border-none p-4 md:p-0 rounded-xl md:rounded-none mb-4 md:mb-2 bg-white md:bg-transparent shadow-xs md:shadow-none"
+        >
+          {/* Desktop Index */}
+
+          {/* Input fields wrapper */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:flex md:flex-wrap gap-3 items-end md:items-center w-full min-w-0 flex-1">
+            <div className="w-8 font-semibold">&nbsp;</div>
+            {/* Product Select */}
+            <div className="w-full md:w-44 lg:w-52 flex flex-col">
+              <span className="text-sm font-bold mb-1">Product</span>
+            </div>
+
+            {/* Type Select */}
+            <div className="w-full md:w-[130px] lg:w-[150px] flex flex-col">
+              <span className="text-sm font-bold mb-1">Type</span>
+            </div>
+
+            {/* Qty Type */}
+            <div className="w-full md:w-20 lg:w-24 flex flex-col">
+              <span className="text-sm font-bold mb-1">Qty Type</span>
+            </div>
+
+            {/* Quantity */}
+            <div className="w-full md:w-20 lg:w-24 flex flex-col">
+              <span className="text-sm font-bold mb-1">Qty</span>
+            </div>
+
+            {/* Price */}
+            <div className="w-full md:w-24 lg:w-28 flex flex-col">
+              <span className="text-sm font-bold mb-1">Price</span>
+            </div>
+          </div>
+        </div>
         {selectedProducts?.length ?
           selectedProducts.map((row, rowIndex: number) => (
             <div

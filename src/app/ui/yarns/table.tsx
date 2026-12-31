@@ -79,6 +79,11 @@ export default async function YarnTable({
                   </td>
                   <td className="whitespace-nowrap px-3 py-3.5 text-slate-900 font-semibold">
                     {formatCurrency(yrn.InvoiceAmount || 0)}
+                    {Number(yrn?.Cgst || 0) + Number(yrn?.Sgst || 0) + Number(yrn?.Igst || 0) > 0 ?
+                      <p className='w-full mt-1 text-blue-600'>
+                        {formatCurrency(Number(yrn?.Cgst || 0) + Number(yrn?.Sgst || 0) + Number(yrn?.Igst || 0))}
+                      </p>
+                      : null}
                   </td>
                   <td className="px-4 py-3.5 text-slate-800 text-xs">
                     {yrn?.yarn_payment_details?.length ?

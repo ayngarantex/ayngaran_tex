@@ -1,20 +1,4 @@
 import db from '../config/db';
-let babbinWasteColEnsured = false;
-
-async function ensureBabbinWasteSchema() {
-    if (babbinWasteColEnsured) return;
-    try {
-        const [cols]: any = await db.query(
-            `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'babbin_entries' AND COLUMN_NAME = 'WasteLoomEntryId'`
-        );
-        if (!cols || cols.length === 0) {
-            await db.query(`ALTER TABLE babbin_entries ADD COLUMN WasteLoomEntryId INT NULL`);
-        }
-    } catch (err) {
-        console.error('ensureBabbinWasteSchema Error:', err);
-    }
-    babbinWasteColEnsured = true;
-}
 
 export interface BabbinEntryFilter {
     query?: string;
@@ -57,8 +41,6 @@ function buildFilterWhere(filter: BabbinEntryFilter) {
     if (filter.actionType && filter.actionType !== '') {
         conditions.push('b.ActionType = ?');
         params.push(filter.actionType);
-    } else {
-        conditions.push("b.ActionType <> 'opening'");
     }
     if (filter.color && filter.color.trim() !== '') {
         conditions.push('LOWER(TRIM(COALESCE(b.Color, \'\'))) = ?');
@@ -118,7 +100,6 @@ export async function getBabbinEntryById(id: number | string) {
 
 async function getWeavingLoomInfo(loomId: number | null): Promise<{ isLoom: boolean; babbinWastePct: number } | null> {
     if (!loomId) return null;
-    await ensureBabbinWasteSchema();
     const [rows]: any = await db.query(
         'SELECT LoomType, COALESCE(BabbinWastePercentage, 2) AS BabbinWastePercentage FROM loom_details WHERE LoomId = ?',
         [loomId]
@@ -149,7 +130,6 @@ function buildLoomEntryDetails(
 }
 
 export async function createBabbinEntry(data: any) {
-    await ensureBabbinWasteSchema();
     const loomId = data.LoomId && Number(data.LoomId) > 0 ? Number(data.LoomId) : null;
     const itemType = data.ItemType === 'yarn' ? 'yarn' : 'babbin';
     const babbinState = itemType === 'babbin' ? (data.BabbinState === 'full' ? 'full' : 'empty') : null;
@@ -206,7 +186,6 @@ export async function createBabbinEntriesBatch(entries: any[]) {
 }
 
 export async function updateBabbinEntry(id: number | string, data: any) {
-    await ensureBabbinWasteSchema();
     const existing = await getBabbinEntryById(id);
     const loomId = data.LoomId && Number(data.LoomId) > 0 ? Number(data.LoomId) : null;
     const itemType = data.ItemType === 'yarn' ? 'yarn' : 'babbin';
@@ -281,7 +260,6 @@ export async function updateBabbinEntry(id: number | string, data: any) {
 }
 
 export async function deleteBabbinEntry(id: number | string) {
-    await ensureBabbinWasteSchema();
     const existing = await getBabbinEntryById(id);
     if (existing?.LoomEntryId) {
         await db.query('DELETE FROM loom_entries WHERE LoomEntryId = ?', [existing.LoomEntryId]);
@@ -303,6 +281,7 @@ export async function getBabbinStockAndLoomBalances() {
         [emptyRows],
         [colorStockRows],
         [inHandStockItemRows],
+        [givenStockItemRows],
         [loomRows],
         [loomColorRows],
         [babbinColorRows],
@@ -354,7 +333,24 @@ export async function getBabbinStockAndLoomBalances() {
               AND b.ActionType IN ('opening', 'return')
               AND b.Color IS NOT NULL
               AND TRIM(b.Color) <> ''
-            ORDER BY b.EntryDate DESC, b.Id DESC
+            ORDER BY b.EntryDate ASC, b.Id ASC
+        `),
+        db.query(`
+            SELECT
+                Id,
+                EntryDate,
+                LOWER(TRIM(Color)) AS ColorKey,
+                ItemType,
+                COALESCE(BabbinCount, 0) AS BabbinCount,
+                COALESCE(Weight, 0) AS YarnWeight
+            FROM babbin_entries
+            WHERE Color IS NOT NULL
+              AND TRIM(Color) <> ''
+              AND (
+                  (ItemType = 'babbin' AND BabbinState = 'full' AND ActionType = 'given')
+                  OR (ItemType = 'yarn' AND ActionType = 'given' AND FromStock = 1)
+              )
+            ORDER BY EntryDate ASC, Id ASC
         `),
         db.query(`
             SELECT
@@ -469,40 +465,69 @@ export async function getBabbinStockAndLoomBalances() {
         }))
         .filter((c: any) => c.BabbinCount > 0 || c.YarnWeight > 0);
 
-    const remainingByColor = new Map<string, { count: number; weight: number }>();
-    for (const c of normalizedColorStocks) {
-        remainingByColor.set(String(c.Color).trim().toLowerCase(), {
-            count: Math.max(0, c.BabbinCount),
-            weight: Math.max(0, c.YarnWeight),
-        });
+    const stockPool = inHandStockItemRows.map((r: any) => ({
+        Id: r.Id,
+        EntryDate: r.EntryDate,
+        Color: r.Color,
+        colorKey: String(r.Color || '').trim().toLowerCase(),
+        availCount: Number(r.BabbinCount || 0),
+        availWeight: Number(Number(r.YarnWeight || 0).toFixed(2)),
+        Notes: r.Notes || '',
+        LoomName: r.LoomName || '',
+    }));
+
+    for (const g of givenStockItemRows || []) {
+        const gKey = String(g.ColorKey || '').trim().toLowerCase();
+        let needCount = g.ItemType === 'babbin' ? Number(g.BabbinCount || 0) : 0;
+        let needWeight = Number(Number(g.YarnWeight || 0).toFixed(2));
+
+        // 1. Prefer exact match (same color, babbin count, and weight) so consumed entries drop out cleanly
+        if (g.ItemType === 'babbin' && (needCount > 0 || needWeight > 0)) {
+            const exact = stockPool.find(
+                (item: any) =>
+                    item.colorKey === gKey &&
+                    item.availCount === needCount &&
+                    Math.abs(item.availWeight - needWeight) < 0.005
+            );
+            if (exact) {
+                exact.availCount = 0;
+                exact.availWeight = 0;
+                needCount = 0;
+                needWeight = 0;
+            }
+        }
+
+        // 2. Fallback FIFO deduction for partial/combined gives
+        if (needCount > 0 || needWeight > 0) {
+            for (const item of stockPool) {
+                if (item.colorKey !== gKey) continue;
+                if (needCount > 0 && item.availCount > 0) {
+                    const takeCount = Math.min(item.availCount, needCount);
+                    item.availCount -= takeCount;
+                    needCount -= takeCount;
+                }
+                if (needWeight > 0 && item.availWeight > 0) {
+                    const takeWeight = Number(Math.min(item.availWeight, needWeight).toFixed(2));
+                    item.availWeight = Number(Math.max(0, item.availWeight - takeWeight).toFixed(2));
+                    needWeight = Number(Math.max(0, needWeight - takeWeight).toFixed(2));
+                }
+                if (needCount <= 0 && needWeight <= 0) break;
+            }
+        }
     }
 
-    const availableInHandItems: any[] = [];
-    for (const r of inHandStockItemRows) {
-        const key = String(r.Color || '').trim().toLowerCase();
-        const rem = remainingByColor.get(key);
-        if (!rem || (rem.count <= 0 && rem.weight <= 0)) continue;
-
-        const rowCount = Number(r.BabbinCount || 0);
-        const rowWeight = Number(Number(r.YarnWeight || 0).toFixed(2));
-        const availCount = rem.count > 0 ? Math.min(rowCount, rem.count) : 0;
-        const availWeight = rem.weight > 0 ? Number(Math.min(rowWeight, rem.weight).toFixed(2)) : 0;
-
-        if (availCount <= 0 && availWeight <= 0) continue;
-
-        rem.count = Math.max(0, rem.count - availCount);
-        rem.weight = Number(Math.max(0, rem.weight - availWeight).toFixed(2));
-
-        availableInHandItems.push({
-            Id: r.Id,
-            EntryDate: r.EntryDate,
-            Color: r.Color,
-            BabbinCount: availCount,
-            YarnWeight: availWeight,
-            Notes: r.Notes || '',
-            LoomName: r.LoomName || '',
-        });
-    }
+    const availableInHandItems: any[] = stockPool
+        .filter((item: any) => item.availCount > 0 || item.availWeight > 0)
+        .reverse()
+        .map((item: any) => ({
+            Id: item.Id,
+            EntryDate: item.EntryDate,
+            Color: item.Color,
+            BabbinCount: item.availCount,
+            YarnWeight: item.availWeight,
+            Notes: item.Notes,
+            LoomName: item.LoomName,
+        }));
 
     return {
         emptyBabbinsInHand,

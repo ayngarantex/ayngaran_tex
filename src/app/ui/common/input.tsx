@@ -23,6 +23,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     },
     ref
   ) => {
+    const inputProps = 'value' in rest ? { ...rest, value: rest.value ?? '' } : rest;
+
     return (
       <div className={clsx('w-full', wrapperClassName)}>
         {label && (
@@ -52,7 +54,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                 : 'focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500',
               className
             )}
-            {...rest}
+            {...inputProps}
           />
         </div>
         {error && <p className="mt-1 text-xs text-red-600 font-medium">{error}</p>}

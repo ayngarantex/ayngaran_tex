@@ -17,7 +17,7 @@ export default function EditForm({
   const [isCompleted, setIsCompleted] = useState(false);
   const [warpDetails, setWarpDetails] = useState<any[]>([]);
   const [weftEntries, setWeftEntries] = useState<any[]>([]);
-  const [babbinRatePer100m, setBabbinRatePer100m] = useState<string>("0.015");
+  const [babbinRatePerMeter, setBabbinRatePerMeter] = useState<string>("0.013");
   const [babbinWeight, setBabbinWeight] = useState<string>("0");
 
   useEffect(() => {
@@ -25,12 +25,17 @@ export default function EditForm({
     setIsCompleted(!!summaryDetails.IsCompleted);
     setWarpDetails(summaryDetails.warp_detail || []);
     setWeftEntries(summaryDetails.weft_entries || []);
-    const rate = summaryDetails.BabbinRatePer100m !== undefined ? Number(summaryDetails.BabbinRatePer100m) : 0.015;
-    const wt =
-      summaryDetails.BabbinWeight !== undefined
-        ? Number(summaryDetails.BabbinWeight)
-        : Number(((Number(summaryDetails.TotalMeters) || 0) * rate).toFixed(2));
-    setBabbinRatePer100m(String(rate));
+    const rate = summaryDetails.BabbinRatePerMeter !== undefined ? Number(summaryDetails.BabbinRatePerMeter) : Number(babbinRatePerMeter);
+    const dhotiMeterFallback = (summaryDetails?.DhotiMeter && Number(summaryDetails.DhotiMeter) > 0)
+      ? Number(summaryDetails.DhotiMeter)
+      : ((summaryDetails?.LoomId === 11 || summaryDetails?.LoomId === 33) ? 1.89 : 1.93);
+    const initRcvMeters = (summaryDetails.warp_summary_details || []).reduce((sum: number, p: any) => {
+      const w = (summaryDetails.warp_detail || []).find((wd: any) => String(wd.WarpId) === String(p.WarpId));
+      const rowMeter = (w?.DhotiMeter && Number(w.DhotiMeter) > 0) ? Number(w.DhotiMeter) : dhotiMeterFallback;
+      return sum + ((Number(p.Count) || 0) * rowMeter);
+    }, 0);
+    const wt = Number((totalMeters * rate).toFixed(2));
+    setBabbinRatePerMeter(String(rate));
     setBabbinWeight(String(wt));
   }, [summaryDetails]);
 
@@ -62,7 +67,7 @@ export default function EditForm({
         SizingId: Number(summaryDetails.SizingId),
         LoomId: Number(summaryDetails.LoomId),
         IsCompleted: isCompleted ? 1 : 0,
-        BabbinRatePer100m: Number(babbinRatePer100m) || 0,
+        BabbinRatePerMeter: Number(babbinRatePerMeter) || 0,
         BabbinWeight: Number(babbinWeight) || 0,
         weft_entries: weftEntries
           .filter((e: any) => e.Date && Number(e.Weight) > 0)
@@ -141,6 +146,12 @@ export default function EditForm({
     (sum, row) => sum + parseFloat(row.Weight || "0"),
     0
   );
+
+  const totalRcvMeters = (summaryProducts || []).reduce((sum: number, p: any) => {
+    const w = (warpDetails || []).find((wd: any) => String(wd.WarpId) === String(p.WarpId));
+    const rowMeter = (w?.DhotiMeter && Number(w.DhotiMeter) > 0) ? Number(w.DhotiMeter) : meterPerDhoti;
+    return sum + ((Number(p.Count) || 0) * rowMeter);
+  }, 0);
 
   const totalShortage = warpDetails?.length
     ? warpDetails.reduce((sum: number, row: any) => {
@@ -506,9 +517,18 @@ export default function EditForm({
             .filter((e) => e.Type === 'Return Cone')
             .reduce((s, e) => s + (Number(e.Weight) || 0), 0);
           const babbinWtNum = Number(babbinWeight) || 0;
+          const babbinRan = (Number(totalRcvMeters) * Number(babbinRatePerMeter)).toFixed(2)
           const warpWtNum = Number(totalWeight) || 0;
+          const loomWastePct = Number(summaryDetails?.WastePercentage) || 2;
+          const warpWasteWt = Number(
+            (warpDetails || []).reduce((sum: number, w: any) => {
+              const wt = Number(w.Weight) || 0;
+              const pct = Number(w.WastePercentage) > 0 ? Number(w.WastePercentage) : loomWastePct;
+              return sum + (wt * pct) / 100;
+            }, 0).toFixed(3)
+          );
           const totalGivenWt = warpWtNum + weftSum + kuriSum + babbinWtNum;
-          const totalReceivedWt = (Number(totalRcvWeight) || 0) + returnConeSum;
+          const totalReceivedWt = (Number(totalRcvWeight) || 0) + returnConeSum + warpWasteWt;
           const diffWt = totalGivenWt - totalReceivedWt;
 
           return (
@@ -531,24 +551,24 @@ export default function EditForm({
                       type="number"
                       step="0.001"
                       min="0"
-                      value={babbinRatePer100m}
+                      value={babbinRatePerMeter}
                       onChange={(e) => {
                         const r = e.target.value;
-                        setBabbinRatePer100m(r);
-                        const est = ((Number(totalMeters) || 0) * (Number(r) || 0)).toFixed(2);
+                        setBabbinRatePerMeter(r);
+                        const est = ((Number(totalRcvMeters) || 0) * (Number(r) || 0)).toFixed(2);
                         setBabbinWeight(est);
                       }}
                       className="w-20 rounded border border-indigo-300 bg-white px-2 py-1 text-xs font-bold text-indigo-900"
                     />
                   </div>
                   <div className="flex items-center gap-1.5 text-xs">
-                    <span className="font-bold text-indigo-900">Babbin Wt (kg):</span>
+                    <span className="font-bold text-indigo-900">Total Meter Est Babbin Wt (kg):</span>
                     <input
                       type="number"
                       step="0.01"
                       min="0"
                       value={babbinWeight}
-                      onChange={(e) => setBabbinWeight(e.target.value)}
+                      onChange={() => { }}
                       className="w-20 rounded border border-indigo-300 bg-white px-2 py-1 text-xs font-black text-indigo-950"
                     />
                   </div>
@@ -562,9 +582,9 @@ export default function EditForm({
                 ) : (
                   <div className="space-y-2">
                     {weftEntries.map((entry, idx) => (
-                      <div key={`weft_${idx}`} className="flex flex-wrap items-center gap-2 w-full grid gap-4 grid-cols-6">
+                      <div key={`weft_${entry.LoomEntryId || idx}`} className="flex flex-wrap items-center gap-3 w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50/60">
                         <Input
-                          wrapperClassName="w-auto"
+                          wrapperClassName="w-full sm:w-36"
                           type="date"
                           value={entry.Date ? formatDateToLocalNew(entry.Date) : ''}
                           onChange={(e) =>
@@ -572,7 +592,7 @@ export default function EditForm({
                               prev.map((r, i) => (i === idx ? { ...r, Date: e.target.value } : r))
                             )
                           }
-                          className="border p-2 rounded text-xs"
+                          className="text-xs"
                         />
                         <select
                           value={entry.Type || 'Weft'}
@@ -581,15 +601,14 @@ export default function EditForm({
                               prev.map((r, i) => (i === idx ? { ...r, Type: e.target.value } : r))
                             )
                           }
-                          className="border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-semibold bg-white"
+                          className="h-10 border border-slate-300 rounded-md px-2.5 text-xs font-semibold bg-white"
                         >
                           <option value="Weft">Weft</option>
                           <option value="Kuri Cone">Kuri Cone</option>
                           <option value="Return Cone">Return Cone</option>
-                          <option value="Waste %">Waste %</option>
                         </select>
                         <Input
-                          wrapperClassName="w-28"
+                          wrapperClassName="w-full sm:w-28"
                           type="number"
                           step="0.001"
                           placeholder="Weight (kg)"
@@ -599,7 +618,7 @@ export default function EditForm({
                               prev.map((r, i) => (i === idx ? { ...r, Weight: e.target.value } : r))
                             )
                           }
-                          className="border p-2 rounded text-xs"
+                          className="text-xs"
                         />
                         <Input
                           wrapperClassName="flex-1 min-w-[160px]"
@@ -611,12 +630,12 @@ export default function EditForm({
                               prev.map((r, i) => (i === idx ? { ...r, Notes: e.target.value } : r))
                             )
                           }
-                          className="border p-2 rounded text-xs"
+                          className="text-xs"
                         />
                         <button
                           type="button"
                           onClick={() => setWeftEntries((prev) => prev.filter((_, i) => i !== idx))}
-                          className="text-red-500 hover:text-red-700 text-xs underline px-2 cursor-pointer"
+                          className="shrink-0 text-red-600 hover:text-red-800 text-xs font-semibold underline px-2 cursor-pointer"
                         >
                           Remove
                         </button>
@@ -639,7 +658,7 @@ export default function EditForm({
               </div>
 
               {/* Weight Reconciliation Totals */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-3 border-t border-slate-200 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 pt-3 border-t border-slate-200 text-sm">
                 <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5">
                   <div className="text-slate-500 font-semibold">Warp Wt</div>
                   <div className="text-sm font-extrabold text-slate-800">{warpWtNum.toFixed(2)} kg</div>
@@ -654,15 +673,24 @@ export default function EditForm({
                 </div>
                 <div className="rounded-lg bg-indigo-50 border border-indigo-200 p-2.5">
                   <div className="text-indigo-700 font-semibold">Babbin (Est.)</div>
-                  <div className="text-sm font-extrabold text-indigo-900">{babbinWtNum.toFixed(2)} kg</div>
+                  <div className="text-sm font-extrabold text-indigo-900">{babbinRan} kg</div>
                 </div>
                 <div className="rounded-lg bg-blue-50 border border-blue-200 p-2.5">
                   <div className="text-blue-700 font-semibold">Total Given</div>
                   <div className="text-sm font-black text-blue-900">{totalGivenWt.toFixed(2)} kg</div>
                 </div>
+                <div className="rounded-lg bg-amber-50 border border-amber-200 p-2.5">
+                  <div className='flex'>
+                    <div className="text-amber-800 font-semibold">Warp&nbsp;Waste&nbsp;%</div>
+                    <div className="font-bold ml-1 text-amber-700">{totalWeight.toFixed(2)}&nbsp;kg</div>
+                  </div>
+                  <div className="text-sm font-extrabold text-amber-900">{warpWasteWt.toFixed(3)} kg</div>
+
+                </div>
                 <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5">
                   <div className="text-emerald-700 font-semibold">Total Received</div>
                   <div className="text-sm font-black text-emerald-900">{totalReceivedWt.toFixed(2)} kg</div>
+                  <div className="text-sm font-bold text-emerald-700">({totalRcvMeters.toFixed(2)}) m</div>
                   {returnConeSum > 0 && (
                     <div className="text-[10px] text-emerald-700">(Ret Cone: {returnConeSum.toFixed(2)})</div>
                   )}

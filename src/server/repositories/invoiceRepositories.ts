@@ -320,7 +320,26 @@ export const getInvoicesTotal = async (
                END
            ) AS TotalBalanceAmount,
            SUM(COALESCE(I.Tds, 0)) AS TotalTdsAmount,
-           SUM(CASE WHEN I.IsCancel = 1 THEN I.InvoiceAmount ELSE 0 END) AS TotalCancelledAmount
+           SUM(CASE WHEN I.IsCancel = 1 THEN I.InvoiceAmount ELSE 0 END) AS TotalCancelledAmount,
+           SUM(
+               CASE
+                   WHEN LOWER(TRIM(COALESCE(I.InvoiceType, ''))) IN ('credit note', 'credit_note', 'creditnote')
+                    AND (I.IsCancel IS NULL OR I.IsCancel = 0)
+                   THEN I.InvoiceAmount
+                   ELSE 0
+               END
+           ) AS TotalCreditNoteAmount,
+           SUM(
+               CASE
+                   WHEN LOWER(TRIM(COALESCE(I.InvoiceType, ''))) IN ('credit note', 'credit_note', 'creditnote')
+                    AND (I.IsCancel IS NULL OR I.IsCancel = 0)
+                   THEN GREATEST(
+                       0,
+                       I.InvoiceAmount - COALESCE((SELECT SUM(CNA.Amount) FROM credit_note_allocations CNA WHERE CNA.CreditNoteId = I.InvoiceId), 0)
+                   )
+                   ELSE 0
+               END
+           ) AS TotalUnallocatedCreditNoteAmount
   `;
 
     if (productId) {
@@ -682,11 +701,13 @@ export const getCustomerInvoices = async (CustomerId: any, startDate: string | n
     const conn = await db.getConnection();
 
     try {
+        await ensureCreditNoteAllocationsTable(conn);
         let query = `
             SELECT 
                 I.*,
+                COALESCE((SELECT SUM(CNA.Amount) FROM credit_note_allocations CNA WHERE CNA.InvoiceId = I.InvoiceId), 0) AS CreditNoteAmount,
                 CASE WHEN I.IsCancel = 1 THEN 0 ELSE I.InvoiceAmount END AS InvoiceAmount,  
-                CASE WHEN I.IsCancel = 1 THEN 0 ELSE (I.InvoiceAmount - COALESCE(I.Tds, 0)) - I.ReceivedAmount END AS BalanceAmount
+                CASE WHEN I.IsCancel = 1 THEN 0 ELSE GREATEST(0, (I.InvoiceAmount - COALESCE(I.Tds, 0) - COALESCE((SELECT SUM(CNA.Amount) FROM credit_note_allocations CNA WHERE CNA.InvoiceId = I.InvoiceId), 0)) - I.ReceivedAmount) END AS BalanceAmount
             FROM invoice I 
             WHERE I.CustomerId = ?
         `;
@@ -757,7 +778,8 @@ export const getCustomerPayments = async (CustomerId: any, startDate: string | n
             SELECT 
                 PD.*, 
                 I.InvoiceNumber,
-                I.BillType
+                I.BillType,
+                I.InvoiceType
             FROM payment_details PD
             LEFT JOIN invoice I 
                 ON PD.InvoiceId = I.InvoiceId

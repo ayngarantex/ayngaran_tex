@@ -12,6 +12,7 @@ interface WeeklyMetricsProps {
     totalReturnCount: number;
     totalFoldedGivenCount: number;
     totalShortageGivenCount: number;
+    totalShortageAmount: number;
     totalExcessGivenCount: number;
     netPiecesRemaining: number;
     totalCalculatedWagesSum: number;
@@ -24,6 +25,7 @@ export default function WeeklyMetrics({
     totalReturnCount,
     totalFoldedGivenCount,
     totalShortageGivenCount,
+    totalShortageAmount,
     totalExcessGivenCount,
     netPiecesRemaining,
     totalCalculatedWagesSum,
@@ -47,8 +49,8 @@ export default function WeeklyMetrics({
                     </p>
                 )}
                 {totalShortageGivenCount > 0 && (
-                    <p className="text-[10px] font-bold text-purple-700 mt-1 inline-flex items-center gap-1 bg-purple-100/80 px-1.5 py-0.5 rounded border border-purple-200">
-                        {totalShortageGivenCount.toLocaleString()} Pcs Shortage
+                    <p className="text-[10px] font-bold text-rose-700 mt-1 inline-flex items-center gap-1 bg-rose-100/80 px-1.5 py-0.5 rounded border border-rose-200">
+                        {totalShortageGivenCount.toLocaleString()} Pcs Shortage (₹ {totalShortageAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })})
                     </p>
                 )}
                 {totalExcessGivenCount > 0 && (
