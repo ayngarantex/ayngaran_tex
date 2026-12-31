@@ -102,26 +102,27 @@ export default function SizingItems({ yarnGiven, setYarnGiven }: SizingItemProps
     <div className="p-4 border rounded-lg w-full mt-4">
       <h2 className="text-xl font-bold mb-4">Add Sizing Items</h2>
       <div
-        className="flex gap-3 items-center mb-4"
+        className="hidden lg:flex gap-3 items-center mb-3 text-sm font-semibold text-slate-600"
       >
-        <p className="w-16">S No</p>
+        <p className="w-10 shrink-0">S No</p>
 
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6'>
-          <div className="w-40 pl-3">Color</div>
-          <div className="w-40 pl-3">Yarn Sent</div>
-          <div className="w-40 pl-3">Yarn Used</div>
-          <div className="w-40 pl-3">Yarn Balance</div>
+        <div className='flex-1 grid grid-cols-5 gap-3'>
+          <div>Color</div>
+          <div>Yarn Sent</div>
+          <div>Yarn Used</div>
+          <div>Yarn Balance</div>
+          <div></div>
         </div>
       </div>
       {selectedItems.map((row, rowIndex: number) => (
         <div
           key={row.pId}
-          className="flex gap-3 items-center mb-4"
+          className="flex gap-3 items-center mb-3 p-3 lg:p-0 rounded-lg border lg:border-none border-slate-200 bg-slate-50/70 lg:bg-transparent"
         >
-          <p className="w-16">{rowIndex + 1}</p>
+          <p className="w-10 shrink-0 font-semibold text-slate-600 text-sm">{rowIndex + 1}</p>
 
-          <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6'>
-            <div className="w-40 pl-3">
+          <div className='flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-center'>
+            <div>
               <Input
                 id="color"
                 name="color"
@@ -134,7 +135,7 @@ export default function SizingItems({ yarnGiven, setYarnGiven }: SizingItemProps
               />
             </div>
 
-            <div className="w-40 pl-3">
+            <div>
               <Input
                 id="yarnSent"
                 name="yarnSent"
@@ -148,7 +149,7 @@ export default function SizingItems({ yarnGiven, setYarnGiven }: SizingItemProps
               />
             </div>
 
-            <div className="w-40 pl-3">
+            <div>
               <Input
                 id="yarnUsed"
                 name="yarnUsed"
@@ -162,7 +163,7 @@ export default function SizingItems({ yarnGiven, setYarnGiven }: SizingItemProps
               />
             </div>
 
-            <div className="w-40 pl-3">
+            <div>
               <Input
                 id="yarnBalance"
                 name="yarnBalance"
@@ -173,13 +174,15 @@ export default function SizingItems({ yarnGiven, setYarnGiven }: SizingItemProps
               />
             </div>
             {/* Remove Button */}
-            <button
-              type='button'
-              onClick={() => removeItems(rowIndex)}
-              className="text-red-500 text-sm underline pl-3"
-            >
-              Remove
-            </button>
+            <div>
+              <button
+                type='button'
+                onClick={() => removeItems(rowIndex)}
+                className="text-red-600 hover:text-red-800 text-sm font-medium underline cursor-pointer"
+              >
+                Remove
+              </button>
+            </div>
           </div>
         </div>
       ))}

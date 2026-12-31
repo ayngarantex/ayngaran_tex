@@ -1,4 +1,5 @@
 import db from '../config/db';
+import { ensurePaymentNoteColumn } from './paymentNoteHelper';
 
 export const getPurchases = async (
     search: string | null,
@@ -481,16 +482,19 @@ export const processSupplierLumpSumPaymentRepo = async (data: {
     billType?: string | null;
     selectedPurchaseIds?: number[];
     selectedBillIds?: number[];
+    note?: string;
 }) => {
     const conn = await db.getConnection();
     try {
         await conn.beginTransaction();
+        await ensurePaymentNoteColumn(conn, 'purchase_payment_details');
 
         const supId = Number(data.supplierId);
         let lumpSumRemaining = Number(data.amount);
         const pDate = data.paymentDate;
         const pType = data.paymentType || 'Bank';
         const pTo = data.paymentTo || 'Prakash';
+        const pNote = data.note?.trim() || null;
 
         if (isNaN(lumpSumRemaining) || lumpSumRemaining <= 0) {
             throw new Error("Invalid payment amount");
@@ -551,8 +555,8 @@ export const processSupplierLumpSumPaymentRepo = async (data: {
             const newPaidTotal = Number((paidAmount + payForThisPur).toFixed(2));
 
             await conn.query(
-                `INSERT INTO purchase_payment_details (PurchaseId, Date, Amount, Type, ReceivedBy) VALUES (?, ?, ?, ?, ?)`,
-                [pur.PurchaseId, pDate ? new Date(pDate) : null, Number(payForThisPur.toFixed(2)), pType, pTo]
+                `INSERT INTO purchase_payment_details (PurchaseId, Date, Amount, Type, ReceivedBy, Note) VALUES (?, ?, ?, ?, ?, ?)`,
+                [pur.PurchaseId, pDate ? new Date(pDate) : null, Number(payForThisPur.toFixed(2)), pType, pTo, pNote]
             );
 
             await conn.query(

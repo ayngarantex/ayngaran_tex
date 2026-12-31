@@ -1,6 +1,7 @@
 import { formatDate, formatDateNew } from "@/app/lib/utils";
 import { EditSUmmary } from "./buttons";
 import Link from "next/link";
+import SortableHeader from "@/app/ui/products/sortable-header";
 
 
 function getLoomDhotiMeter(row: any): number {
@@ -21,31 +22,31 @@ export default function WarpSummaryTable({
             <thead className="rounded-lg text-left text-sm font-normal">
               <tr className="font-bold">
                 <th scope="col" className="px-4 py-5 font-bold sm:pl-6">
-                  Loom Name
+                  <SortableHeader field="loomName" label="Loom" defaultOrder="asc" />
                 </th>
                 <th scope="col" className="px-4 py-5 font-bold sm:pl-6">
                   Date
                 </th>
                 <th scope="col" className="px-4 py-5 font-bold sm:pl-6">
-                  Supplier Name
+                  <SortableHeader field="supplierName" label="Sizing" defaultOrder="asc" />
                 </th>
                 <th scope="col" className="px-4 py-5 font-bold sm:pl-6">
-                  Color
+                  <SortableHeader field="color" label="Color" defaultOrder="asc" />
                 </th>
                 <th scope="col" className="px-4 py-5 font-bold sm:pl-6">
-                  Total Warps
+                  Warps
                 </th>
                 <th scope="col" className="px-4 py-5 font-bold sm:pl-6">
-                  Total Weight
+                  Weight
                 </th>
                 <th scope="col" className="px-4 py-5 font-bold sm:pl-6">
-                  Total Meter
+                  Meters
                 </th>
                 <th scope="col" className="px-4 py-5 font-bold sm:pl-6">
-                  Total Dhoties
+                  Dhoties
                 </th>
-                <th scope="col" className="px-4 py-5 font-bold sm:pl-6">
-                  Shortage / Damage
+                <th scope="col" className="px-4 py-5 font-bold sm:pl-6 text-right">
+                  <SortableHeader field="shortageDamage" label="Shortage / Damage" defaultOrder="desc" className="justify-end w-full" />
                 </th>
               </tr>
             </thead>
@@ -63,10 +64,10 @@ export default function WarpSummaryTable({
                     className={`w-full border-b py-3 text-sm last-of-type:border-none [&:first-child>td:first-child]:rounded-tl-lg [&:first-child>td:last-child]:rounded-tr-lg [&:last-child>td:first-child]:rounded-bl-lg [&:last-child>td:last-child]:rounded-br-lg ${row.TotalShortage > 0 ? 'bg-orange-300' : (row.IsCompleted > 0 ? 'bg-green-300' : '')}`}
                   >
                     <td className="whitespace-nowrap py-4 pl-6 pr-3 font-semibold text-gray-800">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span>{row.LoomName || "Unassigned"}</span>
                         {row.IsCompleted === 1 && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                          <span className="w-full inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
                             Completed
                           </span>
                         )}

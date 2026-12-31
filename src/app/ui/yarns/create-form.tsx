@@ -23,7 +23,7 @@ export default function Form({
   onCancel?: () => void;
 }) {
   const router = useRouter();
-  const [selectedSuplier, setSelectedSupplier] = useState<SupplierField | null>(null);
+  const [selectedSupplier, setSelectedSupplier] = useState<SupplierField | null>(null);
   const [invioceNumber, setInvoiceNumber] = useState("");
   const [invoiceDate, setInvoiceDate] = useState(
     currentDate()
@@ -58,7 +58,7 @@ export default function Form({
     setSubmitLoading(true);
     let payments = yrnPayments;
     const invoiceData = {
-      SupplierId: selectedSuplier?.SupplierId,
+      SupplierId: selectedSupplier?.SupplierId,
       InvoiceNumber: invioceNumber,
       InvoiceDate: invoiceDate,
       BeforeTax: beforeTax,
@@ -110,20 +110,30 @@ export default function Form({
 
   useEffect(() => {
     if (billType === 'gst') {
-      let stateTax = taxPercentage / 2
-      setCgstPercentage(stateTax)
-      setSgstPercentage(stateTax)
-      setIgstPercentage(taxPercentage)
+      if (selectedSupplier?.State === 'TamilNadu') {
+        let stateTax = taxPercentage / 2
+        setCgstPercentage(stateTax)
+        setSgstPercentage(stateTax)
+      } else {
+        setIgstPercentage(taxPercentage)
+      }
     }
   }, [taxPercentage, billType])
 
   useEffect(() => {
     if (billType === 'gst') {
       let taxAmount = (beforeTax / 100) * taxPercentage
-      let stateTax = taxPercentage / 2
-      setCgstAmount((beforeTax / 100) * stateTax)
-      setSgstAmount((beforeTax / 100) * stateTax)
-      setIgstAmount(taxAmount)
+      if (selectedSupplier?.State === 'TamilNadu') {
+        let stateTax = taxPercentage / 2
+        setCgstAmount((beforeTax / 100) * stateTax)
+        setSgstAmount((beforeTax / 100) * stateTax)
+      } else {
+        setIgstAmount(taxAmount)
+      }
+    } else {
+      setCgstAmount(0)
+      setSgstAmount(0)
+      setIgstAmount(0)
     }
   }, [billType, taxPercentage, beforeTax])
 
@@ -162,7 +172,7 @@ export default function Form({
                 id: supplier.SupplierId,
                 label: supplier.Name || '',
               }))}
-              value={selectedSuplier?.Name || ''}
+              value={selectedSupplier?.Name || ''}
               onSelect={(item) => {
                 const supplier = item
                   ? suppliers.find(c => Number(c.SupplierId) === Number(item.id)) || null
@@ -180,7 +190,7 @@ export default function Form({
                 id="gstNumber"
                 name="gstNumber"
                 type="text"
-                value={selectedSuplier?.GstNumber || ''}
+                value={selectedSupplier?.GstNumber || ''}
                 readOnly
                 placeholder="GST Number will appear here"
               />
@@ -321,7 +331,7 @@ export default function Form({
                         </div>
                       </div>
                     </div>
-                    {selectedSuplier?.State === 'TamilNadu' ?
+                    {selectedSupplier?.State === 'TamilNadu' ?
                       <>
                         <div className="mb-4 w-full">
                           <label htmlFor="cgst" className="mb-2 block text-sm font-medium">

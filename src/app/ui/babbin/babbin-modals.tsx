@@ -97,8 +97,6 @@ export function InHandStockModal({ isOpen, onClose, colorStocks = [] }: ModalPro
     }
   };
 
-  console.log("rows", rows)
-
   return (
     <Modal
       isOpen={isOpen}
@@ -272,8 +270,8 @@ export function QuickBabbinModal({
   const filteredLoomItems: DropdownItem[] = looms
     .filter(
       (l) =>
-        String(l.LoomType || '').toLowerCase() === 'loom' &&
-        Number(l.Count || 0) > 0
+      (String(l.LoomType || '').toLowerCase() === 'loom' &&
+        Number(l.Count || 0) > 0 || String(l.LoomType || '').toLowerCase() === 'babbin')
     )
     .map((l) => ({
       id: l.LoomId,

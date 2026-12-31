@@ -115,28 +115,28 @@ export default function PaymentForm({ yrnPayment, invoiceAmount, setYrnPayments 
       {selectedPayment.map((row, rowIndex: number) => (
         <div
           key={row.pId ?? rowIndex}
-          className="flex gap-3 items-center mb-2"
+          className="flex flex-wrap gap-3 items-center mb-3 p-3 rounded-lg border border-slate-200 bg-slate-50/70"
         >
-          <p className="w-16">{rowIndex + 1}</p>
+          <p className="w-6 shrink-0 font-semibold text-slate-600 text-sm">{rowIndex + 1}</p>
 
           <Input
+            wrapperClassName="w-full sm:w-40"
             type="date"
             value={row.date && row.date !== "date" ? row.date : ""}
             onChange={(e) =>
               handleChange(rowIndex, "date", e.target.value)
             }
-            className="border p-2 rounded"
             placeholder="Date"
           />
 
           {/* Price */}
           <Input
+            wrapperClassName="flex-1 min-w-[120px]"
             type="text"
             value={row.amount || ""}
             onChange={(e) =>
               handleChange(rowIndex, "amount", e.target.value)
             }
-            className="border p-2 rounded"
             placeholder="Amount"
           />
 
@@ -144,7 +144,7 @@ export default function PaymentForm({ yrnPayment, invoiceAmount, setYrnPayments 
           <select
             value={row.type}
             onChange={(e) => handleChange(rowIndex, "type", e.target.value)}
-            className="border p-2 rounded col-span-1"
+            className="h-10 flex-1 min-w-[130px] rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           >
             <option value="">Select Type</option>
             {paymentType?.map((type) => (
@@ -160,12 +160,12 @@ export default function PaymentForm({ yrnPayment, invoiceAmount, setYrnPayments 
           {/* paymentent To */}
 
           <Input
+            wrapperClassName="flex-1 min-w-[140px]"
             type="text"
             value={row.to || ""}
             onChange={(e) =>
               handleChange(rowIndex, "to", e.target.value)
             }
-            className="border p-2 rounded"
             placeholder="Payment To"
           />
 
@@ -173,7 +173,7 @@ export default function PaymentForm({ yrnPayment, invoiceAmount, setYrnPayments 
           <button
             type='button'
             onClick={() => removePayment(rowIndex)}
-            className="text-red-500 text-sm underline"
+            className="shrink-0 text-red-600 hover:text-red-800 text-sm font-medium underline cursor-pointer"
           >
             Remove
           </button>

@@ -167,6 +167,7 @@ export const processUnifiedSupplierLumpSumPayment = async (data: {
     billType?: string | null;
     category?: 'purchases' | 'yarn' | 'sizing' | null;
     selectedBillIds?: number[];
+    note?: string;
 }) => {
     try {
         const res = await processUnifiedSupplierLumpSumPaymentRepo(data);

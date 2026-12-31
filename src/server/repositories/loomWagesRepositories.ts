@@ -352,12 +352,12 @@ export const getLoomWagesConsolidated = async (
         if ((sr.ShortageType || 'Shortage') === 'Damage') {
             weekGroup.DamageCount = Number(((weekGroup.DamageCount || 0) + shortageQty).toFixed(2));
             weekGroup.DamageDeduction = Number(((weekGroup.DamageDeduction || 0) + shortageDeduction).toFixed(2));
+            weekGroup.TotalCount = Number((weekGroup.TotalCount - shortageQty).toFixed(2));
+            weekGroup.TotalCalculatedWages -= shortageDeduction;
         } else {
             weekGroup.ShortageCount = Number(((weekGroup.ShortageCount || 0) + shortageQty).toFixed(2));
             weekGroup.ShortageDeduction = Number(((weekGroup.ShortageDeduction || 0) + shortageDeduction).toFixed(2));
         }
-        weekGroup.TotalCount = Number((weekGroup.TotalCount - shortageQty).toFixed(2));
-        weekGroup.TotalCalculatedWages -= shortageDeduction;
     }
 
     const weeklyPaymentsMap: Record<string, any[]> = {};

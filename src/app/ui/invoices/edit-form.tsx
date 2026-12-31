@@ -770,10 +770,27 @@ export default function EditForm({
           </div>
         </div>
 
+        {Number(invoice?.CreditNoteAmount || 0) > 0 && (
+          <div className="my-3 rounded-lg bg-indigo-50 border border-indigo-200 px-3 py-2 font-semibold text-indigo-800 flex flex-wrap">
+            Credit Note Applied: -₹{Number(invoice.CreditNoteAmount).toFixed(2)} (Net Payable reduced)
+
+            <p className='w-full text-green-600 mt-2'> Net payable =  {Number(Number(invoiceAmount) - Number(invoice.CreditNoteAmount)).toFixed(2)}</p>
+          </div>
+        )}
+
         <PaymentForm
           invPayment={invoicePaymentData}
           billType={billType}
-          invoiceAmount={invoiceType?.trim().toLowerCase() === 'job work' && tds ? Number((invoiceAmount - Number(tds)).toFixed(2)) : invoiceAmount}
+          invoiceAmount={Math.max(
+            0,
+            Number(
+              (
+                (invoiceType?.trim().toLowerCase() === 'job work' && tds
+                  ? invoiceAmount - Number(tds)
+                  : invoiceAmount) - Number(invoice?.CreditNoteAmount || 0)
+              ).toFixed(2)
+            )
+          )}
           setInvPayments={setInvPayments}
         />
       </div>

@@ -73,7 +73,7 @@ export default function TableRow({
                     <div>{record.TotalCount.toLocaleString()} <span className="text-xs font-normal text-slate-500">Pcs</span></div>
                     {(record.ShortageCount || 0) > 0 && (
                         <div className="text-[11px] font-bold text-red-600 mt-0.5">
-                            Shortage: −{record.ShortageCount} Pcs
+                            Shortage: {record.ShortageCount} Pcs
                         </div>
                     )}
                     {(record.DamageCount || 0) > 0 && (
@@ -88,7 +88,7 @@ export default function TableRow({
                     <div>₹ {record.TotalCalculatedWages.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
                     {(record.ShortageDeduction || 0) > 0 && (
                         <div className="text-[11px] font-bold text-red-600 mt-0.5">
-                            − ₹ {Number(record.ShortageDeduction).toFixed(2)} (Shortage)
+                            ₹ {Number(record.ShortageDeduction).toFixed(2)} (Shortage)
                         </div>
                     )}
                     {(record.DamageDeduction || 0) > 0 && (

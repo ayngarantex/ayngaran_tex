@@ -81,10 +81,17 @@ export default function LedgerInvoicePayment({ customer, invoices, payments, sta
     };
 
     // Calculate totals
-    const nonCreditNoteInvoices = invoices.filter((inv) => inv.InvoiceType !== 'Credit Note');
+    const isCreditNoteFn = (inv: any) =>
+        ['credit note', 'credit_note', 'creditnote'].includes(
+            String(inv?.InvoiceType || '').trim().toLowerCase()
+        );
+    const nonCreditNoteInvoices = invoices.filter((inv) => !isCreditNoteFn(inv));
+    const creditNoteInvoices = invoices.filter((inv) => isCreditNoteFn(inv) && inv.IsCancel !== 1);
     const totalPurchased = nonCreditNoteInvoices.reduce((sum, item) => sum + (Number(item?.InvoiceAmount) || 0), 0);
     const totalTds = nonCreditNoteInvoices.reduce((sum, item) => sum + Number(item?.Tds || 0), 0);
+    const totalCreditNote = creditNoteInvoices.reduce((sum, item) => sum + (Number(item?.InvoiceAmount) || 0), 0);
     const totalPaid = payments.reduce((sum, item) => sum + item.TotalPaid, 0);
+    const closingBalanceAmount = totalPurchased - totalTds - totalCreditNote - totalPaid;
 
     // Merge and chronologically sort invoices and payments
     const combinedItems = [
@@ -94,10 +101,10 @@ export default function LedgerInvoicePayment({ customer, invoices, payments, sta
             type: 'Invoice',
             refId: `invoice_${inv.InvoiceId}`,
             data: inv,
-            grossAmount: inv.InvoiceType === 'Credit Note' ? 0 : (Number(inv.InvoiceAmount) || 0),
+            grossAmount: isCreditNoteFn(inv) ? 0 : (Number(inv.InvoiceAmount) || 0),
             tdsAmount: Number(inv.Tds || 0),
-            debit: inv.InvoiceType === 'Credit Note' ? 0 : ((Number(inv.InvoiceAmount) || 0) - Number(inv.Tds || 0)),
-            credit: inv.InvoiceType === 'Credit Note' ? inv.InvoiceAmount : 0,
+            debit: isCreditNoteFn(inv) ? 0 : ((Number(inv.InvoiceAmount) || 0) - Number(inv.Tds || 0)),
+            credit: isCreditNoteFn(inv) ? (Number(inv.InvoiceAmount) || 0) : 0,
         })),
         ...payments.map((pay) => ({
             date: new Date(pay.Date),
@@ -125,10 +132,11 @@ export default function LedgerInvoicePayment({ customer, invoices, payments, sta
     let runningBalance = 0;
     const ledgerRows = combinedItems.map((item) => {
         if (item.type === 'Invoice') {
-            const isCreditNote = item.data.InvoiceType === 'Credit Note';
+            const isCreditNote = isCreditNoteFn(item.data);
             const isCancel = item.data.IsCancel === 1;
-            const change = (isCreditNote || isCancel) ? 0 : item.debit;
-            runningBalance += change;
+            if (!isCancel) {
+                runningBalance += isCreditNote ? -(Number(item.data.InvoiceAmount) || 0) : item.debit;
+            }
         } else {
             runningBalance -= item.credit;
         }
@@ -253,18 +261,21 @@ export default function LedgerInvoicePayment({ customer, invoices, payments, sta
                                 </div>
                             </div>
                         </div>
-                        <div className="flex justify-between bg-blue-50 mb-4 p-3 border-b rounded-md">
+                        <div className="flex flex-wrap justify-between bg-blue-50 mb-4 p-3 border-b rounded-md">
                             <div className="text-blue-600 font-bold text-md">
                                 Purchased: {formatCurrency(totalPurchased)}
                             </div>
                             <div className="text-indigo-600 font-bold text-md pl-4">
                                 TDS: {formatCurrency(totalTds)}
                             </div>
+                            <div className="text-purple-600 font-bold text-md pl-4">
+                                Credit Note: {formatCurrency(totalCreditNote)}
+                            </div>
                             <div className="text-blue-600 font-bold text-md pl-4">
                                 Paid: {formatCurrency(totalPaid)}
                             </div>
                             <div className="text-red-600 font-bold text-md pl-4">
-                                Balance: {formatCurrency(totalPurchased - totalTds - totalPaid)}
+                                Balance: {formatCurrency(closingBalanceAmount)}
                             </div>
                         </div>
                     </>
@@ -352,7 +363,18 @@ export default function LedgerInvoicePayment({ customer, invoices, payments, sta
                                                                     </div>
                                                                 )}
                                                             </td>
-                                                            <td className="whitespace-nowrap px-3 py-3 text-right">{isInvoice && item.grossAmount ? formatCurrency(item.grossAmount) : "-"}</td>
+                                                            <td className="whitespace-nowrap px-3 py-3 text-right">
+                                                                {isInvoice && item.grossAmount ? (
+                                                                    <div>
+                                                                        <div>{formatCurrency(item.grossAmount)}</div>
+                                                                        {Number(item.data?.CreditNoteAmount || 0) > 0 && (
+                                                                            <div className="text-[11px] font-semibold text-purple-700">
+                                                                                CN Applied: -{formatCurrency(Number(item.data.CreditNoteAmount))}
+                                                                            </div>
+                                                                        )}
+                                                                    </div>
+                                                                ) : "-"}
+                                                            </td>
                                                             <td className="whitespace-nowrap px-3 py-3 text-right text-indigo-700 font-medium">{isInvoice && item.tdsAmount ? formatCurrency(item.tdsAmount) : "-"}</td>
                                                             <td className="whitespace-nowrap px-3 py-3 text-right text-emerald-700 font-medium">{item.credit ? formatCurrency(item.credit) : "-"}</td>
                                                             <td className="whitespace-nowrap px-3 py-3 text-right font-semibold">{formatCurrency(item.balance)}</td>
@@ -497,7 +519,18 @@ export default function LedgerInvoicePayment({ customer, invoices, payments, sta
                                                         </td>
 
                                                         {/* Gross Invoice */}
-                                                        <td className="whitespace-nowrap px-3 py-4 text-right">{isInvoice && item.grossAmount ? formatCurrency(item.grossAmount) : "-"}</td>
+                                                        <td className="whitespace-nowrap px-3 py-4 text-right">
+                                                            {isInvoice && item.grossAmount ? (
+                                                                <div>
+                                                                    <div>{formatCurrency(item.grossAmount)}</div>
+                                                                    {Number(item.data?.CreditNoteAmount || 0) > 0 && (
+                                                                        <div className="text-[11px] font-semibold text-purple-700">
+                                                                            CN Applied: -{formatCurrency(Number(item.data.CreditNoteAmount))}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            ) : "-"}
+                                                        </td>
 
                                                         {/* TDS */}
                                                         <td className="whitespace-nowrap px-3 py-4 text-right text-indigo-700 font-medium">{isInvoice && item.tdsAmount ? formatCurrency(item.tdsAmount) : "-"}</td>
@@ -534,8 +567,8 @@ export default function LedgerInvoicePayment({ customer, invoices, payments, sta
                                                 <td className="px-3 py-4"></td>
                                                 <td className="px-3 py-4 text-right">{formatCurrency(totalPurchased)}</td>
                                                 <td className="px-3 py-4 text-right text-indigo-800">{formatCurrency(totalTds)}</td>
-                                                <td className="px-3 py-4 text-right text-emerald-800">{formatCurrency(totalPaid)}</td>
-                                                <td className="px-3 py-4 text-right text-red-800">{formatCurrency(totalPurchased - totalTds - totalPaid)}</td>
+                                                <td className="px-3 py-4 text-right text-emerald-800">{formatCurrency(totalPaid + totalCreditNote)}</td>
+                                                <td className="px-3 py-4 text-right text-red-800">{formatCurrency(closingBalanceAmount)}</td>
                                                 <td className="px-3 py-4"></td>
                                             </tr>
                                         </tfoot>
@@ -567,6 +600,14 @@ export default function LedgerInvoicePayment({ customer, invoices, payments, sta
                                     </div>
                                     <div>
                                         <label className="block text-sm font-bold text-gray-500">
+                                            Credit Note
+                                        </label>
+                                        <div className="mt-1 text-2xl font-semibold text-purple-600">
+                                            {formatCurrency(totalCreditNote)}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-bold text-gray-500">
                                             Total Paid
                                         </label>
                                         <div className="mt-1 text-2xl font-semibold text-blue-600">
@@ -578,7 +619,7 @@ export default function LedgerInvoicePayment({ customer, invoices, payments, sta
                                             Closing Balance
                                         </label>
                                         <div className="mt-1 text-2xl font-semibold text-red-600">
-                                            {formatCurrency(totalPurchased - totalTds - totalPaid)}
+                                            {formatCurrency(closingBalanceAmount)}
                                         </div>
                                     </div>
                                 </div>

@@ -1,4 +1,72 @@
 import db from '../config/db';
+import { ensurePaymentNoteColumn } from './paymentNoteHelper';
+
+const syncWarpWasteToLoomEntries = async (
+    conn: any,
+    sizingId: number,
+    fallbackDate: any,
+    invoiceNumber: any
+) => {
+    const [rows]: any = await conn.query(
+        `SELECT
+            SWD.LoomId,
+            COALESCE(MAX(SWD.DeliveredDate), ?) AS EntryDate,
+            ROUND(SUM(COALESCE(SWD.Weight, 0) * COALESCE(NULLIF(SWD.WastePercentage, 0), NULLIF(L.WastePercentage, 0), 2) / 100), 3) AS WasteWeight,
+            ROUND(AVG(COALESCE(NULLIF(SWD.WastePercentage, 0), NULLIF(L.WastePercentage, 0), 2)), 2) AS WastePct
+         FROM sizing_warp_details SWD
+         LEFT JOIN loom_details L ON SWD.LoomId = L.LoomId
+         WHERE SWD.SizingId = ?
+           AND SWD.LoomId IS NOT NULL
+           AND COALESCE(SWD.Weight, 0) > 0
+         GROUP BY SWD.LoomId`,
+        [fallbackDate || new Date(), sizingId]
+    );
+
+    const activeLoomIds = (rows || [])
+        .filter((r: any) => Number(r.LoomId) > 0 && (Number(r.WasteWeight) || 0) > 0)
+        .map((r: any) => Number(r.LoomId));
+
+    if (activeLoomIds.length > 0) {
+        const placeholders = activeLoomIds.map(() => '?').join(',');
+        await conn.query(
+            `DELETE FROM loom_entries
+             WHERE SizingId = ? AND Type = 'Wast Percentage' AND LoomId NOT IN (${placeholders})`,
+            [sizingId, ...activeLoomIds]
+        );
+    } else {
+        await conn.query(
+            `DELETE FROM loom_entries WHERE SizingId = ? AND Type = 'Wast Percentage'`,
+            [sizingId]
+        );
+    }
+
+    const billPart = invoiceNumber ? ` (Bill #${invoiceNumber})` : '';
+    for (const r of rows || []) {
+        const lid = Number(r.LoomId);
+        const wt = Number(r.WasteWeight) || 0;
+        const pct = Number(r.WastePct || 2);
+        const entryDate = r.EntryDate || fallbackDate || new Date();
+        if (!lid || wt <= 0) continue;
+
+        const details = `Warp Waste (${pct}%)${billPart} - ${sizingId}`;
+        const [existing]: any = await conn.query(
+            `SELECT LoomEntryId FROM loom_entries WHERE SizingId = ? AND LoomId = ? AND Type = 'Wast Percentage' LIMIT 1`,
+            [sizingId, lid]
+        );
+        if (existing && existing.length > 0) {
+            await conn.query(
+                `UPDATE loom_entries SET Date = ?, Details = ?, Weight = ? WHERE LoomEntryId = ?`,
+                [entryDate, details, wt, existing[0].LoomEntryId]
+            );
+        } else {
+            await conn.query(
+                `INSERT INTO loom_entries (Date, Type, LoomId, SizingId, Details, BabbinCount, Weight)
+                 VALUES (?, 'Wast Percentage', ?, ?, ?, 0, ?)`,
+                [entryDate, lid, sizingId, details, wt]
+            );
+        }
+    }
+};
 
 export const getSizings = async (
     search: string | null,
@@ -101,12 +169,13 @@ export const getSizingCount = async (
     const params: any[] = [];
 
     if (search != null && search !== "") {
+        const searchLower = `%${search.trim().toLowerCase()}%`;
         sql += ` AND (
-            S.InvoiceNumber LIKE ?
-            OR LOWER(Sup.Name) LIKE ?
-            OR LOWER(Sup.GstNumber) LIKE ?
+            LOWER(S.InvoiceNumber) LIKE LOWER(?)
+            OR LOWER(Sup.Name) LIKE LOWER(?)
+            OR LOWER(Sup.GstNumber) LIKE LOWER(?)
         ) `;
-        params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+        params.push(searchLower, searchLower, searchLower);
     }
 
     if (startDate && endDate) {
@@ -138,12 +207,13 @@ export const getSizingTotal = async (
     const params: any[] = [];
 
     if (search != null && search !== "") {
+        const searchLower = `%${search.trim().toLowerCase()}%`;
         sql += ` AND (
-            S.InvoiceNumber LIKE ?
-            OR LOWER(Sup.Name) LIKE ?
-            OR LOWER(Sup.GstNumber) LIKE ?
+            LOWER(S.InvoiceNumber) LIKE LOWER(?)
+            OR LOWER(Sup.Name) LIKE LOWER(?)
+            OR LOWER(Sup.GstNumber) LIKE LOWER(?)
         ) `;
-        params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+        params.push(searchLower, searchLower, searchLower);
     }
 
     if (startDate && endDate) {
@@ -217,6 +287,7 @@ export const deleteSizing = async (id: any) => {
 
     try {
         await conn.beginTransaction();
+        // await ensureWarpWasteSchema(conn);
 
         await conn.query(
             "DELETE FROM sizing_yarn_details WHERE SizingId = ?",
@@ -257,6 +328,7 @@ export const createSizing = async (
     const conn = await db.getConnection();
     try {
         await conn.beginTransaction();
+        // await ensureWarpWasteSchema(conn);
 
         // 1. Insert sizing
         const [sizingRes]: any = await conn.query(
@@ -300,11 +372,14 @@ export const createSizing = async (
             const dhotiMeterVal = (p.dhotiMeter !== undefined && p.dhotiMeter !== null && p.dhotiMeter !== '')
                 ? parseFloat(String(p.dhotiMeter))
                 : 0.00;
+            const wastePctVal = (p.wastePercentage !== undefined && p.wastePercentage !== null && p.wastePercentage !== '')
+                ? parseFloat(String(p.wastePercentage))
+                : null;
 
             await conn.query(
                 `INSERT INTO sizing_warp_details (
-                    SizingId, Meters, Color, DeliveredDate, Price, Weight, LoomId, WageRate, DhotiMeter
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                    SizingId, Meters, Color, DeliveredDate, Price, Weight, LoomId, WageRate, DhotiMeter, WastePercentage
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
                     sizingId,
                     p.meters || 0,
@@ -314,7 +389,8 @@ export const createSizing = async (
                     p.weight ? parseFloat(String(p.weight)) : null,
                     p.loomId ? parseInt(p.loomId) : null,
                     wageVal,
-                    dhotiMeterVal
+                    dhotiMeterVal,
+                    wastePctVal
                 ]
             );
 
@@ -359,6 +435,8 @@ export const createSizing = async (
             );
         }
 
+        await syncWarpWasteToLoomEntries(conn, sizingId, invoiceData.InvoiceDate, invoiceData.InvoiceNumber);
+
         await conn.commit();
         return { SizingId: sizingId };
     } catch (error) {
@@ -379,6 +457,7 @@ export const updateSizing = async (
     const sizingId = Number(invoiceData.SizingId);
     try {
         await conn.beginTransaction();
+        // await ensureWarpWasteSchema(conn);
 
         // 1. Wipe old yarn and payment details
         await conn.query("DELETE FROM sizing_yarn_details WHERE SizingId = ?", [sizingId]);
@@ -414,11 +493,14 @@ export const updateSizing = async (
             const dhotiMeterVal = (p.dhotiMeter !== undefined && p.dhotiMeter !== null && p.dhotiMeter !== '')
                 ? parseFloat(String(p.dhotiMeter))
                 : 0.00;
+            const wastePctVal = (p.wastePercentage !== undefined && p.wastePercentage !== null && p.wastePercentage !== '')
+                ? parseFloat(String(p.wastePercentage))
+                : null;
 
             if (p.warpId) {
                 await conn.query(
                     `UPDATE sizing_warp_details SET
-                        Meters = ?, Color = ?, DeliveredDate = ?, Price = ?, Weight = ?, LoomId = ?, WageRate = ?, DhotiMeter = ?
+                        Meters = ?, Color = ?, DeliveredDate = ?, Price = ?, Weight = ?, LoomId = ?, WageRate = ?, DhotiMeter = ?, WastePercentage = ?
                      WHERE WarpId = ?`,
                     [
                         p.meters || 0,
@@ -429,14 +511,15 @@ export const updateSizing = async (
                         p.loomId ? parseInt(p.loomId) : null,
                         wageVal,
                         dhotiMeterVal,
+                        wastePctVal,
                         Number(p.warpId)
                     ]
                 );
             } else {
                 await conn.query(
                     `INSERT INTO sizing_warp_details (
-                        SizingId, Meters, Color, DeliveredDate, Price, Weight, LoomId, WageRate, DhotiMeter
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                        SizingId, Meters, Color, DeliveredDate, Price, Weight, LoomId, WageRate, DhotiMeter, WastePercentage
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                     [
                         sizingId,
                         p.meters || 0,
@@ -446,7 +529,8 @@ export const updateSizing = async (
                         p.weight ? parseFloat(String(p.weight)) : null,
                         p.loomId ? parseInt(p.loomId) : null,
                         wageVal,
-                        dhotiMeterVal
+                        dhotiMeterVal,
+                        wastePctVal
                     ]
                 );
             }
@@ -525,6 +609,8 @@ export const updateSizing = async (
             ]
         );
 
+        await syncWarpWasteToLoomEntries(conn, sizingId, invoiceData.InvoiceDate, invoiceData.InvoiceNumber);
+
         await conn.commit();
         return { SizingId: sizingId };
     } catch (error) {
@@ -540,6 +626,7 @@ export const updateSizingPaymentsRepo = async (sizingId: any, payments: any[]) =
 
     try {
         await conn.beginTransaction();
+        // await ensureWarpWasteSchema(conn);
         const sId = Number(sizingId);
 
         await conn.query(
@@ -621,16 +708,20 @@ export const processSizingLumpSumPaymentRepo = async (data: {
     billType?: string | null;
     selectedSizingIds?: number[];
     selectedBillIds?: number[];
+    note?: string;
 }) => {
     const conn = await db.getConnection();
     try {
         await conn.beginTransaction();
+        // await ensureWarpWasteSchema(conn);
+        await ensurePaymentNoteColumn(conn, 'sizing_payment_details');
 
         const supId = Number(data.supplierId);
         let lumpSumRemaining = Number(data.amount);
         const pDate = data.paymentDate;
         const pType = data.paymentType || 'Bank';
         const pTo = data.paymentTo || 'Prakash';
+        const pNote = data.note?.trim() || null;
 
         if (isNaN(lumpSumRemaining) || lumpSumRemaining <= 0) {
             throw new Error("Invalid payment amount");
@@ -691,8 +782,8 @@ export const processSizingLumpSumPaymentRepo = async (data: {
             const newRecTotal = Number((recAmount + payForThisSiz).toFixed(2));
 
             await conn.query(
-                `INSERT INTO sizing_payment_details (SizingId, Date, Amount, Type, ReceivedBy) VALUES (?, ?, ?, ?, ?)`,
-                [siz.SizingId, pDate ? new Date(pDate) : null, Number(payForThisSiz.toFixed(2)), pType, pTo]
+                `INSERT INTO sizing_payment_details (SizingId, Date, Amount, Type, ReceivedBy, Note) VALUES (?, ?, ?, ?, ?, ?)`,
+                [siz.SizingId, pDate ? new Date(pDate) : null, Number(payForThisSiz.toFixed(2)), pType, pTo, pNote]
             );
 
             await conn.query(

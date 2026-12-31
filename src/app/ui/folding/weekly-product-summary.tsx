@@ -24,6 +24,7 @@ interface WeeklyProductSummaryProps {
     totalReturnCount: number;
     totalFoldedGivenCount: number;
     totalShortageGivenCount: number;
+    totalShortageAmount: number;
     totalExcessGivenCount: number;
     netPiecesRemaining: number;
 }
@@ -36,6 +37,7 @@ export default function WeeklyProductSummary({
     totalReturnCount,
     totalFoldedGivenCount,
     totalShortageGivenCount,
+    totalShortageAmount,
     totalExcessGivenCount,
     netPiecesRemaining
 }: WeeklyProductSummaryProps) {
@@ -270,7 +272,7 @@ export default function WeeklyProductSummary({
                                     </span>
                                     {totalShortageGivenCount > 0 && (
                                         <span className="px-1.5 py-0.5 text-right font-black text-red-700 bg-red-50/40 mr-1">
-                                            (S: {totalShortageGivenCount.toLocaleString()})
+                                            (S: {totalShortageGivenCount.toLocaleString()} • ₹ {totalShortageAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })})
                                         </span>
                                     )}
                                     {totalWithoutFoldingCount > 0 && (
@@ -289,7 +291,7 @@ export default function WeeklyProductSummary({
                                     {positiveNetSum.toLocaleString()} Pcs
                                 </td>
                                 <td className="px-3 py-2.5 text-center font-bold text-slate-600">
-                                    {totalGivenCount > 0 ? `${Math.min(100, Math.round(((totalReturnCount + totalShortageGivenCount) / totalGivenCount) * 100))}%` : '-'}
+                                    {totalGivenCount > 0 ? `${Math.min(100, Math.round((totalReturnCount / totalGivenCount) * 100))}%` : '-'}
                                 </td>
                                 <td className="px-3 py-2.5 text-center">
                                     {positiveNetSum === 0 ? (

@@ -148,10 +148,22 @@ export default async function Page(props: {
               </div>
               <div className="flex flex-col shrink-0">
                 <span className="text-xs sm:text-sm font-bold text-slate-800">
+                  Credit Note
+                </span>
+                <div className="text-lg md:text-xl font-bold text-purple-700 whitespace-nowrap">
+                  {formatCurrency(invoiceTotalDetatils?.TotalCreditNoteAmount || 0)}
+                </div>
+              </div>
+              <div className="flex flex-col shrink-0">
+                <span className="text-xs sm:text-sm font-bold text-slate-800">
                   Pending
                 </span>
                 <div className="text-lg md:text-xl font-bold text-red-700 whitespace-nowrap">
-                  {formatCurrency((invoiceTotalDetatils?.TotalBalanceAmount || 0) - (invoiceTotalDetatils?.TotalCancelledAmount || 0))}
+                  {formatCurrency(
+                    (invoiceTotalDetatils?.TotalBalanceAmount || 0) -
+                    (invoiceTotalDetatils?.TotalCancelledAmount || 0) -
+                    (invoiceTotalDetatils?.TotalUnallocatedCreditNoteAmount || 0)
+                  )}
                 </div>
               </div>
             </div>

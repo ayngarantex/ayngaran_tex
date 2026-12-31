@@ -9,12 +9,13 @@ interface ProductsProps {
   warpDetails: any;
   setWarpDetails: React.Dispatch<React.SetStateAction<SizingRow[]>>;
   looms: any;
+  setColor: any;
 }
 
-export default function WarpForm({ warpDetails, setWarpDetails, looms }: ProductsProps) {
+export default function WarpForm({ warpDetails, setWarpDetails, looms, setColor }: ProductsProps) {
   const [warpDate, setWarpDate] = useState("")
   const [selectedProducts, setSelectedProducts] = useState<SizingRow[]>(
-    [{ pId: 0, warpId: 0, meters: 0, color: "", date: "", weight: 0, loomId: 0, wageRate: 0, dhotiMeter: 0 }]
+    [{ pId: 0, warpId: 0, meters: 0, color: "", date: "", weight: 0, loomId: 0, wageRate: 0, dhotiMeter: 0, wastePercentage: 0 }]
   );
 
   useEffect(() => {
@@ -31,6 +32,11 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
           dm = Number(matchingLoom.DhotiMeter);
         }
 
+        let wp = row.WastePercentage !== undefined && row.WastePercentage !== null ? Number(row.WastePercentage) : (row.wastePercentage ? Number(row.wastePercentage) : 0);
+        if (!wp && matchingLoom && matchingLoom.WastePercentage) {
+          wp = Number(matchingLoom.WastePercentage);
+        }
+
         let wr = row.WageRate !== undefined ? Number(row.WageRate) : (row.wageRate ? Number(row.wageRate) : 0);
         if (!wr && matchingLoom && matchingLoom.WageRate) {
           wr = Number(matchingLoom.WageRate);
@@ -45,11 +51,12 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
           weight: row.Weight || row.weight || 0,
           loomId: rowLoomId,
           wageRate: wr,
-          dhotiMeter: dm
+          dhotiMeter: dm,
+          wastePercentage: wp
         });
         pId = rowIndex + 1;
       });
-      formProducts.push({ pId: pId, warpId: 0, meters: 0, color: "", date: "", weight: 0, loomId: 0, wageRate: 0, dhotiMeter: 0 });
+      formProducts.push({ pId: pId, warpId: 0, meters: 0, color: "", date: "", weight: 0, loomId: 0, wageRate: 0, dhotiMeter: 0, wastePercentage: 0 });
       setSelectedProducts(formProducts);
     }
   }, [warpDetails?.length, looms]);
@@ -73,6 +80,9 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
               if (selectedLoom.DhotiMeter && (!row.dhotiMeter || row.dhotiMeter === 0)) {
                 updated.dhotiMeter = Number(selectedLoom.DhotiMeter);
               }
+              if (!row.wastePercentage || row.wastePercentage === 0) {
+                updated.wastePercentage = selectedLoom.WastePercentage ? Number(selectedLoom.WastePercentage) : 2;
+              }
             }
           }
           return updated;
@@ -87,7 +97,7 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
     let date = warpDate ? warpDate : ''
     setSelectedProducts((prev) => [
       ...prev,
-      { pId: rowIndex, warpId: 0, meters: 0, color: "", date, weight: 0, loomId: 0, wageRate: 0, dhotiMeter: 0 },
+      { pId: rowIndex, warpId: 0, meters: 0, color: "", date, weight: 0, loomId: 0, wageRate: 0, dhotiMeter: 0, wastePercentage: 0 },
     ]);
   };
 
@@ -116,6 +126,9 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
   }, [selectedProducts, setWarpDetails]);
 
   const handleCommonChange = (field: string, value: any) => {
+    if (field === 'color') {
+      setColor(value)
+    }
     setSelectedProducts((prev) => prev.map((row) => ({ ...row, [field]: value })));
 
   }
@@ -139,6 +152,17 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
             />
           </div>
         </div>
+
+        <Input wrapperClassName="w-auto"
+          type="text"
+          step="any"
+          // value={meters || ""}
+          onChange={(e) => handleCommonChange("color", e.target.value)
+          }
+          className="border p-2 rounded text-sm w-28"
+          placeholder="Color"
+        />
+
         <Input wrapperClassName="w-auto"
           type="number"
           step="any"
@@ -166,7 +190,7 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
         selectedProducts.map((row, rowIndex: number) => (
           <div
             key={`selP_${rowIndex}`}
-            className="flex flex-wrap md:flex-nowrap gap-3 items-center mb-3 p-2 border border-gray-100 rounded-lg bg-gray-50/50"
+            className="flex flex-wrap gap-3 items-center mb-3 p-3 border border-gray-200 rounded-lg bg-gray-50/50"
           >
             <p className="w-8 font-bold text-gray-500 text-center">{rowIndex + 1}</p>
 
@@ -266,6 +290,23 @@ export default function WarpForm({ warpDetails, setWarpDetails, looms }: Product
               <div className="pointer-events-none absolute left-12 top-1/2 -translate-y-1/2 text-xs min-w-[150px] font-semibold text-emerald-700">
                 {row.dhotiMeter && Number(row.dhotiMeter) > 0 ? `${(Number(row.dhotiMeter) * 39.37).toFixed(1)}″` : 'm'}
               </div>
+            </div>
+
+            {/* Waste Percentage Field */}
+            <div className="relative min-w-[95px]" title="Warp Waste % for this Warp (default from Loom)">
+              <Input
+                type="number"
+                step="0.01"
+                value={row.wastePercentage !== undefined && row.wastePercentage !== 0 ? row.wastePercentage : ''}
+                onChange={(e) =>
+                  handleChange(rowIndex, "wastePercentage", Number(e.target.value))
+                }
+                className="border border-amber-200 p-2 pr-6 rounded text-sm font-semibold text-amber-900 w-full focus:border-amber-500 outline-none"
+                placeholder="Waste %"
+              />
+              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs font-semibold text-amber-700">
+                %
+              </span>
             </div>
 
             {/* Remove Button */}

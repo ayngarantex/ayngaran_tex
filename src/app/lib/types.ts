@@ -19,6 +19,7 @@ export interface SizingRow {
   loomId: any;
   wageRate?: number;
   dhotiMeter?: number;
+  wastePercentage?: number;
 }
 
 export interface PaymentRow {

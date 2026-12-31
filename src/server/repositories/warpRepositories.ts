@@ -64,12 +64,11 @@ export const updateWarp = async (warpData: any) => {
     return "Warp updated successfully";
 };
 
-export const getWarpSummary = async (
+const buildWarpSummaryBaseQuery = (
     search: string | null,
     loomId: any,
     sizingId: any,
-    page: number | null = null,
-    limit: number | null = null
+    status?: string | null
 ) => {
     let query = `SELECT         
         S.InvoiceDate,
@@ -146,7 +145,7 @@ export const getWarpSummary = async (
     `;
 
     if (search) {
-        const searchEscaped = search.replace(/'/g, "''");
+        const searchEscaped = search.trim().toLowerCase().replace(/'/g, "''");
         query += ` AND (
             LOWER(Sup.Name) LIKE '%${searchEscaped}%'
             OR LOWER(L.LoomName) LIKE '%${searchEscaped}%'
@@ -164,9 +163,52 @@ export const getWarpSummary = async (
 
     query += `
     GROUP BY S.SizingId, L.LoomId, S.InvoiceDate, S.InvoiceNumber, S.Color, Sup.Name, L.LoomName
-    ORDER BY S.InvoiceDate DESC
     `;
 
+    const normalizedStatus = (status || '').trim().toLowerCase();
+    if (normalizedStatus === 'completed') {
+        query += ` HAVING (COALESCE(IsCompleted, 0) = 1 OR (RunningWarps = 0 AND PendingWarps = 0 AND CompletedWarps > 0)) `;
+    } else if (normalizedStatus === 'running') {
+        query += ` HAVING (COALESCE(IsCompleted, 0) != 1 AND RunningWarps > 0) `;
+    } else if (normalizedStatus === 'pending') {
+        query += ` HAVING (COALESCE(IsCompleted, 0) != 1 AND RunningWarps = 0 AND PendingWarps > 0) `;
+    }
+
+    return query;
+};
+
+export const getWarpSummary = async (
+    search: string | null,
+    loomId: any,
+    sizingId: any,
+    page: number | null = null,
+    limit: number | null = null,
+    status: string | null = null,
+    sortBy: string | null = null,
+    sortOrder: string | null = null
+) => {
+    let query = buildWarpSummaryBaseQuery(search, loomId, sizingId, status);
+
+    const direction = sortOrder && sortOrder.toLowerCase() === 'asc' ? 'ASC' : 'DESC';
+    let orderClause = ` ORDER BY S.InvoiceDate DESC`;
+    if (sortBy) {
+        switch (sortBy) {
+            case 'loomName':
+                orderClause = ` ORDER BY COALESCE(L.LoomName, '') ${direction}, S.InvoiceDate DESC`;
+                break;
+            case 'supplierName':
+                orderClause = ` ORDER BY COALESCE(Sup.Name, '') ${direction}, S.InvoiceDate DESC`;
+                break;
+            case 'color':
+                orderClause = ` ORDER BY COALESCE(S.Color, '') ${direction}, S.InvoiceDate DESC`;
+                break;
+            case 'shortageDamage':
+                orderClause = ` ORDER BY (COALESCE(SUM(SWD.Shortage), 0) + COALESCE(SUM(SWD.Damage), 0)) ${direction}, S.InvoiceDate DESC`;
+                break;
+        }
+    }
+
+    query += orderClause;
 
     if (page && limit) {
         query += ` LIMIT ${limit} OFFSET ${(page - 1) * limit}`;
@@ -206,42 +248,11 @@ export const getWarpSummary = async (
 export const getWarpSummaryCount = async (
     search: string | null,
     loomId: any,
-    sizingId: any
+    sizingId: any,
+    status: string | null = null
 ) => {
-    let query = `
-    SELECT COUNT(*) AS total FROM (
-        SELECT 1
-        FROM sizing_warp_details SWD     
-        LEFT JOIN loom_details L         
-            ON SWD.LoomId = L.LoomId     
-        LEFT JOIN sizing S         
-            ON SWD.SizingId = S.SizingId     
-        LEFT JOIN suppliers Sup         
-            ON S.SupplierId = Sup.SupplierId     
-        WHERE 1=1
-    `;
-
-    if (search) {
-        const searchEscaped = search.replace(/'/g, "''");
-        query += ` AND (
-            LOWER(Sup.Name) LIKE '%${searchEscaped}%'
-            OR LOWER(L.LoomName) LIKE '%${searchEscaped}%'
-            OR LOWER(SWD.Color) LIKE '%${searchEscaped}%'
-        ) `;
-    }
-
-    if (loomId) {
-        query += ` AND SWD.LoomId = ${Number(loomId)} `;
-    }
-
-    if (sizingId) {
-        query += ` AND SWD.SizingId = ${Number(sizingId)} `;
-    }
-
-    query += `
-        GROUP BY S.SizingId, L.LoomId, S.InvoiceDate, S.InvoiceNumber, S.Color, Sup.Name, L.LoomName
-    ) AS countTable
-    `;
+    const baseQuery = buildWarpSummaryBaseQuery(search, loomId, sizingId, status);
+    const query = `SELECT COUNT(*) AS total FROM (${baseQuery}) AS countTable`;
 
     const [rows]: any = await db.query(query);
     return rows[0]?.total || 0;
@@ -267,7 +278,8 @@ export const getWarpSummaryById = async (sizingId: any, loomId: any) => {
             ROUND(COALESCE(SUM(SWD.Damage), 0), 2) AS TotalDamage,
             L.LoomId,
             L.LoomName,
-            COALESCE(NULLIF(MAX(SWD.DhotiMeter), 0), MAX(L.DhotiMeter), 0) AS DhotiMeter
+            COALESCE(NULLIF(MAX(SWD.DhotiMeter), 0), MAX(L.DhotiMeter), 0) AS DhotiMeter,
+            COALESCE(NULLIF(MAX(L.WastePercentage), 0), 2) AS LoomWastePercentage
         FROM sizing S 
         LEFT JOIN sizing_warp_details SWD ON S.SizingId = SWD.SizingId ${lId > 0 ? `AND SWD.LoomId = ${lId}` : ''}
         LEFT JOIN loom_details L ON SWD.LoomId = L.LoomId
@@ -324,6 +336,46 @@ export const getWarpSummaryById = async (sizingId: any, loomId: any) => {
         return { ...w, shortages: list };
     });
 
+    const [
+        [weftRows],
+        [metaRows],
+    ]: any = await Promise.all([
+        db.query(
+            `SELECT LoomEntryId, DATE_FORMAT(Date, '%Y-%m-%d') AS Date, Type, Weight, Details AS Notes
+             FROM loom_entries
+             WHERE SizingId = ? ${lId > 0 ? 'AND LoomId = ?' : ''}
+               AND Type IN ('Weft', 'Kuri Cone', 'Return Cone')
+             ORDER BY Date ASC, LoomEntryId ASC`,
+            lId > 0 ? [actualSizingId, lId] : [actualSizingId]
+        ),
+        lId > 0
+            ? db.query(
+                `SELECT BabbinRatePer100m, BabbinWeight FROM warp_summary_meta WHERE SizingId = ? AND LoomId = ?`,
+                [actualSizingId, lId]
+            )
+            : Promise.resolve([[]]),
+    ]);
+
+    const meta = metaRows && metaRows.length > 0 ? metaRows[0] : null;
+    const defaultDhotiMeter = Number(firstRow.DhotiMeter) > 0
+        ? Number(firstRow.DhotiMeter)
+        : ((Number(firstRow.LoomId) === 11 || Number(firstRow.LoomId) === 33) ? 1.89 : 1.93);
+    const warpDhotiMeterMap = new Map<number, number>();
+    for (const w of enrichedWarpDetails) {
+        warpDhotiMeterMap.set(
+            Number(w.WarpId),
+            Number(w.DhotiMeter) > 0 ? Number(w.DhotiMeter) : defaultDhotiMeter
+        );
+    }
+    const receivedMetersNum = (sizingSummaryResult || []).reduce((sum: number, s: any) => {
+        const m = warpDhotiMeterMap.get(Number(s.WarpId)) || defaultDhotiMeter;
+        return sum + ((Number(s.Count) || 0) * m);
+    }, 0);
+    const defaultRate = meta ? Number(meta.BabbinRatePer100m || 0) : 0.015;
+    const defaultBabbinWeight = meta
+        ? Number(meta.BabbinWeight || 0)
+        : Number((receivedMetersNum * defaultRate).toFixed(2));
+
     let data = {
         InvoiceDate: firstRow.InvoiceDate || null,
         SizingId: firstRow.SizingId || sId,
@@ -339,9 +391,20 @@ export const getWarpSummaryById = async (sizingId: any, loomId: any) => {
         TotalShortage: Number(firstRow.TotalShortage) || 0,
         TotalDamage: Number(firstRow.TotalDamage) || 0,
         DhotiMeter: Number(firstRow.DhotiMeter) || 0,
+        WastePercentage: Number(firstRow.LoomWastePercentage) || 2,
+        BabbinRatePer100m: defaultRate,
+        BabbinWeight: defaultBabbinWeight,
+        hasSavedBabbinMeta: !!meta,
         IsCompleted: sizingSummaryResult.length > 0 ? (sizingSummaryResult[0].IsCompleted ? 1 : 0) : 0,
         warp_detail: enrichedWarpDetails,
-        warp_summary_details: sizingSummaryResult || []
+        warp_summary_details: sizingSummaryResult || [],
+        weft_entries: (weftRows || []).map((r: any) => ({
+            LoomEntryId: r.LoomEntryId,
+            Date: r.Date || '',
+            Type: r.Type || 'Weft',
+            Weight: Number(r.Weight) || 0,
+            Notes: r.Notes || '',
+        })),
     };
 
     return data;
@@ -433,6 +496,61 @@ export const updateWarpSummary = async (summaryData: any) => {
                     "UPDATE sizing_warp_details SET CompletedDate = ?, StartDate = ?, LoomNumber = ?, Shortage = ?, Damage = ? WHERE WarpId = ?",
                     [compDate, startDate, loomNo, shortageTotal, damageTotal, warpIdNum]
                 );
+            }
+        }
+    }
+
+    // 5. Save Babbin meta & sync Weft / Kuri Cone / Return Cone entries to loom_entries
+    if (Number(SizingId) > 0 && Number(LoomId) > 0) {
+        if (summaryData.BabbinWeight !== undefined || summaryData.BabbinRatePer100m !== undefined) {
+            await db.query(
+                `INSERT INTO warp_summary_meta (SizingId, LoomId, BabbinRatePer100m, BabbinWeight)
+                 VALUES (?, ?, ?, ?)
+                 ON DUPLICATE KEY UPDATE BabbinRatePer100m = VALUES(BabbinRatePer100m), BabbinWeight = VALUES(BabbinWeight)`,
+                [
+                    Number(SizingId),
+                    Number(LoomId),
+                    Number(Number(summaryData.BabbinRatePer100m ?? 0.015).toFixed(3)),
+                    Number(summaryData.BabbinWeight ?? 0),
+                ]
+            );
+        }
+
+        if (Array.isArray(summaryData.weft_entries)) {
+            const [existingWeft]: any = await db.query(
+                `SELECT LoomEntryId FROM loom_entries WHERE SizingId = ? AND LoomId = ? AND Type IN ('Weft', 'Kuri Cone', 'Return Cone')`,
+                [Number(SizingId), Number(LoomId)]
+            );
+            const existingIds = (existingWeft || []).map((r: any) => String(r.LoomEntryId));
+            const incomingIds = summaryData.weft_entries
+                .filter((e: any) => e.LoomEntryId)
+                .map((e: any) => String(e.LoomEntryId));
+            const idsToDelete = existingIds
+                .filter((id: string) => !incomingIds.includes(id))
+                .map(Number)
+                .filter((id: number) => id > 0);
+
+            if (idsToDelete.length > 0) {
+                const placeholders = idsToDelete.map(() => '?').join(',');
+                await db.query(`DELETE FROM loom_entries WHERE LoomEntryId IN (${placeholders})`, idsToDelete);
+            }
+
+            for (const entry of summaryData.weft_entries) {
+                const wt = Number(entry.Weight) || 0;
+                if (!entry.Date || wt <= 0) continue;
+                const entryType = entry.Type || 'Weft';
+                const notes = entry.Notes || '';
+                if (entry.LoomEntryId) {
+                    await db.query(
+                        `UPDATE loom_entries SET Date = ?, Type = ?, Weight = ?, Details = ? WHERE LoomEntryId = ?`,
+                        [entry.Date, entryType, wt, notes, Number(entry.LoomEntryId)]
+                    );
+                } else {
+                    await db.query(
+                        `INSERT INTO loom_entries (Date, Type, LoomId, SizingId, Details, BabbinCount, Weight) VALUES (?, ?, ?, ?, ?, 0, ?)`,
+                        [entry.Date, entryType, Number(LoomId), Number(SizingId), notes, wt]
+                    );
+                }
             }
         }
     }

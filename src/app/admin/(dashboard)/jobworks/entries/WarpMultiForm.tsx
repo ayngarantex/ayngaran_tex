@@ -72,7 +72,7 @@ export default function WarpMultiForm({ looms = [], loomId = 0 }: { looms?: any[
       const res = await createEntry(payload)
 
       setEntries([emptyEntry(loomId)]);
-      if (res.data.createEntry) {
+      if (res === 'Created' || res?.data?.createEntry) {
         router.push(`/admin/jobworks/${loomId}/view`);
       }
     } catch (err) {

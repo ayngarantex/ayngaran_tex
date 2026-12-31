@@ -93,73 +93,73 @@ export default function ProductForm({ warpDetails, invProducts, setInvProducts }
         selectedProducts.map((row, rowIndex: number) => (
           <div
             key={`selP_${rowIndex}`}
-            className="flex gap-3 items-center mb-2"
+            className="flex flex-wrap gap-3 items-center mb-3 p-3 rounded-lg border border-slate-200 bg-slate-50/70"
           >
-            <p className="w-16">{rowIndex + 1}</p>
+            <p className="w-6 shrink-0 font-semibold text-slate-600 text-sm">{rowIndex + 1}</p>
 
             {/* Date */}
             <Input
+              wrapperClassName="w-full sm:w-40"
               type="date"
               value={row.date || ""}
               onChange={(e) =>
                 handleChange(rowIndex, "date", e.target.value)
               }
-              className="border p-2 rounded"
               placeholder="date"
             />
 
             {/* Dc */}
             <Input
+              wrapperClassName="flex-1 min-w-[100px]"
               type="text"
               value={row.dc || ""}
               onChange={(e) =>
                 handleChange(rowIndex, "dc", Number(e.target.value))
               }
-              className="border p-2 rounded"
               placeholder="DC No"
             />
 
             {/* piece */}
             <Input
+              wrapperClassName="flex-1 min-w-[90px]"
               type="text"
               value={row.piece || ""}
               onChange={(e) =>
                 handleChange(rowIndex, "piece", Number(e.target.value))
               }
-              className="border p-2 rounded"
               placeholder="Piece"
             />
 
             {/* Count */}
             <Input
+              wrapperClassName="flex-1 min-w-[90px]"
               type="text"
               value={row.count || ""}
               onChange={(e) =>
                 handleChange(rowIndex, "count", Number(e.target.value))
               }
-              className="border p-2 rounded"
               placeholder="Count"
             />
 
             {/* weight */}
             <Input
+              wrapperClassName="flex-1 min-w-[90px]"
               type="text"
               value={row.weight || ""}
               onChange={(e) =>
                 handleChange(rowIndex, "weight", e.target.value)
               }
-              className="border p-2 rounded"
               placeholder="weight"
             />
 
             {/* Color */}
             <Input
+              wrapperClassName="flex-1 min-w-[110px]"
               type="text"
               value={row.color || ""}
               onChange={(e) =>
                 handleChange(rowIndex, "color", e.target.value)
               }
-              className="border p-2 rounded"
               placeholder="Color"
             />
 
@@ -167,7 +167,7 @@ export default function ProductForm({ warpDetails, invProducts, setInvProducts }
             <button
               type="button"
               onClick={() => removeProduct(rowIndex)}
-              className="text-red-500 text-sm underline"
+              className="shrink-0 text-red-600 hover:text-red-800 text-sm font-medium underline cursor-pointer"
             >
               Remove
             </button>

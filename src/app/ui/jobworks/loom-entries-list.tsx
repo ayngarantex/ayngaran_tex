@@ -20,7 +20,7 @@ export default function LoomEntriesList({ entries, loom }: { entries: any[], loo
 
         const res = await deleteEntry(entryId);
 
-        if (res?.data?.deleteEntry) {
+        if (res || res?.data?.deleteEntry) {
             redirect(`/admin/jobworks/${loom?.LoomId}/view`);
         }
         // return
@@ -138,12 +138,30 @@ export default function LoomEntriesList({ entries, loom }: { entries: any[], loo
                                 >
                                     <td className="px-4 py-3 whitespace-nowrap">
                                         {entry.isSizingGroup ? (
-                                            <span className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-base font-medium text-indigo-800">
+                                            <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-base font-medium text-amber-800">
                                                 <Link href={`/admin/sizing/${entry.sizingId}/edit`}>
                                                     Sizing Id {entry.sizingId}
                                                 </Link>
                                             </span>
-                                        ) : entry.Type === 'Vesti' || entry.Type === 'Vesti (Warp Summary)' || entry.Type === 'Return Cone' || entry.Type === 'Babbin Return' || entry.Type === 'Wast Percentage' ? (
+                                        ) : entry.Type === 'Wast Percentage' ? (
+                                            (() => {
+                                                const det = String(entry.Details || '').toLowerCase();
+                                                const isBabbinWaste = det.includes('babbin');
+                                                const isWarpWaste = !!entry.SizingId || det.includes('warp');
+                                                return (
+                                                    <span
+                                                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-base font-medium ${isBabbinWaste
+                                                            ? 'bg-purple-100 text-purple-800'
+                                                            : isWarpWaste
+                                                                ? 'bg-amber-100 text-amber-800'
+                                                                : 'bg-red-100 text-red-800'
+                                                            }`}
+                                                    >
+                                                        {isBabbinWaste ? 'Babbin Waste %' : isWarpWaste ? 'Warp Waste %' : entry.Type}
+                                                    </span>
+                                                );
+                                            })()
+                                        ) : entry.Type === 'Vesti' || entry.Type === 'Vesti (Warp Summary)' || entry.Type === 'Return Cone' || entry.Type === 'Babbin Return' ? (
                                             <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-base font-medium text-red-800">
                                                 {entry.Type}
                                             </span>
@@ -152,7 +170,7 @@ export default function LoomEntriesList({ entries, loom }: { entries: any[], loo
                                                 {entry.Type}
                                             </span>
                                         ) : (
-                                            <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-base font-medium text-emerald-800">
+                                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-base font-medium ${entry.Type === 'Babbin' ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-emerald-800'}`}>
                                                 {entry.Type}
                                             </span>
                                         )}
@@ -161,10 +179,10 @@ export default function LoomEntriesList({ entries, loom }: { entries: any[], loo
                                         {entry.Date ? formatDateNew(entry.Date) : '-'}
                                     </td>
                                     <td className={`px-4 py-3 max-w-xs truncate ${entry.Type === 'Closed Negative' ? 'text-orange-600 font-bold text-base' : ''} ${entry.isWarpSummary ? 'font-bold' : ''}`} title={entry.Details || ''}
-                                        onMouseEnter={() => handleMouseEnter(entry.sizingId, entry.LoomId)}
-                                        onMouseLeave={handleMouseLeave}
+                                    // onMouseEnter={() => handleMouseEnter(entry.sizingId, entry.LoomId)}
+                                    // onMouseLeave={handleMouseLeave}
                                     >
-                                        {hoveredSizingId === Number(entry.sizingId) && (
+                                        {/* {hoveredSizingId === Number(entry.sizingId) && (
                                             <div className="absolute mt-2 w-1/2 border-2 border-gray-200 rounded-lg bg-white shadow-lg p-3 z-50 overflow-y-auto bottom-50">
 
                                                 <p className="font-semibold mb-2">Warp Details</p>
@@ -183,7 +201,15 @@ export default function LoomEntriesList({ entries, loom }: { entries: any[], loo
                                                     </ul>
                                                 )}
                                             </div>
-                                        )}
+                                        )} */}
+                                        {/* {entry.SizingId ? (
+                                            <Link
+                                                href={`/admin/warp/${entry.SizingId}/${loom?.LoomId}/summary`}
+                                                className="inline-flex items-center px-1.5 py-0.5 mr-1.5 rounded bg-indigo-100 text-indigo-800 text-[11px] font-bold hover:bg-indigo-200"
+                                            >
+                                                Warp #{entry.SizingId}
+                                            </Link>
+                                        ) : null} */}
                                         {entry.Details || '-'}
                                     </td>
                                     <td className="px-4 py-3 whitespace-nowrap text-right font-medium text-green-600 text-base">

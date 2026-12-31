@@ -7,10 +7,12 @@ import { useLoading } from '@/app/ui/loading-context';
 function SortableHeaderContent({
   field,
   label,
+  defaultOrder,
   className = "",
 }: {
   field: string;
   label: string;
+  defaultOrder?: 'asc' | 'desc';
   className?: string;
 }) {
   const searchParams = useSearchParams();
@@ -30,7 +32,7 @@ function SortableHeaderContent({
       params.set('sortOrder', currentSortOrder === 'asc' ? 'desc' : 'asc');
     } else {
       params.set('sortBy', field);
-      params.set('sortOrder', field === 'name' ? 'asc' : 'desc');
+      params.set('sortOrder', defaultOrder ?? (field === 'name' ? 'asc' : 'desc'));
     }
 
     startTransition(() => {
@@ -76,6 +78,7 @@ function SortableHeaderContent({
 export default function SortableHeader(props: {
   field: string;
   label: string;
+  defaultOrder?: 'asc' | 'desc';
   className?: string;
 }) {
   return (

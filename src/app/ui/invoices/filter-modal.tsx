@@ -400,6 +400,7 @@ export default function InvoiceFilterModal({ products = [], customers = [] }: { 
                   <option value="">All Bill Types</option>
                   <option value="gst">GST Only</option>
                   <option value="normal">Normal Only</option>
+                  <option value="credit note">Credit Note</option>
                 </select>
               </div>
 

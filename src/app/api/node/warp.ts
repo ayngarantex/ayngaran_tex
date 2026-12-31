@@ -22,10 +22,13 @@ export const fetchWarpSummary = async (
     query: string,
     loomId: string,
     sizingId: string,
-    currentPage: number
+    currentPage: number,
+    status?: string,
+    sortBy?: string,
+    sortOrder?: string
 ) => {
     try {
-        const rows = await getWarpSummary(query || null, loomId || null, sizingId || null, currentPage || 1, pageLimit);
+        const rows = await getWarpSummary(query || null, loomId || null, sizingId || null, currentPage || 1, pageLimit, status || null, sortBy || null, sortOrder || null);
         return JSON.parse(JSON.stringify(rows));
     } catch (err) {
         console.error("fetchWarpSummary Error:", err);
@@ -36,10 +39,11 @@ export const fetchWarpSummary = async (
 export const fetchWarpSummaryCount = async (
     query: string,
     loomId: string,
-    sizingId: string
+    sizingId: string,
+    status?: string
 ) => {
     try {
-        const count = await getWarpSummaryCount(query || null, loomId || null, sizingId || null);
+        const count = await getWarpSummaryCount(query || null, loomId || null, sizingId || null, status || null);
         return count || 0;
     } catch (err) {
         console.error("fetchWarpSummaryCount Error:", err);

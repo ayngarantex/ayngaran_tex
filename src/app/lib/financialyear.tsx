@@ -5,8 +5,8 @@ import { getFinancialYears, getFinancialYear, loomsList, formatDateNew } from '.
 import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 import { useLoading } from '../ui/loading-context';
 
-function FinancialyearInner({ hidePage = false, hideYear = false, orderBy = false, pendingDays = false, LoomName = false, LoomsFetch = false, looms = [], hideBillType = false, LoomStatus = false, sizing = false, sizingList = [] }: {
-    hidePage?: boolean, hideYear?: boolean, orderBy?: boolean, pendingDays?: boolean, LoomName?: boolean, LoomsFetch?: boolean, looms?: any[], hideBillType?: boolean, LoomStatus?: boolean, sizing?: boolean, sizingList?: any[]
+function FinancialyearInner({ hidePage = false, hideYear = false, orderBy = false, pendingDays = false, LoomName = false, LoomsFetch = false, looms = [], hideBillType = false, LoomStatus = false, warpStatus = false, sizing = false, sizingList = [] }: {
+    hidePage?: boolean, hideYear?: boolean, orderBy?: boolean, pendingDays?: boolean, LoomName?: boolean, LoomsFetch?: boolean, looms?: any[], hideBillType?: boolean, LoomStatus?: boolean, warpStatus?: boolean, sizing?: boolean, sizingList?: any[]
 }) {
     const searchParams = useSearchParams();
     const pathname = usePathname();
@@ -48,6 +48,7 @@ function FinancialyearInner({ hidePage = false, hideYear = false, orderBy = fals
     const [loomId, setLoomId] = useState<string>(searchParams.get('loomId') || "");
     const [sizingId, setSizingId] = useState<string>(searchParams.get('sizingId') || "");
     const [loomStatus, setLoomStatus] = useState<string>(searchParams.get('loomStatus') || "");
+    const [warpStatusValue, setWarpStatusValue] = useState<string>(searchParams.get('warpStatus') || "");
     const isFirstRender = useRef(true);
 
     useEffect(() => {
@@ -100,10 +101,16 @@ function FinancialyearInner({ hidePage = false, hideYear = false, orderBy = fals
             params.delete('loomStatus');
         }
 
+        if (warpStatusValue) {
+            params.set('warpStatus', warpStatusValue);
+        } else {
+            params.delete('warpStatus');
+        }
+
         startTransition(() => {
             replace(`${pathname}?${params.toString()}`);
         });
-    }, [startDate, endDate, billType, orderByColumn, loomName, loomId, loomStatus, sizingId])
+    }, [startDate, endDate, billType, orderByColumn, loomName, loomId, loomStatus, warpStatusValue, sizingId])
 
     useEffect(() => {
         if (isFirstRender.current) {
@@ -242,6 +249,25 @@ function FinancialyearInner({ hidePage = false, hideYear = false, orderBy = fals
                         <option key='Loaded' value='Loaded'>New</option>
                         <option key='Running' value='Running'>Running</option>
                         <option key='Completed' value='Completed'>Completed</option>
+                    </select>
+                </div>
+                : null}
+
+            {warpStatus ?
+                <div className="relative flex-1 min-w-[140px]">
+                    <select
+                        id="warpStatus"
+                        name="warpStatus"
+                        value={warpStatusValue}
+                        onChange={(e) => {
+                            setWarpStatusValue(e.target.value)
+                        }}
+                        className="peer block w-full cursor-pointer rounded-md border border-gray-200 py-2 pl-5 text-sm outline-2 placeholder:text-gray-500"
+                    >
+                        <option key="all" value="">All Status</option>
+                        <option key="completed" value="completed">Completed</option>
+                        <option key="running" value="running">Running</option>
+                        <option key="pending" value="pending">Pending</option>
                     </select>
                 </div>
                 : null}

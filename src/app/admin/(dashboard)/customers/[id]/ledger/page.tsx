@@ -30,6 +30,12 @@ export default async function Page(props:
     const grouped: Record<string, { newDate: string; Date: string; BillType: string; InvoiceNumber: (string | number)[]; Type: string, TotalPaid: number }> = {};
 
     paymentDetails.forEach((pay: any) => {
+        const isCnPayment = ['credit note', 'credit_note', 'creditnote'].includes(
+            String(pay?.InvoiceType || '').trim().toLowerCase()
+        );
+        const payAmount = Number(pay?.Amount || 0);
+        if (isCnPayment || payAmount <= 0) return;
+
         const date = pay.Date; // yyyy-mm-dd
         const InvoiceNumber = pay.InvoiceNumber;
         const BillType = pay.BillType || "Unknown";
@@ -52,16 +58,22 @@ export default async function Page(props:
             grouped[key].InvoiceNumber.push(InvoiceNumber);
         }
 
-        grouped[key].TotalPaid += pay.InvoiceType === 'Credit Note' ? 0 : Number(pay.Amount);
+        grouped[key].TotalPaid += Number(pay.Amount);
     });
 
-    const payments = Object.values(grouped);
+    const payments = Object.values(grouped).filter((p) => p.TotalPaid > 0);
 
-    const nonCreditNoteInvoices = invoices.filter((invoice: any) => invoice.InvoiceType !== 'Credit Note');
+    const isCreditNote = (inv: any) =>
+        ['credit note', 'credit_note', 'creditnote'].includes(
+            String(inv?.InvoiceType || '').trim().toLowerCase()
+        );
+    const nonCreditNoteInvoices = invoices.filter((invoice: any) => !isCreditNote(invoice));
+    const creditNoteInvoices = invoices.filter((invoice: any) => isCreditNote(invoice) && !invoice?.IsCancel);
     const totalPurchased = nonCreditNoteInvoices.reduce((sum: number, item: any) => sum + (item?.InvoiceAmount || 0), 0);
     const totalTds = nonCreditNoteInvoices.reduce((sum: number, item: any) => sum + Number(item?.Tds || 0), 0);
+    const totalCreditNote = creditNoteInvoices.reduce((sum: number, item: any) => sum + Number(item?.InvoiceAmount || 0), 0);
     const totalPaid = payments.reduce((sum: number, item: any) => sum + item.TotalPaid, 0);
-    const balance = totalPurchased - totalTds - totalPaid;
+    const balance = totalPurchased - totalTds - totalCreditNote - totalPaid;
 
     return (
         <main>
@@ -127,7 +139,7 @@ export default async function Page(props:
                                 </div>
                             </div>
                         </div>
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-slate-100">
+                        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 pt-4 border-t border-slate-100">
                             <div>
                                 <label htmlFor="totalPurchased" className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">
                                     Total Purchased
@@ -142,6 +154,14 @@ export default async function Page(props:
                                 </label>
                                 <div className="text-lg sm:text-2xl text-indigo-600 font-bold">
                                     {formatCurrency(totalTds)}
+                                </div>
+                            </div>
+                            <div>
+                                <label htmlFor="totalCreditNote" className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">
+                                    Credit Note
+                                </label>
+                                <div className="text-lg sm:text-2xl text-purple-600 font-bold">
+                                    {formatCurrency(totalCreditNote)}
                                 </div>
                             </div>
                             <div>
